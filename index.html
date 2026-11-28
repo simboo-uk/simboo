@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simboo – Interactive Science Simulations</title>
+<meta name="description" content="Interactive science simulations for the classroom, by Faraday Resources.">
+<style>
+  :root { --ink:#1b2340; --accent:#ff7a45; --soft:#f4f6fb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink);
+         background: radial-gradient(circle at 20% 20%, #e8eeff, var(--soft) 60%); min-height:100vh;
+         display:flex; align-items:center; justify-content:center; padding:2rem; text-align:center; }
+  .card { max-width:34rem; }
+  .atom { width:120px; height:120px; margin:0 auto 1.5rem; position:relative; }
+  .nucleus { position:absolute; inset:50px; border-radius:50%; background:var(--accent); }
+  .orbit { position:absolute; inset:0; border:3px solid var(--ink); border-radius:50%; opacity:.8;
+           animation: spin 6s linear infinite; }
+  .orbit:nth-child(2) { transform:rotate(60deg) scaleY(.4); animation-duration:4s; }
+  .orbit:nth-child(3) { transform:rotate(-60deg) scaleY(.4); animation-duration:5s; }
+  .orbit:nth-child(1) { transform:scaleY(.4); }
+  .orbit::after { content:""; position:absolute; width:12px; height:12px; border-radius:50%;
+                  background:var(--ink); top:-7px; left:calc(50% - 6px); }
+  @keyframes spin { to { rotate: 360deg; } }
+  h1 { font-size:3rem; letter-spacing:-.02em; }
+  h1 span { color:var(--accent); }
+  p { margin-top:.75rem; font-size:1.15rem; line-height:1.5; }
+  .small { margin-top:2rem; font-size:.9rem; opacity:.7; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="atom" aria-hidden="true">
+      <div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="nucleus"></div>
+    </div>
+    <h1>Sim<span>boo</span></h1>
+    <p>Interactive science simulations for the classroom.<br>Coming soon.</p>
+    <p class="small">By Faraday Resources · <a href="mailto:faradayresourcesuk@gmail.com">faradayresourcesuk@gmail.com</a></p>
+  </main>
+</body>
+</html>
