@@ -187,6 +187,20 @@ select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{bord
 .bal{display:grid;gap:.3rem;font-size:1.05rem;margin:.2rem 0 .6rem}
 .bal .okk{color:var(--ok);font-weight:800}.bal .nok{color:var(--bad);font-weight:800}
 #tab2 th:nth-child(1),#tab2 td:nth-child(1),#tab2 th:nth-child(3),#tab2 td:nth-child(3){text-align:left}
+.nuc .az input{text-align:center;width:4rem;height:36px;margin:2px 0}
+.nuc .az input::placeholder{color:#8b93ad;font-weight:600}
+.nuc select{-webkit-appearance:none;appearance:none;height:78px;min-width:4.6rem;font-size:2rem;font-weight:800;text-align:center;text-align-last:center;padding:0 .5rem;margin-left:.2rem;cursor:pointer;background:#fff}
+.nuc select:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.ptlab{margin:.2rem 0 .35rem;font-size:.92rem;color:var(--mut);font-weight:600}
+.pt{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}
+.pt .el{display:flex;flex-direction:column;width:5.2rem;min-height:68px;border:2px solid var(--line);border-radius:10px;padding:.25rem .35rem;background:#fff;color:var(--ink);font:inherit;text-align:center}
+.pt button.el{cursor:pointer}.pt button.el:hover{border-color:var(--ink)}
+.pt .el .z{font-size:.75rem;font-weight:700;color:var(--mut);text-align:left;line-height:1.1}
+.pt .el .s{font-size:1.45rem;font-weight:800;line-height:1.15}
+.pt .el .n{font-size:.68rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .el.par{background:#eef1f9;border-color:#8b93ad}
+.pt .el.sel{border-color:var(--or);background:#fff1e9;box-shadow:0 0 0 2px var(--or2)}
+@media (max-width:640px){.pt .el{width:4.3rem}}
 footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
 @media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
 </style>
@@ -309,6 +323,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
   <div class="card">
     <p class="q-text" id="eqq"></p>
     <div class="eqrow" id="eqrow"></div>
+    <div id="pt3"></div>
     <div class="bal" id="bal3"></div>
     <div class="row" id="eqbtns"><button class="btn primary" id="eqck">Check</button><button class="btn" id="eqhint">Hint</button><button class="btn" id="eqnext">Next equation</button></div>
     <p class="fb" id="eqfb" role="status"></p>
@@ -638,7 +653,8 @@ const ISO = [
   { id: 'c', name: 'Carbon-14', T: 5730, u: 'years', use: 'carbon dating' }
 ];
 const lamOf = I => 0.693 / (I.T * SEC[I.u]);
-const EL = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk'.split(' ');
+const EL = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es'.split(' ');
+const ELN = 'Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminium Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton Rubidium Strontium Yttrium Zirconium Niobium Molybdenum Technetium Ruthenium Rhodium Palladium Silver Cadmium Indium Tin Antimony Tellurium Iodine Xenon Caesium Barium Lanthanum Cerium Praseodymium Neodymium Promethium Samarium Europium Gadolinium Terbium Dysprosium Holmium Erbium Thulium Ytterbium Lutetium Hafnium Tantalum Tungsten Rhenium Osmium Iridium Platinum Gold Mercury Thallium Lead Bismuth Polonium Astatine Radon Francium Radium Actinium Thorium Protactinium Uranium Neptunium Plutonium Americium Curium Berkelium Californium Einsteinium'.split(' ');
 const sym = z => EL[z - 1];
 const ENAME = { 1: 'Hydrogen', 6: 'Carbon', 7: 'Nitrogen', 8: 'Oxygen', 9: 'Fluorine', 11: 'Sodium', 15: 'Phosphorus', 27: 'Cobalt', 38: 'Strontium', 43: 'Technetium', 53: 'Iodine', 55: 'Caesium', 56: 'Barium', 82: 'Lead', 84: 'Polonium', 86: 'Radon', 88: 'Radium', 90: 'Thorium', 92: 'Uranium', 94: 'Plutonium', 95: 'Americium' };
 const PAR = {
@@ -1099,6 +1115,13 @@ stages.push((() => {
   const ptxt = t => nuc(PART[t][0], zTxt(PART[t][1]), PART[t][2]);
   const pname = { a: 'an alpha particle', b: 'a beta-minus particle (an electron)', p: 'a beta-plus particle (a positron)', g: 'a gamma ray' };
   const what = { a: 'The nucleus lost 2 protons and 2 neutrons.', b: 'A neutron turned into a proton (and an electron was given out).', p: 'A proton turned into a neutron (and a positron was given out).', g: 'The nucleus got rid of extra energy. The numbers did not change.' };
+  function strip(Z, click) {
+    const zs = []; for (let z = Math.max(1, Z - 4); z <= Z + 4; z++) zs.push(z);
+    $('#pt3').innerHTML = `<p class="ptlab">Part of the periodic table: the elements around ${ENAME[Z] ? ENAME[Z].toLowerCase() : sym(Z)}${click ? '. Click one to choose it.' : '.'}</p><div class="pt">${zs.map(z =>
+      `<${click ? 'button' : 'div'} class="el${z === Z ? ' par' : ''}" data-z="${z}"${click ? ` aria-label="${ELN[z - 1]}, ${sym(z)}, proton number ${z}"` : ''}><span class="z">${z}</span><span class="s">${sym(z)}</span><span class="n">${ELN[z - 1]}</span></${click ? 'button' : 'div'}>`).join('')}</div>`;
+    if (click) $$('#pt3 .el').forEach(b => b.onclick = () => { if (over) return; $('#inS').value = b.dataset.z; mark(); });
+  }
+  function mark() { const v = $('#inS') && $('#inS').value; $$('#pt3 .el').forEach(b => b.classList.toggle('sel', b.dataset.z === v)); }
   function make() {
     const t = lv === 1 ? 'a' : lv === 2 ? 'b' : pick(['a', 'a', 'b', 'b', 'p', 'g']);
     const [A, Z] = pick(PAR[t]), [dA, dZ] = daughter(t, A, Z), m = t === 'g' ? 'm' : '';
@@ -1107,13 +1130,15 @@ stages.push((() => {
     const parent = nuc(A + m, Z, sym(Z));
     if (lv < 4) {
       el.q.innerHTML = `${ENAME[Z]}-${A}${m} decays by <b>${DNAME[t]}</b> emission${t === 'g' ? ' (the m means the nucleus has extra energy)' : ''}. Fill in the new nucleus to complete the equation.`;
-      const opts = []; for (let z = Math.max(1, dZ - 3); z <= dZ + 3; z++) opts.push(z);
+      const opts = []; for (let z = Math.max(1, Z - 4); z <= Z + 4; z++) opts.push(z);
       el.row.innerHTML = `${parent}<span class="op">→</span><span class="nuc"><span class="az"><input id="inA" inputmode="numeric" aria-label="Nucleon number of the new nucleus" placeholder="A"><input id="inZ" inputmode="numeric" aria-label="Proton number of the new nucleus" placeholder="Z"></span><select id="inS" aria-label="Element symbol"><option value="">?</option>${opts.map(z => `<option value="${z}">${sym(z)}</option>`).join('')}</select></span><span class="op">+</span>${ptxt(t)}`;
       ['inA', 'inZ'].forEach(id => { $('#' + id).oninput = balance; $('#' + id).onkeydown = e => { if (e.key === 'Enter') check(); }; });
-      balance();
+      $('#inS').onchange = mark;
+      strip(Z, true); balance();
     } else {
       el.q.innerHTML = `What type of decay is this?`;
       el.row.innerHTML = `${parent}<span class="op">→</span>${nuc(dA, dZ, sym(dZ))}<span class="op">+</span><span class="qbox">?</span>`;
+      strip(Z, false);
       el.bal.innerHTML = `<div class="row" id="types">${['a', 'b', 'p', 'g'].map(k => `<button class="btn" data-t="${k}">${{ a: 'Alpha, α', b: 'Beta-minus, β<sup>−</sup>', p: 'Beta-plus, β<sup>+</sup>', g: 'Gamma, γ' }[k]}</button>`).join('')}</div>`;
       el.ck.disabled = true;
       $$('#types .btn').forEach(b => b.onclick = () => {
@@ -1150,8 +1175,8 @@ stages.push((() => {
     let msg = '';
     if (a !== c.dA) msg = { a: `An alpha particle carries away 4 nucleons, so the top number goes down by 4: ${c.A} − 4.`, b: 'An electron has nucleon number 0, so the top number does not change.', p: 'A positron has nucleon number 0, so the top number does not change.', g: 'A gamma ray has no mass, so the top number does not change.' }[c.t];
     else if (z !== c.dZ) msg = { a: `An alpha particle has 2 protons, so the bottom number goes down by 2: ${c.Z} − 2.`, b: `In beta-minus decay a neutron turns into a proton, so the bottom number goes up by 1: ${c.Z} + 1. Check: ${c.Z} = ${c.Z + 1} + (−1).`, p: `In beta-plus decay a proton turns into a neutron, so the bottom number goes down by 1: ${c.Z} − 1.`, g: 'A gamma ray has no charge, so the bottom number does not change.' }[c.t];
-    else if (!s) msg = `Now choose the element symbol. The proton number decides the element: which element has Z = ${c.dZ}?`;
-    else if (s !== c.dZ) msg = `The proton number decides the element. Z = ${c.dZ}, so it must be the element with proton number ${c.dZ}.`;
+    else if (!s) msg = `Now choose the element. The proton number decides which element it is: find ${c.dZ} in the periodic table strip.`;
+    else if (s !== c.dZ) msg = `The proton number decides the element. Find proton number ${c.dZ} in the periodic table strip.`;
     if (msg) { el.fb.className = 'fb bad'; el.fb.innerHTML = msg; } else win();
   }
   el.ck.onclick = check;
@@ -1159,7 +1184,7 @@ stages.push((() => {
     if (over) return;
     const c = cur;
     const H = lv === 4 ? [hintFor(), 'Alpha: A − 4, Z − 2. Beta-minus: Z + 1. Beta-plus: Z − 1. Gamma: no change.']
-      : [`The particle given out is ${pname[c.t]}: ${nuc(PART[c.t][0], zTxt(PART[c.t][1]), PART[c.t][2], 'sm')}.`, `Top numbers: ${c.A} = A + ${PART[c.t][0]}. Bottom numbers: ${c.Z} = Z + ${plusZ(PART[c.t][1])}.`, `So A = ${c.dA} and Z = ${c.dZ}. The element with Z = ${c.dZ} is ${sym(c.dZ)}.`];
+      : [`The particle given out is ${pname[c.t]}: ${nuc(PART[c.t][0], zTxt(PART[c.t][1]), PART[c.t][2], 'sm')}.`, `Top numbers: ${c.A} = A + ${PART[c.t][0]}. Bottom numbers: ${c.Z} = Z + ${plusZ(PART[c.t][1])}.`, `So A = ${c.dA} and Z = ${c.dZ}. In the periodic table strip, proton number ${c.dZ} is ${ELN[c.dZ - 1].toLowerCase()}, ${sym(c.dZ)}.`];
     el.fb.className = 'fb'; el.fb.innerHTML = H[Math.min(hintN, H.length - 1)]; hintN++;
   };
   $('#eqnext').onclick = make;
