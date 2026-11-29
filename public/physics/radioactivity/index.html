@@ -201,6 +201,19 @@ select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{bord
 .pt .el.par{background:#eef1f9;border-color:#8b93ad}
 .pt .el.sel{border-color:var(--or);background:#fff1e9;box-shadow:0 0 0 2px var(--or2)}
 @media (max-width:640px){.pt .el{width:4.3rem}}
+.caps{margin:.6rem 0 1rem;padding-left:1.6rem;font-size:1.05rem}
+.caps li{margin:.3rem 0;color:#8b93ad}
+.caps li.done{color:var(--mut)}
+.caps li.on{color:var(--ink);font-weight:700}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+.uses .card{margin:0}
+.use svg,.jobrow svg{width:100%;max-width:220px;height:auto;display:block;margin:0 0 .4rem}
+.use p{margin:.3rem 0 0;color:var(--mut)}
+.jobrow{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.jobrow svg{width:170px;flex:0 0 auto}
+.jobrow p{flex:1 1 18rem;font-size:1.08rem;margin:0}
+table.cand select{min-height:40px;font:inherit;font-size:.9rem;max-width:22rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
+table.cand td,table.cand th{vertical-align:middle}
 footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
 @media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
 </style>
@@ -289,7 +302,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
   <div class="card">
     <h3>Results</h3>
     <div style="overflow-x:auto"><table class="rec" id="tab2"><thead><tr><th>Source</th><th>Distance / cm</th><th>Absorber</th><th>Count in 10 s</th><th>Count rate / s<sup>−1</sup></th><th>Corrected / s<sup>−1</sup></th></tr></thead><tbody></tbody></table></div>
-    <p class="why" style="margin:.4rem 0">Corrected count rate = count rate − background count rate. A corrected value close to zero means nothing from the source is reaching the tube.</p>
+    <p class="why" style="margin:.4rem 0">Corrected count rate = count rate − background count rate. A corrected value close to zero means nothing from the source is reaching the tube. The count rate is not the same as the activity: not every decay reaches the Geiger counter.</p>
     <button class="btn" id="clr2">Clear table</button>
   </div>
   <div class="card">
@@ -371,7 +384,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
     <div class="chip"><span>Nuclei left, N</span><b id="r4n"></b></div>
     <div class="chip"><span>Activity, A = λN</span><b id="r4a"></b></div>
     <div class="chip"><span>Half-lives gone</span><b id="r4h"></b></div>
-    <div class="chip"><span>Half-life, T<sub>½</sub></span><b id="r4T"></b></div>
+    <div class="chip"><span>Physical half-life, t<sub>½</sub></span><b id="r4T"></b></div>
   </div>
   <div class="maths" id="m4" hidden></div>
   <details class="card">
@@ -383,24 +396,24 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
       <tr><th>A<sub>0</sub></th><td>activity at the start (t = 0)</td></tr>
       <tr><th>λ</th><td>decay constant: the chance that one nucleus decays each second, in s<sup>−1</sup></td></tr>
       <tr><th>t</th><td>time since the start, in s</td></tr>
-      <tr><th>T<sub>½</sub></th><td>half-life: the time for N (or A) to halve. T<sub>½</sub> = 0.693 ÷ λ</td></tr>
+      <tr><th>t<sub>½</sub></th><td>physical half-life: the time for the number of undecayed nuclei (or the activity) to halve. t<sub>½</sub> = 0.693 ÷ λ</td></tr>
     </table>
   </details>
   <div class="row"><div class="seg" id="lv4" role="group" aria-label="Challenge type">
-    <button data-l="1" aria-pressed="true">Read the graph</button><button data-l="2" aria-pressed="false">λ and T<sub>½</sub></button><button data-l="3" aria-pressed="false">A = λN</button><button data-l="4" aria-pressed="false">N = N<sub>0</sub>e<sup>−λt</sup></button>
+    <button data-l="1" aria-pressed="true">Read the graph</button><button data-l="2" aria-pressed="false">λ and t<sub>½</sub></button><button data-l="3" aria-pressed="false">A = λN</button><button data-l="4" aria-pressed="false">N = N<sub>0</sub>e<sup>−λt</sup></button>
   </div></div>
   <div id="q4"></div>
   <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Drag anywhere on the graph to move the time cursor and read off N. Tick <b>Show half-lives</b> to see that every halving takes the same time.</p></div>
-  <p class="spec">Spec 3.2.2: activity and the becquerel · A = λN · N = N<sub>0</sub>e<sup>−λt</sup> · A = A<sub>0</sub>e<sup>−λt</sup> · what the symbols represent · half-life from a graph · T<sub>½</sub> = 0.693/λ.</p>
+  <p class="spec">Spec 3.2.2: activity and the becquerel · A = λN · N = N<sub>0</sub>e<sup>−λt</sup> · A = A<sub>0</sub>e<sup>−λt</sup> · what the symbols represent · half-life from a graph · t<sub>½</sub> = 0.693/λ.</p>
 </section>
 
 <!-- 5 -->
 <section class="stage" id="st-effective" hidden>
   <h2>Effective half-life</h2>
-  <p class="idea">A radioactive tracer inside a patient disappears in two ways at once. It decays (physical half-life, T<sub>p</sub>), and the body gets rid of it, for example in urine (biological half-life, T<sub>b</sub>). Together they give the effective half-life, T<sub>e</sub>.</p>
+  <p class="idea">A radioactive tracer inside a patient disappears in two ways at once. Its nuclei decay (physical half-life, t<sub>½</sub>), and the body removes it, for example in urine (biological half-life, t<sub>B</sub>). The effective half-life, t<sub>E</sub>, is the time for the activity in the body to halve through both together.</p>
   <div class="fields">
-    <label class="field"><span>Physical half-life, T<sub>p</sub></span><span class="unitbox"><input type="range" id="tp5" min="1" max="48" step="0.5" value="6"><output id="tp5o">6.0 h</output></span></label>
-    <label class="field"><span>Biological half-life, T<sub>b</sub></span><span class="unitbox"><input type="range" id="tb5" min="1" max="48" step="0.5" value="24"><output id="tb5o">24.0 h</output></span></label>
+    <label class="field"><span>Physical half-life, t<sub>½</sub></span><span class="unitbox"><input type="range" id="tp5" min="1" max="48" step="0.5" value="12"><output id="tp5o">12.0 h</output></span></label>
+    <label class="field"><span>Biological half-life, t<sub>B</sub></span><span class="unitbox"><input type="range" id="tb5" min="1" max="48" step="0.5" value="8"><output id="tb5o">8.0 h</output></span></label>
     <button class="btn" id="rnd5">Random values</button>
   </div>
   <canvas class="cv wide" id="cv5" aria-label="A patient with a radioactive tracer that decays and is also removed by the body, with graphs of how much tracer is left."></canvas>
@@ -411,14 +424,138 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
   <div class="chips">
     <div class="chip"><span>Time, t</span><b id="r5t"></b></div>
     <div class="chip"><span>Tracer left in the body</span><b id="r5l"></b></div>
-    <div class="chip"><span>Effective half-life, T<sub>e</sub></span><b id="r5e"></b></div>
+    <div class="chip"><span>Effective half-life, t<sub>E</sub></span><b id="r5e"></b></div>
   </div>
   <div class="row" style="margin-top:1.2rem"><div class="seg" id="mode5" role="group" aria-label="Mode">
     <button data-l="show" aria-pressed="true">1. Worked example</button><button data-l="try" aria-pressed="false">2. Your turn</button>
   </div></div>
   <div class="card" id="steps5"></div>
   <div class="card" id="mcq5"></div>
-  <p class="spec">Spec 3.2.2: physical, biological and effective half-life · 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>. The biological half-lives here are example values.</p>
+  <p class="spec">Spec 3.2.2: physical, biological and effective half-life · 1/t<sub>E</sub> = 1/t<sub>½</sub> + 1/t<sub>B</sub>. The biological half-lives here are example values.</p>
+</section>
+
+<!-- 7 -->
+<section class="stage" id="st-contam" hidden>
+  <h2>Irradiation or contamination?</h2>
+  <p class="idea"><b>Irradiation</b> means being exposed to ionising radiation. <b>Contamination</b> means unwanted radioactive material is on or inside something. Glove A has been next to a sealed source. Glove B also had radioactive liquid spilled on it. Move them both away from the source.</p>
+  <canvas class="cv mid" id="cv7" aria-label="A sealed radioactive source, glove A (irradiated) and glove B (contaminated with radioactive droplets), each with a radiation meter."></canvas>
+  <div class="row">
+    <label class="sl">Move the gloves away <input type="range" id="r7" min="0.3" max="5" step="0.1" value="0.4" style="width:min(18rem,55vw)"><output id="r7o">0.4 m</output></label>
+    <label class="ck"><input type="checkbox" id="sh7"> Put a lead shield in front of the source</label>
+    <button class="btn" id="wash7">Clean up glove B</button>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Glove A (irradiated)</span><b id="ra7"></b></div>
+    <div class="chip"><span>Glove B (contaminated)</span><b id="rb7"></b></div>
+    <div class="chip"><span>Background</span><b>0.5 counts/s</b></div>
+  </div>
+  <p class="fb" id="fb7" role="status"></p>
+  <div class="card">
+    <h3>Irradiated only, or contaminated?</h3>
+    <p class="why" style="margin:.2rem 0 .6rem">Anything contaminated is also irradiated by the radioactive material on or in it.</p>
+    <div class="sort" id="sortA7"></div>
+    <p class="fb" id="sfbA7" role="status"></p>
+  </div>
+  <div class="card">
+    <h3>Which hazard does each control reduce?</h3>
+    <div class="sort" id="sortB7"></div>
+    <p class="fb" id="sfbB7" role="status"></p>
+  </div>
+  <div class="card" id="mcq7"></div>
+  <p class="spec">Spec 3.2.3: distinguish between irradiation and contamination · controls for the hazards of irradiation and contamination.</p>
+</section>
+
+<!-- 8 -->
+<section class="stage" id="st-dna" hidden>
+  <h2>Radiation and DNA</h2>
+  <p class="idea">Ionising radiation can remove electrons from atoms and molecules. Inside a cell, this can damage DNA in two ways: directly, or indirectly through the water in the cell.</p>
+  <div class="row"><div class="seg" id="mode8" role="group" aria-label="Type of damage">
+    <button data-l="direct" aria-pressed="true">Direct damage</button><button data-l="indirect" aria-pressed="false">Indirect damage (through water)</button>
+  </div><button class="btn primary" id="play8">Play</button></div>
+  <canvas class="cv mid" id="cv8" aria-label="Inside a cell: a DNA molecule surrounded by water molecules, showing how ionising radiation damages DNA."></canvas>
+  <ol class="caps" id="cap8"></ol>
+  <div class="card">
+    <h3>What happens to a damaged cell?</h3>
+    <p>Expose a small piece of tissue to radiation. Each square is a cell. Change the dose and see what happens.</p>
+    <div class="row">
+      <label class="sl">Dose <input type="range" id="dose8" min="0" max="4" step="1" value="1"><output id="dose8o">Low</output></label>
+      <button class="btn primary" id="go8">Expose the tissue</button>
+    </div>
+    <canvas class="cv short" id="cv8b" aria-label="A grid of cells after exposure. Blue cells were repaired, grey cells died and purple cells carry a mutation."></canvas>
+    <div class="chips">
+      <div class="chip"><span>Not hit or repaired</span><b id="ok8">–</b></div>
+      <div class="chip"><span>Cell died</span><b id="die8">–</b></div>
+      <div class="chip"><span>Mutation</span><b id="mut8">–</b></div>
+    </div>
+    <p class="fb" id="tfb8" role="status"></p>
+  </div>
+  <div class="card">
+    <h3>Build a full-mark explanation</h3>
+    <p class="why">Explain how gamma radiation can damage DNA indirectly. [4 marks]</p>
+    <p class="gaps" id="gaps8"></p>
+    <div class="row"><button class="btn primary" id="gapck8">Check</button></div>
+    <p class="fb" id="gapfb8" role="status"></p>
+  </div>
+  <div class="card" id="mcq8"></div>
+  <p class="spec">Spec 3.2.3: describe physiological effects of ionising radiation · explain direct and indirect ionisation of biological molecules.</p>
+</section>
+
+<!-- 9 -->
+<section class="stage" id="st-dose" hidden>
+  <h2>Absorbed dose and effective dose</h2>
+  <p class="idea"><b>Absorbed dose</b> is the energy absorbed from ionising radiation per kilogram of material. It is measured in grays: 1 Gy = 1 J kg<sup>−1</sup>.</p>
+  <p class="eqline" style="font-size:1.25rem;margin:.2rem 0 .6rem">absorbed dose = <span class="fr"><span>energy absorbed</span><span>mass</span></span> &nbsp;&nbsp; D = <span class="fr"><span>E</span><span>m</span></span></p>
+  <div class="fields">
+    <label class="field"><span>Energy absorbed by each sample, E</span><span class="unitbox"><input type="range" id="e9" min="1" max="60" step="1" value="8"><output id="e9o">0.0080 J</output></span></label>
+    <label class="field"><span>Mass of sample A</span><span class="unitbox"><input type="range" id="ma9" min="20" max="500" step="10" value="40"><output id="ma9o">40 g</output></span></label>
+    <label class="field"><span>Mass of sample B</span><span class="unitbox"><input type="range" id="mb9" min="20" max="500" step="10" value="80"><output id="mb9o">80 g</output></span></label>
+    <button class="btn" id="rnd9">Random values</button>
+  </div>
+  <canvas class="cv mid" id="cv9" aria-label="Two tissue samples absorb the same energy. The smaller sample is shaded more strongly because its absorbed dose is bigger."></canvas>
+  <div class="row" style="margin-top:1.2rem"><div class="seg" id="mode9" role="group" aria-label="Mode">
+    <button data-l="show" aria-pressed="true">1. Worked example</button><button data-l="try" aria-pressed="false">2. Your turn</button>
+  </div></div>
+  <div class="card" id="steps9"></div>
+  <div class="card">
+    <h3>Activity, absorbed dose, effective dose</h3>
+    <table class="given" style="max-width:46rem">
+      <tr><th>Quantity</th><th>What it describes</th><th>Unit</th></tr>
+      <tr><td>Activity</td><td>Nuclear decays per second</td><td>becquerel (Bq)</td></tr>
+      <tr><td>Absorbed dose</td><td>Energy absorbed per kilogram</td><td>gray (Gy)</td></tr>
+      <tr><td>Effective dose</td><td>Dose adjusted for the type of radiation and the sensitivity of the organs and tissues</td><td>sievert (Sv)</td></tr>
+    </table>
+    <p class="why">Effective dose is a measure of overall risk for radiation protection. It is not a prediction of exactly what will happen to one person. Activity alone does not tell you the dose a person receives.</p>
+    <h3 style="margin-top:1rem">Bq, Gy or Sv?</h3>
+    <div class="sort" id="sort9"></div>
+    <p class="fb" id="sfb9" role="status"></p>
+  </div>
+  <div class="card" id="mcq9"></div>
+  <p class="spec">Spec 3.2.3: explain what is meant by absorbed dose and effective dose.</p>
+</section>
+
+<!-- 10 -->
+<section class="stage" id="st-nuclides" hidden>
+  <h2>Choosing a radionuclide</h2>
+  <p class="idea">A <b>radionuclide</b> is a nuclide with an unstable nucleus that undergoes radioactive decay. A <b>radiopharmaceutical</b> is a medicinal product containing a radionuclide, used for diagnosis or treatment.</p>
+  <div class="uses">
+    <div class="card use"><svg viewBox="0 0 160 90" aria-hidden="true"><rect x="8" y="30" width="34" height="34" rx="6" fill="#39415f"/><circle cx="25" cy="47" r="9" fill="#ffd166"/><path d="M50 47 q6 -6 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#7b3fe4" stroke-width="3"/><rect x="104" y="22" width="48" height="50" rx="6" fill="#fff" stroke="#1b2340" stroke-width="2.5"/><text x="128" y="51" font-size="9" font-weight="800" text-anchor="middle" fill="#1b2340">SEALED</text></svg><h3>Sterilisation</h3><p>Gamma rays from a sealed cobalt-60 source pass through the packaging and damage the DNA of microorganisms. The product is irradiated, not contaminated, so it does not become radioactive.</p></div>
+    <div class="card use"><svg viewBox="0 0 160 90" aria-hidden="true"><ellipse cx="60" cy="50" rx="30" ry="36" fill="#f9d5c7"/><ellipse cx="50" cy="46" rx="7" ry="11" fill="#e58f85"/><ellipse cx="70" cy="46" rx="7" ry="11" fill="#e58f85"/><circle cx="50" cy="46" r="3" fill="#ff7a45"/><circle cx="70" cy="46" r="3" fill="#ff7a45"/><path d="M78 40 q5 -5 10 0 t10 0 t10 0" fill="none" stroke="#7b3fe4" stroke-width="3"/><rect x="118" y="20" width="34" height="44" rx="6" fill="#39415f"/><text x="135" y="74" font-size="8" font-weight="700" text-anchor="middle" fill="#1b2340">camera</text></svg><h3>Medical tracers</h3><p>A radiopharmaceutical follows a route through the body. Gamma rays leave the body and are detected outside, showing where the tracer is and how an organ works.</p></div>
+    <div class="card use"><svg viewBox="0 0 160 90" aria-hidden="true"><ellipse cx="80" cy="46" rx="56" ry="36" fill="#f9d5c7"/><circle cx="80" cy="46" r="14" fill="#9b5cd6" opacity=".55"/><g stroke="#2f6bff" stroke-width="2.5"><line x1="80" y1="46" x2="96" y2="38"/><line x1="80" y1="46" x2="66" y2="58"/><line x1="80" y1="46" x2="88" y2="62"/><line x1="80" y1="46" x2="70" y2="32"/></g><circle cx="80" cy="46" r="4" fill="#ff7a45"/></svg><h3>Cancer treatment</h3><p>Radiation damages cancer cells so they cannot survive and divide. A beam can come from a source outside the body, or a radiopharmaceutical can carry the radionuclide into the tumour.</p></div>
+  </div>
+  <div class="card job" id="job10"></div>
+  <div class="card">
+    <h3>The selection check</h3>
+    <table class="given" style="max-width:50rem">
+      <tr><th>Criterion</th><th>Question to ask</th></tr>
+      <tr><td>Emission and penetration</td><td>Must the radiation leave the body, enter from outside, or deposit its energy locally?</td></tr>
+      <tr><td>Half-life</td><td>Will the activity last for the task without persisting unnecessarily?</td></tr>
+      <tr><td>Chemical behaviour</td><td>Does the radiopharmaceutical reach the target and remain chemically suitable?</td></tr>
+      <tr><td>Chemical toxicity</td><td>Is the chemical amount and form suitable for use in the patient?</td></tr>
+    </table>
+    <p class="why"><b>Technetium-99m</b> is used in many tracers: it emits gamma rays that can escape the body, its chemical form decides where it goes, and its half-life of about 6 hours allows time for a scan while limiting exposure. <b>Iodine-131</b> is taken up by the thyroid; its beta particles damage nearby cells, and its half-life is about 8 days.</p>
+  </div>
+  <div class="card" id="mcq10"></div>
+  <p class="spec">Spec 3.2.4: define a radiopharmaceutical · radionuclides in sterilisation, cancer treatment and medical tracers · choose a suitable radionuclide and justify the choice.</p>
 </section>
 
 <!-- 6 -->
@@ -437,12 +574,13 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
       <tr><td>A = λN</td><td>activity (Bq) = decay constant (s<sup>−1</sup>) × number of undecayed nuclei</td></tr>
       <tr><td>N = N<sub>0</sub>e<sup>−λt</sup></td><td>number of nuclei left after time t (s). N<sub>0</sub> = number at the start</td></tr>
       <tr><td>A = A<sub>0</sub>e<sup>−λt</sup></td><td>activity after time t. A<sub>0</sub> = activity at the start</td></tr>
-      <tr><td>T<sub>½</sub> = <span class="fr"><span>0.693</span><span>λ</span></span></td><td>physical half-life (s) and decay constant (s<sup>−1</sup>)</td></tr>
-      <tr><td><span class="fr"><span>1</span><span>T<sub>e</sub></span></span> = <span class="fr"><span>1</span><span>T<sub>p</sub></span></span> + <span class="fr"><span>1</span><span>T<sub>b</sub></span></span></td><td>effective half-life, from the physical and biological half-lives</td></tr>
-      <tr><td>1 Bq</td><td>1 decay per second &nbsp;·&nbsp; 1 h = 3600 s &nbsp;·&nbsp; 1 day = 86 400 s &nbsp;·&nbsp; 1 year ≈ 3.16 × 10<sup>7</sup> s</td></tr>
+      <tr><td>t<sub>½</sub> = <span class="fr"><span>0.693</span><span>λ</span></span></td><td>physical half-life (s) and decay constant (s<sup>−1</sup>)</td></tr>
+      <tr><td><span class="fr"><span>1</span><span>t<sub>E</sub></span></span> = <span class="fr"><span>1</span><span>t<sub>½</sub></span></span> + <span class="fr"><span>1</span><span>t<sub>B</sub></span></span></td><td>effective half-life, from the physical and biological half-lives</td></tr>
+      <tr><td>D = <span class="fr"><span>E</span><span>m</span></span></td><td>absorbed dose (Gy) = energy absorbed (J) ÷ mass (kg). 1 Gy = 1 J kg<sup>−1</sup></td></tr>
+      <tr><td>1 Bq</td><td>1 decay per second &nbsp;·&nbsp; 1 h = 3600 s &nbsp;·&nbsp; 1 day = 86 400 s &nbsp;·&nbsp; 1 year ≈ 3.16 × 10<sup>7</sup> s &nbsp;·&nbsp; 1 kBq = 10<sup>3</sup> Bq &nbsp;·&nbsp; 1 MBq = 10<sup>6</sup> Bq &nbsp;·&nbsp; 1 mSv = 1000 μSv</td></tr>
     </table>
   </details>
-  <p class="spec">Spec 3.2.1–3.2.2: decay equations · A = λN · N = N<sub>0</sub>e<sup>−λt</sup> · A = A<sub>0</sub>e<sup>−λt</sup> · T<sub>½</sub> = 0.693/λ · effective half-life.</p>
+  <p class="spec">Spec 3.2.1–3.2.3: decay equations · A = λN · N = N<sub>0</sub>e<sup>−λt</sup> · A = A<sub>0</sub>e<sup>−λt</sup> · t<sub>½</sub> = 0.693/λ · effective half-life.</p>
 </section>
 
 </main>
@@ -732,16 +870,16 @@ const G = {
     if (Math.random() < 0.55) return { topic: 'Half-life',
       html: `${I.name} has a half-life of <b>${I.T} ${many}</b>. Calculate its decay constant, λ, in s<sup>−1</sup>.`,
       pre: 'λ =', unit: 's<sup>−1</sup>', answer: lam, tol: 0.02,
-      hints: [`Convert the half-life into seconds: 1 ${one} = ${SECT[I.u]} s.`, `T<sub>½</sub> = ${I.T} × ${SECT[I.u]} = ${sf(Ts)} s.`, 'Rearrange T<sub>½</sub> = 0.693 ÷ λ to get λ = 0.693 ÷ T<sub>½</sub>.'],
-      wrong: [[v => near(v, 0.693 / I.T), `That is λ per ${one}. The question wants s<sup>−1</sup>, so convert the half-life into seconds first.`], [v => near(v, Ts / 0.693) || near(v, Ts * 0.693), 'Use λ = 0.693 ÷ T<sub>½</sub>.']],
-      solution: `T<sub>½</sub> = ${I.T} × ${SECT[I.u]} = ${sf(Ts)} s<br>λ = ${frac('0.693', 'T<sub>½</sub>')} = ${frac('0.693', sf(Ts))} = <b>${sf(lam)} s<sup>−1</sup></b>` };
+      hints: [`Convert the half-life into seconds: 1 ${one} = ${SECT[I.u]} s.`, `t<sub>½</sub> = ${I.T} × ${SECT[I.u]} = ${sf(Ts)} s.`, 'Rearrange t<sub>½</sub> = 0.693 ÷ λ to get λ = 0.693 ÷ t<sub>½</sub>.'],
+      wrong: [[v => near(v, 0.693 / I.T), `That is λ per ${one}. The question wants s<sup>−1</sup>, so convert the half-life into seconds first.`], [v => near(v, Ts / 0.693) || near(v, Ts * 0.693), 'Use λ = 0.693 ÷ t<sub>½</sub>.']],
+      solution: `t<sub>½</sub> = ${I.T} × ${SECT[I.u]} = ${sf(Ts)} s<br>λ = ${frac('0.693', 't<sub>½</sub>')} = ${frac('0.693', sf(Ts))} = <b>${sf(lam)} s<sup>−1</sup></b>` };
     const lr = sf2(lam), ans = 0.693 / lr / s;
     return { topic: 'Half-life',
       html: `The decay constant of ${I.name} is <b>${sf(lr, 2)} s<sup>−1</sup></b>. Calculate its half-life in ${many}.`,
-      pre: 'T<sub>½</sub> =', unit: many, answer: ans, tol: 0.02,
-      hints: ['Use T<sub>½</sub> = 0.693 ÷ λ. This gives the half-life in seconds.', `T<sub>½</sub> = 0.693 ÷ ${sf(lr, 2)} = ${sf(0.693 / lr)} s.`, `Convert seconds into ${many}: divide by ${SECT[I.u]}.`],
-      wrong: [[v => near(v, 0.693 / lr), `That is the half-life in seconds. The question wants ${many}.`], [v => near(v, lr / 0.693 / s) || near(v, lr * 0.693), 'Use T<sub>½</sub> = 0.693 ÷ λ.']],
-      solution: `T<sub>½</sub> = ${frac('0.693', 'λ')} = ${frac('0.693', sf(lr, 2))} = ${sf(0.693 / lr)} s<br>${sf(0.693 / lr)} ÷ ${SECT[I.u]} = <b>${fx(ans, 3)} ${many}</b>` };
+      pre: 't<sub>½</sub> =', unit: many, answer: ans, tol: 0.02,
+      hints: ['Use t<sub>½</sub> = 0.693 ÷ λ. This gives the half-life in seconds.', `t<sub>½</sub> = 0.693 ÷ ${sf(lr, 2)} = ${sf(0.693 / lr)} s.`, `Convert seconds into ${many}: divide by ${SECT[I.u]}.`],
+      wrong: [[v => near(v, 0.693 / lr), `That is the half-life in seconds. The question wants ${many}.`], [v => near(v, lr / 0.693 / s) || near(v, lr * 0.693), 'Use t<sub>½</sub> = 0.693 ÷ λ.']],
+      solution: `t<sub>½</sub> = ${frac('0.693', 'λ')} = ${frac('0.693', sf(lr, 2))} = ${sf(0.693 / lr)} s<br>${sf(0.693 / lr)} ÷ ${SECT[I.u]} = <b>${fx(ans, 3)} ${many}</b>` };
   },
   act() {
     const I = pick(ISO.slice(0, 4)), lr = sf2(lamOf(I)), N = pick([1.5, 2.0, 2.5, 4.0, 5.0, 6.0, 8.0]) * 10 ** pick([10, 11, 12, 13]), A = lr * N;
@@ -785,19 +923,19 @@ const G = {
     const Tp = pick([2, 4, 6, 8, 12, 24]), Tb = pick([3, 6, 12, 24, 48].filter(x => x !== Tp)), s = 1 / Tp + 1 / Tb, Te = 1 / s;
     return { topic: 'Effective',
       html: `A tracer has a physical half-life of <b>${Tp} hours</b> and a biological half-life of <b>${Tb} hours</b>. Calculate its effective half-life.`,
-      pre: 'T<sub>e</sub> =', unit: 'hours', answer: Te, tol: 0.02,
-      hints: ['Use 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>.', `1/${Tp} + 1/${Tb} = ${fx(s, 3)}. This is 1/T<sub>e</sub>.`, `Now do 1 ÷ ${fx(s, 3)} to get T<sub>e</sub>.`],
-      wrong: [[v => near(v, s), 'That is 1/T<sub>e</sub>. Do 1 ÷ that number to get T<sub>e</sub>.'], [v => near(v, Tp + Tb, 0.005), 'Half-lives do not simply add. Add the 1/T values instead.'], [v => near(v, (Tp + Tb) / 2, 0.005), 'Not the average. Use 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>.'], [v => v > Math.min(Tp, Tb), 'T<sub>e</sub> must be shorter than both T<sub>p</sub> and T<sub>b</sub>.']],
-      solution: `${frac('1', 'T<sub>e</sub>')} = ${frac('1', Tp)} + ${frac('1', Tb)} = ${fx(1 / Tp, 3)} + ${fx(1 / Tb, 3)} = ${fx(s, 3)} h<sup>−1</sup><br>T<sub>e</sub> = 1 ÷ ${fx(s, 3)} = <b>${fx(Te, 3)} hours</b>` };
+      pre: 't<sub>E</sub> =', unit: 'hours', answer: Te, tol: 0.02,
+      hints: ['Use 1/t<sub>E</sub> = 1/t<sub>½</sub> + 1/t<sub>B</sub>.', `1/${Tp} + 1/${Tb} = ${fx(s, 3)}. This is 1/t<sub>E</sub>.`, `Now do 1 ÷ ${fx(s, 3)} to get t<sub>E</sub>.`],
+      wrong: [[v => near(v, s), 'That is 1/t<sub>E</sub>. Do 1 ÷ that number to get t<sub>E</sub>.'], [v => near(v, Tp + Tb, 0.005), 'Half-lives do not simply add. Add the 1/T values instead.'], [v => near(v, (Tp + Tb) / 2, 0.005), 'Not the average. Use 1/t<sub>E</sub> = 1/t<sub>½</sub> + 1/t<sub>B</sub>.'], [v => v > Math.min(Tp, Tb), 't<sub>E</sub> must be shorter than both t<sub>½</sub> and t<sub>B</sub>.']],
+      solution: `${frac('1', 't<sub>E</sub>')} = ${frac('1', Tp)} + ${frac('1', Tb)} = ${fx(1 / Tp, 3)} + ${fx(1 / Tb, 3)} = ${fx(s, 3)} h<sup>−1</sup><br>t<sub>E</sub> = 1 ÷ ${fx(s, 3)} = <b>${fx(Te, 3)} hours</b>` };
   },
   effB() {
     const Tp = pick([6, 8, 12, 24]), Tb = pick([3, 4, 6, 10, 15, 20, 30].filter(x => x !== Tp)), Te = Number((1 / (1 / Tp + 1 / Tb)).toPrecision(3)), r = 1 / Te - 1 / Tp, ans = 1 / r;
     return { topic: 'Effective',
       html: `A tracer has an effective half-life of <b>${Te} hours</b>. Its physical half-life is <b>${Tp} hours</b>. Calculate its biological half-life.`,
-      pre: 'T<sub>b</sub> =', unit: 'hours', answer: ans, tol: 0.03,
-      hints: ['Start with 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>.', 'Rearrange: 1/T<sub>b</sub> = 1/T<sub>e</sub> − 1/T<sub>p</sub>.', `1/${Te} − 1/${Tp} = ${fx(r, 3)}. Now do 1 ÷ that number.`],
-      wrong: [[v => near(v, r, 0.03), 'That is 1/T<sub>b</sub>. Do 1 ÷ that number to get T<sub>b</sub>.'], [v => near(v, Tp - Te, 0.01), 'You cannot just subtract the half-lives. Subtract the 1/T values.']],
-      solution: `${frac('1', 'T<sub>b</sub>')} = ${frac('1', 'T<sub>e</sub>')} − ${frac('1', 'T<sub>p</sub>')} = ${fx(1 / Te, 3)} − ${fx(1 / Tp, 3)} = ${fx(r, 3)} h<sup>−1</sup><br>T<sub>b</sub> = 1 ÷ ${fx(r, 3)} = <b>${fx(ans, 3)} hours</b>` };
+      pre: 't<sub>B</sub> =', unit: 'hours', answer: ans, tol: 0.03,
+      hints: ['Start with 1/t<sub>E</sub> = 1/t<sub>½</sub> + 1/t<sub>B</sub>.', 'Rearrange: 1/t<sub>B</sub> = 1/t<sub>E</sub> − 1/t<sub>½</sub>.', `1/${Te} − 1/${Tp} = ${fx(r, 3)}. Now do 1 ÷ that number.`],
+      wrong: [[v => near(v, r, 0.03), 'That is 1/t<sub>B</sub>. Do 1 ÷ that number to get t<sub>B</sub>.'], [v => near(v, Tp - Te, 0.01), 'You cannot just subtract the half-lives. Subtract the 1/T values.']],
+      solution: `${frac('1', 't<sub>B</sub>')} = ${frac('1', 't<sub>E</sub>')} − ${frac('1', 't<sub>½</sub>')} = ${fx(1 / Te, 3)} − ${fx(1 / Tp, 3)} = ${fx(r, 3)} h<sup>−1</sup><br>t<sub>B</sub> = 1 ÷ ${fx(r, 3)} = <b>${fx(ans, 3)} hours</b>` };
   },
   eqn() {
     const t = pick(['a', 'a', 'b']), [A, Z] = pick(PAR[t]), [dA, dZ] = daughter(t, A, Z), askA = Math.random() < 0.5;
@@ -811,6 +949,64 @@ const G = {
       solution: `${nuc(A, Z, sym(Z), 'sm')} → ${nuc(dA, dZ, sym(dZ), 'sm')} + ${nuc(PART[t][0], zTxt(PART[t][1]), PART[t][2], 'sm')}<br>Top: ${A} = ${dA} + ${PART[t][0]} ✓ &nbsp; Bottom: ${Z} = ${dZ} + ${plusZ(PART[t][1])} ✓<br>So the ${askA ? 'nucleon' : 'proton'} number is <b>${ans}</b>.` };
   }
 };
+
+/* ---------- more question generators (from the P3.2.2 to P3.2.3 decks) ---------- */
+const prefix = (x) => x >= 1e6 ? [x / 1e6, 'MBq', '10<sup>6</sup>'] : x >= 1e3 ? [x / 1e3, 'kBq', '10<sup>3</sup>'] : [x, 'Bq', '1'];
+Object.assign(G, {
+  actk() {   // activity given in kBq or MBq (deck: 0.54 MBq, 84 kBq)
+    const lr = pick([2.0e-5, 3.0e-5, 5.0e-5, 7.0e-5, 1.5e-4, 2.4e-4]), Aq = pick([[0.54, 'MBq', 1e6], [84, 'kBq', 1e3], [1.2, 'MBq', 1e6], [36, 'kBq', 1e3], [0.90, 'MBq', 1e6], [450, 'kBq', 1e3]]);
+    const A = Aq[0] * Aq[2], N = A / lr;
+    return { topic: 'Activity', html: `A source has an activity of <b>${Aq[0]} ${Aq[1]}</b> and λ = <b>${sf(lr, 2)} s<sup>−1</sup></b>. Calculate the number of undecayed nuclei, N.`,
+      pre: 'N =', unit: 'nuclei', answer: N, tol: 0.02,
+      hints: [`Convert the activity to Bq first: 1 ${Aq[1]} = ${Aq[2] === 1e6 ? '10<sup>6</sup>' : '10<sup>3</sup>'} Bq, so A = ${sf(A, 2)} Bq.`, 'Rearrange A = λN to get N = A ÷ λ.', `N = ${sf(A, 2)} ÷ ${sf(lr, 2)}.`],
+      wrong: [[v => near(v, Aq[0] / lr), `It looks like the activity was not converted from ${Aq[1]} to Bq.`], [v => near(v, A * lr), 'Use N = A ÷ λ.']],
+      solution: `${Aq[0]} ${Aq[1]} = ${sf(A, 2)} Bq<br>N = ${frac('A', 'λ')} = ${frac(sf(A, 2), sf(lr, 2))} = <b>${sf(N, 2)} nuclei</b>` };
+  },
+  back() {   // work backwards to N0 or A0 (deck L2 worked example 3)
+    const lr = pick([1.0e-4, 1.5e-4, 2.0e-4, 3.0e-4, 5.0e-5]), useMin = Math.random() < 0.5;
+    const t = useMin ? pick([20, 30, 40, 50]) : pick([1.0, 1.5, 2.0]), ts = useMin ? t * 60 : t * 3600, x = lr * ts, f = Math.exp(-x);
+    const isN = Math.random() < 0.5;
+    const now = isN ? Number((pick([2.0, 3.0, 4.0, 5.0, 6.0]) * 1e8 * f).toPrecision(2)) : Number((pick([1.0, 1.5, 2.0, 2.5, 4.0]) * f).toPrecision(2));
+    const ans = now / f, S = isN ? 'N' : 'A', u = isN ? 'nuclei' : 'MBq';
+    return { topic: 'Decay', html: `After <b>${t} ${useMin ? 'minutes' : t === 1 ? 'hour' : 'hours'}</b>, a sample has ${isN ? `<b>${sf(now, 2)}</b> undecayed nuclei` : `an activity of <b>${fx(now, 2)} MBq</b>`}. λ = <b>${sf(lr, 2)} s<sup>−1</sup></b>. Calculate the ${isN ? 'initial number of nuclei, N<sub>0</sub>' : 'initial activity, A<sub>0</sub>'}.`,
+      pre: `${S}<sub>0</sub> =`, unit: u, answer: ans, tol: 0.02,
+      hints: [`Convert the time to seconds: t = ${sf(ts)} s.`, `λt = ${sf(lr, 2)} × ${sf(ts)} = ${fx(x, 3)}, so the decay factor e<sup>−λt</sup> = ${fx(f, 4)}.`, `Rearrange ${S} = ${S}<sub>0</sub>e<sup>−λt</sup>: ${S}<sub>0</sub> = ${S} ÷ e<sup>−λt</sup>. Your answer must be bigger than ${isN ? sf(now, 2) : fx(now, 2) + ' MBq'}.`],
+      wrong: [[v => near(v, now * f), `You multiplied by the decay factor. Work backwards: divide by e<sup>−λt</sup>. The starting value must be bigger.`], [v => near(v, now / Math.exp(-lr * t)), 'It looks like the time was not converted into seconds.']],
+      solution: `t = ${sf(ts)} s &nbsp;&nbsp; λt = ${fx(x, 3)} &nbsp;&nbsp; e<sup>−λt</sup> = ${fx(f, 4)}<br>${S}<sub>0</sub> = ${frac(S, 'e<sup>−λt</sup>')} = ${frac(isN ? sf(now, 2) : fx(now, 2), fx(f, 4))} = <b>${isN ? sf(ans, 2) : fx(ans, 2)} ${u}</b>` };
+  },
+  effAct() { // deck 3.2.4 slide 24: effective half-life then activity after whole t_E
+    const pairs = [[12, 6], [6, 3], [12, 4], [8, 8], [24, 8], [20, 5]], [Tp, Tb] = pick(pairs), Te = 1 / (1 / Tp + 1 / Tb), n = pick([2, 3]), A0 = pick([96, 64, 160, 80, 48]), t = Te * n, ans = A0 / 2 ** n;
+    return { topic: 'Effective', html: `A radiopharmaceutical has a physical half-life of <b>${Tp} hours</b> and a biological half-life of <b>${Tb} hours</b>. The initial activity in the body is <b>${A0} MBq</b>. Calculate the activity in the body after <b>${fx(t, 3)} hours</b>, with no further intake.`,
+      pre: 'A =', unit: 'MBq', answer: ans, tol: 0.01,
+      hints: ['First find the effective half-life: 1/t<sub>E</sub> = 1/t<sub>½</sub> + 1/t<sub>B</sub>.', `t<sub>E</sub> = ${fx(Te, 3)} h, so ${fx(t, 3)} h is ${n} effective half-lives.`, `Halve ${A0} MBq ${n} times.`],
+      wrong: [[v => near(v, A0 / 2 ** (t / Tp), 0.01), 'That uses only the physical half-life. In the body, use the effective half-life.'], [v => near(v, A0 / 2 ** (t / Tb), 0.01), 'That uses only the biological half-life. Use the effective half-life.']],
+      solution: `${frac('1', 't<sub>E</sub>')} = ${frac('1', Tp)} + ${frac('1', Tb)} = ${fx(1 / Tp + 1 / Tb, 3)} h<sup>−1</sup>, so t<sub>E</sub> = ${fx(Te, 3)} h<br>${fx(t, 3)} h ÷ ${fx(Te, 3)} h = ${n} effective half-lives<br>${Array.from({ length: n + 1 }, (_, k) => A0 / 2 ** k).join(' → ')} MBq, so A = <b>${ans} MBq</b>` };
+  },
+  dose() {   // D = E / m (deck 3.2.3 L2)
+    const m = pick([40, 50, 60, 75, 80, 120, 150, 200, 250, 400]), D = pick([0.10, 0.12, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60]), E = Number((D * m / 1000).toPrecision(2)), ans = E / (m / 1000);
+    return { topic: 'Dose', html: `A <b>${m} g</b> tissue sample absorbs <b>${E} J</b> of energy from ionising radiation. Calculate its absorbed dose.`,
+      pre: 'D =', unit: 'Gy', answer: ans, tol: 0.02,
+      hints: [`Convert the mass to kilograms: ${m} g = ${m / 1000} kg.`, 'Absorbed dose = energy absorbed ÷ mass: D = E ÷ m.', `D = ${E} ÷ ${m / 1000}. The unit is the gray (Gy): 1 Gy = 1 J kg<sup>−1</sup>.`],
+      wrong: [[v => near(v, E / m), 'It looks like the mass was not converted from grams to kilograms.'], [v => near(v, E * m / 1000) || near(v, m / 1000 / E), 'Use D = E ÷ m: energy divided by mass.']],
+      solution: `${m} g = ${m / 1000} kg<br>D = ${frac('E', 'm')} = ${frac(E, m / 1000)} = <b>${fx(ans, 2)} Gy</b>` };
+  },
+  energyD() { // E = D × m
+    const m = pick([0.20, 0.25, 0.40, 0.50, 0.80, 1.5, 2.0]), D = pick([0.05, 0.10, 0.15, 0.25, 0.30, 0.50]), ans = D * m;
+    return { topic: 'Dose', html: `A <b>${m} kg</b> sample receives an absorbed dose of <b>${D} Gy</b>. Calculate the energy it absorbed.`,
+      pre: 'E =', unit: 'J', answer: ans, tol: 0.02,
+      hints: ['Start with D = E ÷ m.', 'Rearrange: energy absorbed = absorbed dose × mass, E = D × m.', `E = ${D} × ${m}.`],
+      wrong: [[v => near(v, D / m) || near(v, m / D), 'Rearrange D = E ÷ m to get E = D × m.']],
+      solution: `E = D × m = ${D} × ${m} = <b>${fx(ans, 3)} J</b>` };
+  },
+  svConv() { // mSv and μSv (deck 3.2.3 L2 worked example 3)
+    const toMicro = Math.random() < 0.5, v = toMicro ? pick([1.8, 0.45, 2.5, 0.08, 3.6]) : pick([900, 450, 2500, 80, 1200]), ans = toMicro ? v * 1000 : v / 1000;
+    return { topic: 'Dose', html: toMicro ? `An exposure has an effective dose of <b>${v} mSv</b>. Write this in microsieverts (μSv).` : `An exposure has an effective dose of <b>${v} μSv</b>. Write this in millisieverts (mSv).`,
+      pre: 'effective dose =', unit: toMicro ? 'μSv' : 'mSv', answer: ans, tol: 0.005,
+      hints: ['1 mSv = 1000 μSv.', toMicro ? 'Going to a smaller unit, the number gets bigger: multiply by 1000.' : 'Going to a bigger unit, the number gets smaller: divide by 1000.'],
+      wrong: [[v2 => near(v2, toMicro ? v / 1000 : v * 1000, 0.005), toMicro ? 'Microsieverts are smaller units, so you need more of them. Multiply by 1000.' : 'Millisieverts are bigger units, so you need fewer of them. Divide by 1000.']],
+      solution: toMicro ? `${v} mSv × 1000 = <b>${fx(ans, 3)} μSv</b>` : `${v} μSv ÷ 1000 = <b>${fx(ans, 3)} mSv</b>` };
+  }
+});
 
 /* ---------- radiation model (from the Alpha, Beta or Gamma Lab) ---------- */
 const BACKGROUND = 0.4, WINDOW_R = 1.2;
@@ -1198,7 +1394,7 @@ stages.push((() => {
   const cv = $('#cv4'), isoSel = $('#iso4'), tr = $('#t4');
   let S = ISO[0], N0 = 8e12, plot = 'N', tc = 0, playing = false, secret = false, lv = 1, started = false, L = null;
   const dots = Array.from({ length: 400 }, () => ({ r: Math.random(), jx: rnd(-0.25, 0.25), jy: rnd(-0.25, 0.25) }));
-  isoSel.innerHTML = ISO.map(I => `<option value="${I.id}">${I.name} (T½ = ${I.T} ${UW[I.u][1]})</option>`).join('') + '<option value="mystery">Mystery sample</option>';
+  isoSel.innerHTML = ISO.map(I => `<option value="${I.id}">${I.name} (t½ = ${I.T} ${UW[I.u][1]})</option>`).join('') + '<option value="mystery">Mystery sample</option>';
   const lam = () => 0.693 / (S.T * SEC[S.u]);
   const tMax = () => 5 * S.T;
   const Nt = t => N0 * Math.pow(0.5, t / S.T);
@@ -1216,8 +1412,8 @@ stages.push((() => {
     const m = $('#m4'); m.hidden = !$('#math4').checked || secret;
     if (!m.hidden) {
       const Ts = S.T * SEC[S.u], l = lam(), ts = tc * SEC[S.u];
-      m.innerHTML = `T<sub>½</sub> = ${S.T} ${UW[S.u][1]} = ${S.T} × ${SECT[S.u]} = ${sf(Ts)} s<br>
-        λ = ${frac('0.693', 'T<sub>½</sub>')} = ${frac('0.693', sf(Ts))} = ${sf(l)} s<sup>−1</sup><br>
+      m.innerHTML = `t<sub>½</sub> = ${S.T} ${UW[S.u][1]} = ${S.T} × ${SECT[S.u]} = ${sf(Ts)} s<br>
+        λ = ${frac('0.693', 't<sub>½</sub>')} = ${frac('0.693', sf(Ts))} = ${sf(l)} s<sup>−1</sup><br>
         At t = ${tFmt(tc)} = ${sf(ts)} s: &nbsp; N = N<sub>0</sub>e<sup>−λt</sup> = ${sf(N0, 2)} × e<sup>−${fx(l * ts, 3)}</sup> = ${sf(N)}<br>
         A = λN = ${sf(l)} × ${sf(N)} = <b>${sf(l * N)} Bq</b>`;
     }
@@ -1234,12 +1430,12 @@ stages.push((() => {
     if (lv === 1) {
       mystery(); plot = 'N'; $$('#pl4 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === 'N')); setT(0);
       const half = N0 / 2;
-      return { html: 'A mystery sample has been loaded. Use the graph to find its half-life.', pre: 'T<sub>½</sub> =', unit: 'hours', answer: S.T, tol: 0.03,
+      return { html: 'A mystery sample has been loaded. Use the graph to find its half-life.', pre: 't<sub>½</sub> =', unit: 'hours', answer: S.T, tol: 0.03,
         hints: [`At the start, N<sub>0</sub> = ${sf(N0, 2)}. Half of that is ${sf(half, 2)}.`, `Drag the time cursor along the graph until N reads ${sf(half, 2)}.`, 'Read the time at that point. That time is the half-life.'],
         wrong: [[v => near(v, 2 * S.T, 0.03), 'That is when N has fallen to a quarter. The half-life is when N has halved once.']],
         solution: `N<sub>0</sub> = ${sf(N0, 2)}, so half is ${sf(half, 2)}. The graph reaches ${sf(half, 2)} at t = <b>${S.T} hours</b>.<br>Check: in another ${S.T} hours it halves again, to ${sf(N0 / 4, 2)}. Every halving takes the same time.` };
     }
-    return [null, null, G.lamT, G.act, G.decay][lv]();
+    return [null, null, G.lamT, pick([G.act, G.act, G.actk]), pick([G.decay, G.back])][lv]();
   }
   const quiz = new Quiz(root, { make, onDone(q, ok) { if (lv === 1) { secret = false; chips(); } if (ok) star('halflife'); } });
   seg($('#lv4'), l => { lv = +l; if (lv !== 1 && secret) { secret = false; S = ISO[0]; isoSel.value = 'tc'; setT(0); } quiz.next(); });
@@ -1267,7 +1463,7 @@ stages.push((() => {
       for (let n = 1; n <= 4; n++) {
         const xx = X(n * S.T), yy = Y(f(n * S.T)); ctx.strokeStyle = 'rgba(201,71,29,.7)';
         line(ctx, g.x0, yy, xx, yy); line(ctx, xx, yy, xx, g.y1);
-        txt(ctx, n === 1 ? 'T½' : n + 'T½', xx, g.y1 - 6, { al: 'center', size: 12, w: 800, col: '#b43d15' });
+        txt(ctx, n === 1 ? 't½' : n + 't½', xx, g.y1 - 6, { al: 'center', size: 12, w: 800, col: '#b43d15' });
       }
       ctx.setLineDash([]);
     }
@@ -1284,28 +1480,28 @@ stages.push((() => {
 /* ---------- 5 Effective half-life ---------- */
 stages.push((() => {
   const cv = $('#cv5'), tr = $('#t5');
-  let Tp = 6, Tb = 24, tc = 0, playing = false, L = null;
+  let Tp = 12, Tb = 8, tc = 0, playing = false, L = null;
   const Te = () => 1 / (1 / Tp + 1 / Tb);
   const tMax = () => Math.max(6, Math.ceil(2.5 * Math.max(Tp, Tb) / 6) * 6);
   const dots = Array.from({ length: 220 }, () => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()); return { tD: -Math.log2(Math.random() || 1e-9), tB: -Math.log2(Math.random() || 1e-9), u: Math.cos(a) * r, v: Math.sin(a) * r, bx: Math.random(), by: Math.random() }; });
   const flow = new StepFlow($('#steps5'), { id: 'ef', onChange: chips, onAll: () => star('effective'),
-    given: () => `<table class="given" style="max-width:30rem"><tr><th>Given data</th><th></th></tr><tr><th>Physical half-life, T<sub>p</sub></th><td>${Tp} hours</td></tr><tr><th>Biological half-life, T<sub>b</sub></th><td>${Tb} hours</td></tr></table>`,
+    given: () => `<table class="given" style="max-width:30rem"><tr><th>Given data</th><th></th></tr><tr><th>Physical half-life, t<sub>½</sub></th><td>${Tp} hours</td></tr><tr><th>Biological half-life, t<sub>B</sub></th><td>${Tb} hours</td></tr></table>`,
     steps: () => {
       const a = 1 / Tp, b = 1 / Tb, s = a + b, te = 1 / s, sr = Number(fx(a, 3)) + Number(fx(b, 3));
       return [
-        { k: 'a', t: 'Work out 1 ÷ T<sub>p</sub>', sum: `${fx(a, 3)} h<sup>−1</sup>`, eq: `${frac('1', 'T<sub>p</sub>')} = 1 ÷ ${Tp}`, note: 'This is how much of the tracer decays each hour, as a rate.',
-          work: `1 ÷ ${Tp} = <span class="ans">${fx(a, 3)} h<sup>−1</sup></span>`, pre: '1/T<sub>p</sub> =', unit: 'h<sup>−1</sup>', ok: x => near(x, a, 0.012), bad: x => near(x, Tp) ? 'Work out 1 ÷ T<sub>p</sub>, not T<sub>p</sub> itself.' : null },
-        { k: 'b', t: 'Work out 1 ÷ T<sub>b</sub>', sum: `${fx(b, 3)} h<sup>−1</sup>`, eq: `${frac('1', 'T<sub>b</sub>')} = 1 ÷ ${Tb}`, note: 'This is the rate at which the body removes the tracer.',
-          work: `1 ÷ ${Tb} = <span class="ans">${fx(b, 3)} h<sup>−1</sup></span>`, pre: '1/T<sub>b</sub> =', unit: 'h<sup>−1</sup>', ok: x => near(x, b, 0.012), bad: x => near(x, Tb) ? 'Work out 1 ÷ T<sub>b</sub>, not T<sub>b</sub> itself.' : null },
-        { k: 's', t: 'Add them to get 1 ÷ T<sub>e</sub>', sum: `${fx(s, 3)} h<sup>−1</sup>`,
+        { k: 'a', t: 'Work out 1 ÷ t<sub>½</sub>', sum: `${fx(a, 3)} h<sup>−1</sup>`, eq: `${frac('1', 't<sub>½</sub>')} = 1 ÷ ${Tp}`, note: 'This is how much of the tracer decays each hour, as a rate.',
+          work: `1 ÷ ${Tp} = <span class="ans">${fx(a, 3)} h<sup>−1</sup></span>`, pre: '1/t<sub>½</sub> =', unit: 'h<sup>−1</sup>', ok: x => near(x, a, 0.012), bad: x => near(x, Tp) ? 'Work out 1 ÷ t<sub>½</sub>, not t<sub>½</sub> itself.' : null },
+        { k: 'b', t: 'Work out 1 ÷ t<sub>B</sub>', sum: `${fx(b, 3)} h<sup>−1</sup>`, eq: `${frac('1', 't<sub>B</sub>')} = 1 ÷ ${Tb}`, note: 'This is the rate at which the body removes the tracer.',
+          work: `1 ÷ ${Tb} = <span class="ans">${fx(b, 3)} h<sup>−1</sup></span>`, pre: '1/t<sub>B</sub> =', unit: 'h<sup>−1</sup>', ok: x => near(x, b, 0.012), bad: x => near(x, Tb) ? 'Work out 1 ÷ t<sub>B</sub>, not t<sub>B</sub> itself.' : null },
+        { k: 's', t: 'Add them to get 1 ÷ t<sub>E</sub>', sum: `${fx(s, 3)} h<sup>−1</sup>`,
           intro: '<div class="explain"><p><b>Why add?</b> The tracer is being lost in two ways at the same time, so the two rates of loss add together.</p></div>',
-          eq: `${frac('1', 'T<sub>e</sub>')} = ${frac('1', 'T<sub>p</sub>')} + ${frac('1', 'T<sub>b</sub>')}`, note: 'Use your answers from steps 1 and 2.',
-          work: `${frac('1', 'T<sub>e</sub>')} = ${fx(a, 3)} + ${fx(b, 3)} = <span class="ans">${fx(s, 3)} h<sup>−1</sup></span>`, pre: '1/T<sub>e</sub> =', unit: 'h<sup>−1</sup>',
-          ok: x => near(x, s, 0.015) || near(x, sr, 0.015), bad: x => near(x, Tp + Tb, 0.01) ? 'Add the 1 ÷ T values from steps 1 and 2, not the half-lives themselves.' : near(x, te, 0.02) ? 'That is T<sub>e</sub> itself, well done, but this step wants 1/T<sub>e</sub>. Type the sum first.' : null },
-        { k: 'e', t: 'Flip it to find T<sub>e</sub>', sum: `T<sub>e</sub> = ${fx(te, 3)} h`, eq: `T<sub>e</sub> = 1 ÷ ${frac('1', 'T<sub>e</sub>')}`, note: 'Do not stop at 1/T<sub>e</sub>. This last step is the one most people forget.',
-          work: `T<sub>e</sub> = 1 ÷ ${fx(s, 3)} = <span class="ans">T<sub>e</sub> = ${fx(te, 3)} hours</span><br>Check: ${fx(te, 3)} h is shorter than both T<sub>p</sub> = ${Tp} h and T<sub>b</sub> = ${Tb} h ✓`,
-          pre: 'T<sub>e</sub> =', unit: 'hours', ok: x => near(x, te, 0.02) || near(x, 1 / sr, 0.02),
-          bad: x => near(x, s, 0.02) ? 'That is 1/T<sub>e</sub>. Now do 1 ÷ that number.' : near(x, Tp + Tb, 0.01) ? 'Half-lives do not add. Use your answer to step 3.' : x > Math.min(Tp, Tb) ? 'T<sub>e</sub> must be shorter than both T<sub>p</sub> and T<sub>b</sub>. Check your working.' : null }
+          eq: `${frac('1', 't<sub>E</sub>')} = ${frac('1', 't<sub>½</sub>')} + ${frac('1', 't<sub>B</sub>')}`, note: 'Use your answers from steps 1 and 2.',
+          work: `${frac('1', 't<sub>E</sub>')} = ${fx(a, 3)} + ${fx(b, 3)} = <span class="ans">${fx(s, 3)} h<sup>−1</sup></span>`, pre: '1/t<sub>E</sub> =', unit: 'h<sup>−1</sup>',
+          ok: x => near(x, s, 0.015) || near(x, sr, 0.015), bad: x => near(x, Tp + Tb, 0.01) ? 'Add the 1 ÷ T values from steps 1 and 2, not the half-lives themselves.' : near(x, te, 0.02) ? 'That is t<sub>E</sub> itself, well done, but this step wants 1/t<sub>E</sub>. Type the sum first.' : null },
+        { k: 'e', t: 'Flip it to find t<sub>E</sub>', sum: `t<sub>E</sub> = ${fx(te, 3)} h`, eq: `t<sub>E</sub> = 1 ÷ ${frac('1', 't<sub>E</sub>')}`, note: 'Do not stop at 1/t<sub>E</sub>. This last step is the one most people forget.',
+          work: `t<sub>E</sub> = 1 ÷ ${fx(s, 3)} = <span class="ans">t<sub>E</sub> = ${fx(te, 3)} hours</span><br>Check: ${fx(te, 3)} h is shorter than both t<sub>½</sub> = ${Tp} h and t<sub>B</sub> = ${Tb} h ✓`,
+          pre: 't<sub>E</sub> =', unit: 'hours', ok: x => near(x, te, 0.02) || near(x, 1 / sr, 0.02),
+          bad: x => near(x, s, 0.02) ? 'That is 1/t<sub>E</sub>. Now do 1 ÷ that number.' : near(x, Tp + Tb, 0.01) ? 'Half-lives do not add. Use your answer to step 3.' : x > Math.min(Tp, Tb) ? 't<sub>E</sub> must be shorter than both t<sub>½</sub> and t<sub>B</sub>. Check your working.' : null }
       ];
     } });
   function setT(v) { tc = clamp(v, 0, tMax()); tr.value = Math.round(tc / tMax() * 1000); chips(); }
@@ -1326,7 +1522,7 @@ stages.push((() => {
   flow.reset(); chips();
   MCQ($('#mcq5'), [
     { q: 'Why is the effective half-life always shorter than both the physical and the biological half-life?', opts: ['Because the tracer is being lost in two ways at the same time', 'Because the body speeds up radioactive decay', 'Because the half-lives are added together'], a: 0, why: 'Decay and removal by the body both happen at once, so the tracer disappears faster than either would on its own.' },
-    { q: 'A tracer has T<sub>p</sub> = 6 hours and T<sub>b</sub> = 6 hours. What is its effective half-life?', opts: ['12 hours', '6 hours', '3 hours'], a: 2, why: '1/T<sub>e</sub> = 1/6 + 1/6 = 2/6, so T<sub>e</sub> = 3 hours.' },
+    { q: 'A tracer has t<sub>½</sub> = 6 hours and t<sub>B</sub> = 6 hours. What is its effective half-life?', opts: ['12 hours', '6 hours', '3 hours'], a: 2, why: '1/t<sub>E</sub> = 1/6 + 1/6 = 2/6, so t<sub>E</sub> = 3 hours.' },
     { q: 'Which half-life depends on how quickly the patient\'s body gets rid of the substance?', opts: ['Physical half-life', 'Biological half-life', 'Effective half-life'], a: 1, why: 'The biological half-life is the time for the body to remove half of the substance, for example in urine.' }
   ]);
   return { id: 'effective', name: 'Effective half-life', tick(dt) {
@@ -1368,9 +1564,341 @@ stages.push((() => {
   } };
 })());
 
+/* ---------- shared: sorting activity ---------- */
+function Sorter(root, fb, items, opts, onAll) {
+  let got = 0;
+  root.innerHTML = items.map((r, i) => `<span>${r[0]}</span><span class="row" style="margin:0">${opts.map(([k, l]) => `<button class="btn" data-i="${i}" data-a="${k}">${l}</button>`).join('')}</span>`).join('');
+  $$('button', root).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (b.dataset.a === items[i][1]) {
+      b.classList.add('good'); $$(`button[data-i="${i}"]`, root).forEach(x => x.disabled = true); got++;
+      fb.className = 'fb ok'; fb.innerHTML = got === items.length ? 'All sorted correctly.' : (items[i][2] || 'Correct.');
+      if (got === items.length && onAll) onAll();
+    } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.innerHTML = items[i][3] || 'Not that one. Have another go.'; }
+  });
+}
+
+/* ---------- 7 Irradiation or contamination ---------- */
+stages.push((() => {
+  const cv = $('#cv7');
+  let r = 0.4, shield = false, washed = false, rays = [], drops = [], acc = 0, accB = 0, tShow = 1, shown = { a: 0, b: 0 }, time = 0;
+  const BG = 0.5, CONT = 45;
+  const irr = () => 60 * (0.3 / r) ** 2 * (shield ? 0.05 : 1);
+  const rateA = () => BG + irr(), rateB = () => BG + irr() + (washed ? 0 : CONT);
+  function feedback() {
+    $('#r7o').textContent = r.toFixed(1) + ' m';
+    $('#wash7').textContent = washed ? 'Spill on glove B again' : 'Clean up glove B';
+    const f = $('#fb7'); f.className = 'fb';
+    if (washed) f.innerHTML = 'Glove B has been cleaned up. The radioactive material has gone, so glove B no longer carries a source. In a real lab, contaminated gloves are removed and disposed of safely.';
+    else if (r >= 2.5) { f.className = 'fb ok'; f.innerHTML = 'Far from the source, glove A reads only background. It was <b>irradiated</b>, but no radioactive material was transferred to it, so it does not carry a source. Glove B still reads high. It is <b>contaminated</b>, so it carries the source with it.'; star('contam'); }
+    else if (shield) f.innerHTML = 'The shield cuts the radiation reaching glove A. It does not help glove B, because the radioactive material is on the glove itself.';
+    else f.innerHTML = 'Close to the source, both gloves are being irradiated. Now move them away from the source.';
+  }
+  $('#r7').oninput = e => { r = +e.target.value; tShow = 1; feedback(); };
+  $('#sh7').onchange = e => { shield = e.target.checked; tShow = 1; feedback(); };
+  $('#wash7').onclick = () => { washed = !washed; tShow = 1; feedback(); };
+  feedback();
+  Sorter($('#sortA7'), $('#sfbA7'), [
+    ['A glove held near a sealed source', 'irr', 'Correct. Radiation reached it, but no radioactive material was transferred.'],
+    ['Radioactive liquid spilled on a lab coat', 'con', 'Correct. Radioactive material is on the coat.'],
+    ['Dressings sterilised by gamma rays from a sealed cobalt-60 source', 'irr', 'Correct. The cobalt-60 stays sealed, so the dressings do not become radioactive.'],
+    ['A worker breathes in radioactive dust', 'con', 'Correct. This is internal contamination: the material is inside the body.'],
+    ['Food exposed to gamma rays to kill bacteria', 'irr', 'Correct. Irradiated food does not become radioactive.'],
+    ['A speck of radioactive dust on a lab sleeve', 'con', 'Correct. The dust is radioactive material on the sleeve. It also irradiates the sleeve and nearby skin.']
+  ], [['irr', 'Irradiated only'], ['con', 'Contaminated']]);
+  Sorter($('#sortB7'), $('#sfbB7'), [
+    ['Reduce the time spent near the source', 'irr'], ['Increase the distance from the source', 'irr'], ['Use suitable shielding', 'irr'],
+    ['Keep radioactive material contained', 'con'], ['Wear suitable protective clothing', 'con'], ['Avoid spreading the material', 'con']
+  ], [['irr', 'Irradiation'], ['con', 'Contamination']]);
+  MCQ($('#mcq7'), [
+    { q: 'A speck of radioactive dust remains on a lab sleeve. It emits radiation into the sleeve and nearby skin. Which is true?', opts: ['The sleeve is contaminated but cannot be irradiated', 'The sleeve is both contaminated and irradiated', 'The sleeve is irradiated but contains no radioactive material'], a: 1, why: 'The dust is radioactive material on the sleeve: that is contamination. Its radiation exposes the sleeve and skin: that is irradiation. Both can apply.' },
+    { q: 'Food is irradiated with gamma rays to kill bacteria. Does the food become radioactive?', opts: ['Yes, it now contains the radioactive source', 'No. It was irradiated, but no radioactive material was transferred to it'], a: 1, why: 'Irradiation transfers energy, not radioactive material.' },
+    { q: 'Why is an alpha source much more dangerous inside the body than outside it?', opts: ['Outside, alpha is stopped by the dead outer layer of skin. Inside, its dense ionisation damages nearby living cells', 'Alpha particles travel further inside the body', 'Alpha particles turn into gamma rays inside the body'], a: 0, why: 'Alpha transfers a lot of energy over a short distance, so inside the body it damages the living cells right next to it.' }
+  ]);
+  function glove(ctx, cx, cy, s, label) {
+    ctx.fillStyle = '#cfe0ff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    rr(ctx, cx - s * 0.42, cy - s * 0.1, s * 0.84, s * 0.75, s * 0.18); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 4; i++) { rr(ctx, cx - s * 0.4 + i * s * 0.21, cy - s * 0.55, s * 0.17, s * 0.55, s * 0.08); ctx.fill(); ctx.stroke(); }
+    ctx.save(); ctx.translate(cx - s * 0.42, cy + s * 0.15); ctx.rotate(-0.7); rr(ctx, -s * 0.36, -s * 0.08, s * 0.4, s * 0.17, s * 0.08); ctx.fill(); ctx.stroke(); ctx.restore();
+    txt(ctx, label, cx, cy + s * 0.9, { al: 'center', w: 800, size: 13 });
+  }
+  function meter(ctx, x, y, v) {
+    ctx.fillStyle = '#0e1530'; rr(ctx, x, y - 22, 118, 44, 10); ctx.fill();
+    txt(ctx, v.toFixed(1), x + 108, y + 8, { al: 'right', col: '#7df9c1', size: 20, w: 800 });
+    txt(ctx, 'counts/s', x + 10, y - 7, { col: '#c9d0e6', size: 10, w: 600 });
+  }
+  return { id: 'contam', name: 'Irradiation or contamination?', tick(dt) {
+    time += dt;
+    const { ctx, w, h } = prep(cv);
+    const x0 = 70, yc = h * 0.5, xMin = 230, xMax = w - 190, X = m => xMin + (m - 0.3) / (5 - 0.3) * (xMax - xMin), gx = X(r), s = Math.min(70, h * 0.17);
+    const yA = h * 0.27, yB = h * 0.68;
+    // display values update twice a second with random variation
+    tShow += dt; if (tShow > 0.5) { tShow = 0; shown.a = poisson(rateA() * 2) / 2; shown.b = poisson(rateB() * 2) / 2; $('#ra7').textContent = shown.a.toFixed(1) + ' counts/s'; $('#rb7').textContent = shown.b.toFixed(1) + ' counts/s'; }
+    // ruler
+    const ry = h - 30; ctx.strokeStyle = '#4a5272'; ctx.lineWidth = 1.5; line(ctx, X(0.3), ry, X(5), ry);
+    for (let m = 1; m <= 5; m++) { line(ctx, X(m), ry - 5, X(m), ry + 5); txt(ctx, m + ' m', X(m), ry + 18, { al: 'center', size: 11, w: 600, col: '#4a5272' }); }
+    txt(ctx, 'distance from the source', X(0.3), ry - 10, { size: 11, w: 600, col: '#4a5272' });
+    // rays from the sealed source
+    acc += dt * 26;
+    while (acc > 1) { acc--; const a = rnd(-0.45, 0.45); rays.push({ x: x0 + 30, y: yc, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 1, stop: shield && Math.random() > 0.05 ? x0 + 66 : 1e9, ph: Math.random() * 6 }); }
+    if (!washed) { accB += dt * 14; while (accB > 1) { accB--; const a = Math.random() * TAU; drops.push({ x: gx + rnd(-s * 0.3, s * 0.3), y: yB + rnd(-s * 0.2, s * 0.3), vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 1 }); } }
+    ctx.lineWidth = 2;
+    for (const q of rays) {
+      if (q.x < q.stop) { q.x += q.vx * dt; q.y += q.vy * dt; } else q.life -= dt * 4;
+      if (q.x > w) q.life = 0;
+      ctx.globalAlpha = Math.max(0, q.life) * 0.8; ctx.strokeStyle = '#7b3fe4'; ctx.beginPath();
+      for (let j = 0; j <= 8; j++) { const u = j - 8, xx = q.x + u * 1.4, yy = q.y + u * 1.4 * q.vy / q.vx + Math.sin(u + q.ph) * 2.5; if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); } ctx.stroke();
+    }
+    for (const q of drops) { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt * 1.8; ctx.globalAlpha = Math.max(0, q.life) * 0.9; ctx.fillStyle = '#7b3fe4'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    rays = rays.filter(q => q.life > 0); drops = drops.filter(q => q.life > 0);
+    // source in its holder
+    ctx.fillStyle = '#39415f'; rr(ctx, x0 - 40, yc - 36, 72, 72, 10); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x0 - 4, yc, 20, 0, TAU); ctx.fill();
+    ctx.fillStyle = C.ink;
+    for (const a of [-90, 30, 150]) { const q = a * Math.PI / 180; ctx.beginPath(); ctx.arc(x0 - 4, yc, 17, q - 0.52, q + 0.52); ctx.arc(x0 - 4, yc, 5, q + 0.52, q - 0.52, true); ctx.fill(); }
+    txt(ctx, 'sealed source', x0 - 4, yc + 54, { al: 'center', w: 700, size: 12 });
+    if (shield) { ctx.fillStyle = '#4b5563'; rr(ctx, x0 + 60, yc - 80, 14, 160, 3); ctx.fill(); txt(ctx, 'lead', x0 + 67, yc - 88, { al: 'center', w: 700, size: 12 }); }
+    // gloves
+    glove(ctx, gx, yA, s, 'Glove A');
+    glove(ctx, gx, yB, s, 'Glove B');
+    if (!washed) for (const [dx, dy, rad] of [[-0.2, 0.05, 0.09], [0.12, 0.2, 0.07], [0.02, -0.25, 0.06], [-0.05, 0.38, 0.08], [0.25, -0.05, 0.06]]) {
+      ctx.fillStyle = 'rgba(160,230,90,.35)'; ctx.beginPath(); ctx.arc(gx + dx * s, yB + dy * s, rad * s * 2.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#7ccf3a'; ctx.strokeStyle = '#3f7a15'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(gx + dx * s, yB + dy * s, rad * s, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    meter(ctx, gx + s * 0.75, yA, shown.a); meter(ctx, gx + s * 0.75, yB, shown.b);
+    txt(ctx, 'irradiated', gx + s * 0.75 + 59, yA + 36, { al: 'center', size: 11, w: 700, col: '#4a5272' });
+    txt(ctx, washed ? 'cleaned' : 'contaminated', gx + s * 0.75 + 59, yB + 36, { al: 'center', size: 11, w: 700, col: washed ? '#4a5272' : '#3f7a15' });
+  } };
+})());
+
+/* ---------- 8 Radiation and DNA ---------- */
+stages.push((() => {
+  const cv = $('#cv8'), cvb = $('#cv8b');
+  let mode = 'direct', t = 0, playing = false;
+  const water = []; for (let i = 0; i < 70 && water.length < 34; i++) { const u = rnd(0.05, 0.95), v = rnd(0.08, 0.92); if (Math.abs(v - 0.58) < 0.17) continue; if (water.some(q => Math.hypot(q.u - u, (q.v - v) * 0.5) < 0.06)) continue; water.push({ u, v, a: rnd(0, TAU) }); }
+  const W = { u: 0.42, v: 0.22 };
+  const CAP = {
+    direct: ['Ionising radiation passes through the cell and reaches the DNA.', 'It transfers energy directly to the DNA and ionises it: an electron is knocked out.', 'A chemical bond in the DNA breaks. The DNA is damaged.'],
+    indirect: ['Ionising radiation ionises a water molecule in the cell: an electron is knocked out.', 'This produces free radicals. A free radical has an unpaired electron (the dot), so it is highly reactive.', 'The free radical reacts with the DNA and breaks a chemical bond. The DNA is damaged.']
+  };
+  const stepOf = () => mode === 'direct' ? (t < 1.6 ? 0 : t < 2.4 ? 1 : 2) : (t < 2.2 ? 0 : t < 4.4 ? 1 : 2);
+  function caps() { const k = playing || t > 0 ? stepOf() : -1; $('#cap8').innerHTML = CAP[mode].map((c, i) => `<li class="${i === k ? 'on' : i < k ? 'done' : ''}">${c}</li>`).join(''); }
+  seg($('#mode8'), m => { mode = m; t = 0; playing = false; $('#play8').textContent = 'Play'; caps(); });
+  $('#play8').onclick = () => { if (!playing) { t = 0; playing = true; $('#play8').textContent = 'Playing…'; } };
+  caps();
+  // tissue
+  const LV = ['Very low', 'Low', 'Medium', 'High', 'Very high'], HIT = [0.04, 0.15, 0.4, 0.7, 0.95], DIE = [0.08, 0.12, 0.35, 0.6, 0.85], MUT = [0.15, 0.12, 0.1, 0.08, 0.05];
+  const MSG = ['Very few cells are damaged, and the damage is repaired.',
+    'Most damaged cells repair themselves. A few may survive with a <b>mutation</b>. This can increase the chance of cancer developing later: an increased risk, not a certain outcome.',
+    'Some cells die and a few carry mutations.',
+    'Many cells die. If enough cells die, the <b>tissue is damaged</b>, for example a skin injury.',
+    'Most cells are damaged and die. A large dose to much of the body in a short time can cause <b>radiation sickness</b> and may be fatal.'];
+  let cells = [], lvl = 1, reveal = 0;
+  function expose() {
+    cells = Array.from({ length: 24 * 6 }, () => { if (Math.random() > HIT[lvl]) return 0; const r = Math.random(); return r < DIE[lvl] ? 2 : r < DIE[lvl] + MUT[lvl] ? 3 : 1; });
+    reveal = 0;
+    $('#ok8').textContent = cells.filter(c => c < 2).length; $('#die8').textContent = cells.filter(c => c === 2).length; $('#mut8').textContent = cells.filter(c => c === 3).length;
+    $('#tfb8').innerHTML = MSG[lvl] + ' <span class="why">(A teaching model, not real data.)</span>';
+  }
+  $('#dose8').oninput = e => { lvl = +e.target.value; $('#dose8o').textContent = LV[lvl]; };
+  $('#go8').onclick = expose;
+  // explanation builder
+  const GAPS = [['electrons', ['protons', 'electrons', 'neutrons']], ['water', ['water', 'DNA', 'protein']], ['free radicals', ['radioactive water', 'free radicals', 'alpha particles']], ['unpaired electron', ['extra proton', 'unstable nucleus', 'unpaired electron']], ['reactive', ['radioactive', 'reactive', 'stable']], ['DNA', ['nucleus of the atom', 'cell wall', 'DNA']]];
+  const sel = i => `<select data-i="${i}" aria-label="Gap ${i + 1}"><option value="">choose…</option>${GAPS[i][1].map(o => `<option>${o}</option>`).join('')}</select>`;
+  $('#gaps8').innerHTML = `Gamma photons transfer energy to ${sel(0)}, which ionise ${sel(1)} molecules in the cell. This produces ${sel(2)}. These have an ${sel(3)}, so they are highly ${sel(4)}. They react with the ${sel(5)} and damage its chemical bonds.`;
+  $('#gapck8').onclick = () => {
+    let ok = 0; const ss = $$('#gaps8 select');
+    ss.forEach(s => { const good = s.value === GAPS[+s.dataset.i][0]; s.className = good ? 'good' : 'nope'; if (good) ok++; });
+    const fb = $('#gapfb8');
+    if (ok === ss.length) { fb.className = 'fb ok'; fb.textContent = 'That is a full-mark explanation. Notice: the water is not made radioactive, and it is electrons (not protons) that are knocked out.'; star('dna'); }
+    else { fb.className = 'fb bad'; fb.textContent = `${ok} of ${ss.length} correct. Change the red ones and check again.`; }
+  };
+  MCQ($('#mcq8'), [
+    { q: 'What is meant by <b>direct</b> damage to DNA?', opts: ['Radiation transfers energy to the DNA molecule itself, breaking its bonds', 'Radiation makes the DNA radioactive', 'Free radicals made from water damage the DNA'], a: 0, why: 'In direct damage, the energy goes straight into the DNA. Free radicals from water are indirect damage.' },
+    { q: 'A cell survives radiation damage but its DNA has been changed. What does this mean?', opts: ['It will definitely become cancerous', 'It has a mutation, which can increase the risk of cancer but does not make it certain', 'It has been fully repaired'], a: 1, why: 'A mutation increases the chance of cancer developing later. It is an increased risk, not a certain outcome.' },
+    { q: 'Why does a free radical damage DNA so easily?', opts: ['It has an unpaired electron, so it is highly reactive', 'It is radioactive', 'It is a positively charged nucleus'], a: 0, why: 'The unpaired electron makes a free radical highly reactive, so it reacts with molecules such as DNA.' }
+  ]);
+  function waterMol(ctx, x, y, a, s, col) {
+    for (const da of [-0.9, 0.9]) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#9aa3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + Math.cos(a + da) * s * 1.3, y + Math.sin(a + da) * s * 1.3, s * 0.7, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = col || '#e2574c'; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill();
+  }
+  return { id: 'dna', name: 'Radiation and DNA', tick(dt) {
+    if (playing) { t += dt; if (t > (mode === 'direct' ? 3.6 : 5.6)) { playing = false; $('#play8').textContent = 'Play again'; } caps(); }
+    let { ctx, w, h } = prep(cv);
+    ctx.fillStyle = '#fdf1ec'; rr(ctx, 2, 2, w - 4, h - 4, 16); ctx.fill();
+    txt(ctx, 'inside a cell (not to scale)', 14, 22, { size: 12, w: 600, col: '#4a5272' });
+    const yc = h * 0.58, A = h * 0.09, k = TAU / (w * 0.32), x1 = w * 0.06, x2 = w * 0.94, P = { x: w * 0.6, y: yc };
+    const step = stepOf(), broken = (mode === 'direct' ? t >= 2.0 : t >= 4.4) && (playing || t > 0);
+    // DNA
+    const gap = x => broken && Math.abs(x - P.x) < 9;
+    for (let x = x1; x < x2; x += 16) { const ya = yc + A * Math.sin(k * x), yb = yc - A * Math.sin(k * x); if (Math.abs(ya - yb) < 6 || gap(x)) continue; ctx.strokeStyle = '#9b8ab8'; ctx.lineWidth = 3; line(ctx, x, ya, x, yb); }
+    for (const sg of [1, -1]) {
+      ctx.strokeStyle = sg > 0 ? '#2f6bff' : '#c9471d'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); let pen = false;
+      for (let x = x1; x <= x2; x += 3) { const y = yc + sg * A * Math.sin(k * x); if (sg > 0 && gap(x)) { pen = false; continue; } if (pen) ctx.lineTo(x, y); else { ctx.moveTo(x, y); pen = true; } }
+      ctx.stroke();
+    }
+    P.y = yc + A * Math.sin(k * P.x);
+    txt(ctx, 'DNA', x1, yc - A - 12, { w: 800, size: 13 });
+    // water
+    for (const q of water) { const isW = mode === 'indirect' && Math.abs(q.u - W.u) < 1e-9; if (isW && t > 2.2) continue; waterMol(ctx, q.u * w, q.v * h, q.a, 6); }
+    const wx = W.u * w, wy = W.v * h;
+    if (mode === 'indirect') {
+      if (!(t > 2.2)) { waterMol(ctx, wx, wy, 0.5, 8, t > 1.4 ? '#f08a7f' : '#e2574c'); txt(ctx, t > 1.4 ? 'H₂O⁺' : 'water molecule', wx, wy - 18, { al: 'center', size: 12, w: 800 }); }
+    } else txt(ctx, 'water molecules', w * 0.08, h * 0.12, { size: 12, w: 600, col: '#4a5272' });
+    // radiation track
+    const S0 = { x: w * 0.03, y: h * 0.06 }, tgt = mode === 'direct' ? P : { x: wx, y: wy }, tEnd = mode === 'direct' ? 1.6 : 1.4;
+    if (playing || t > 0) {
+      const f = clamp(t / tEnd, 0, 1), hx = S0.x + (tgt.x - S0.x) * f, hy = S0.y + (tgt.y - S0.y) * f;
+      ctx.strokeStyle = 'rgba(255,122,69,.9)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); line(ctx, S0.x, S0.y, hx, hy); ctx.setLineDash([]);
+      if (f < 1) { ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, TAU); ctx.fill(); txt(ctx, 'ionising radiation', hx + 10, hy - 8, { size: 12, w: 800, col: '#b43d15' }); }
+      // flash and electron
+      const tf = t - tEnd;
+      if (tf > 0 && tf < 0.5) { ctx.fillStyle = `rgba(255,209,102,${1 - tf * 2})`; ctx.beginPath(); ctx.arc(tgt.x, tgt.y, 10 + tf * 40, 0, TAU); ctx.fill(); }
+      if (tf > 0) { const ex = tgt.x + Math.min(tf, 1.4) * 70, ey = tgt.y - Math.min(tf, 1.4) * 50; ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, TAU); ctx.fill(); txt(ctx, 'e⁻', ex + 7, ey - 4, { size: 13, w: 800, col: '#1f4fd1' }); }
+      // free radical
+      if (mode === 'indirect' && t > 2.2) {
+        const g = clamp((t - 2.8) / 1.6, 0, 1), rx = wx + (P.x - wx) * g, ry = wy + (P.y - wy) * g;
+        if (t < 4.6) {
+          ctx.fillStyle = 'rgba(155,92,214,.25)'; ctx.beginPath(); ctx.arc(rx, ry, 20 + Math.sin(t * 8) * 3, 0, TAU); ctx.fill();
+          waterMol(ctx, rx, ry, 0.5, 8, '#9b5cd6');
+          ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(rx + 10, ry - 10, 4, 0, TAU); ctx.fill();
+          txt(ctx, 'free radical', rx, ry - 26, { al: 'center', size: 12, w: 800, col: '#6b2fa8' });
+        }
+      }
+      if (broken) {
+        ctx.strokeStyle = '#d7263d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(P.x - 12, P.y - 14); ctx.lineTo(P.x - 3, P.y - 4); ctx.lineTo(P.x - 8, P.y + 2); ctx.lineTo(P.x + 6, P.y + 14); ctx.stroke();
+        txt(ctx, 'bond broken', P.x + 14, P.y + 30, { size: 13, w: 800, col: '#d7263d' });
+      }
+    }
+    if (step >= 0 && (playing || t > 0)) txt(ctx, `${step + 1}`, w - 26, 30, { al: 'center', size: 18, w: 800, col: '#c9471d' });
+    // tissue grid
+    ({ ctx, w, h } = prep(cvb));
+    if (cvb.clientWidth < 50) return;
+    reveal = Math.min(cells.length, reveal + dt * 180);
+    const cols = 24, rows = 6, cw = (w - 16) / cols, ch = (h - 16) / rows, COL = ['#f9d5c7', '#bcd3ff', '#b9bcc6', '#9b5cd6'];
+    for (let i = 0; i < cols * rows; i++) {
+      const c = i < reveal ? (cells[i] || 0) : 0, x = 8 + (i % cols) * cw, y = 8 + Math.floor(i / cols) * ch;
+      ctx.fillStyle = COL[c]; rr(ctx, x + 1.5, y + 1.5, cw - 3, ch - 3, 5); ctx.fill();
+      ctx.fillStyle = c === 2 ? '#8e929c' : 'rgba(27,35,64,.25)'; ctx.beginPath(); ctx.arc(x + cw / 2, y + ch / 2, Math.min(cw, ch) * 0.14, 0, TAU); ctx.fill();
+    }
+    if (!cells.length) txt(ctx, 'Press “Expose the tissue”', w / 2, h / 2 + 5, { al: 'center', size: 15, w: 800, col: '#7a3d2f' });
+    let kx = 8; const ky = h - 2;
+    for (const [c, lab] of [[0, 'not hit'], [1, 'repaired'], [2, 'died'], [3, 'mutation']]) { ctx.fillStyle = COL[c]; rr(ctx, kx, ky - 10, 12, 10, 3); ctx.fill(); txt(ctx, lab, kx + 16, ky - 1, { size: 11, w: 600, col: '#4a5272' }); kx += 82; }
+  } };
+})());
+
+/* ---------- 9 Absorbed dose ---------- */
+stages.push((() => {
+  const cv = $('#cv9');
+  let E = 0.008, mA = 40, mB = 80, time = 0;
+  const dots = Array.from({ length: 2 }, () => Array.from({ length: 46 }, () => ({ u: Math.random(), v: Math.random(), p: Math.random() * 6 })));
+  const D = m => E / (m / 1000);
+  const flow = new StepFlow($('#steps9'), { id: 'ds', onAll: () => star('dose'),
+    given: () => `<table class="given" style="max-width:30rem"><tr><th>Given data</th><th></th></tr><tr><th>Energy absorbed by sample A, E</th><td>${fx(E, 2)} J</td></tr><tr><th>Mass of sample A, m</th><td>${mA} g</td></tr></table>`,
+    steps: () => {
+      const kg = mA / 1000, d = E / kg;
+      return [
+        { k: 'm', t: 'Convert the mass to kilograms', sum: `${kg} kg`, eq: 'mass in kg = mass in g ÷ 1000', note: 'Absorbed dose uses joules and kilograms.',
+          work: `${mA} g ÷ 1000 = <span class="ans">${kg} kg</span>`, pre: 'm =', unit: 'kg', ok: x => near(x, kg, 0.005), bad: x => near(x, mA) ? 'That is still in grams. Divide by 1000.' : near(x, mA * 1000) ? 'Divide by 1000, do not multiply.' : null },
+        { k: 'd', t: 'Calculate the absorbed dose', sum: `D = ${fx(d, 2)} Gy`, eq: `D = ${frac('E', 'm')}`, note: 'Use your mass in kilograms from step 1.',
+          work: `D = ${frac(fx(E, 2), kg)} = <span class="ans">D = ${fx(d, 2)} Gy</span><br>Check: ${fx(d, 2)} Gy means ${fx(d, 2)} J absorbed by each kilogram.`, pre: 'D =', unit: 'Gy',
+          ok: x => near(x, d, 0.02), bad: x => near(x, E / mA, 0.02) ? 'It looks like the mass was still in grams.' : near(x, E * kg, 0.02) ? 'Divide the energy by the mass: D = E ÷ m.' : null }
+      ];
+    } });
+  function paint() {
+    $('#e9o').textContent = fx(E, 2) + ' J'; $('#ma9o').textContent = mA + ' g'; $('#mb9o').textContent = mB + ' g';
+    $('#e9').value = Math.round(E * 1000); $('#ma9').value = mA; $('#mb9').value = mB;
+  }
+  function changed() { paint(); flow.reset(); }
+  $('#e9').oninput = e => { E = +e.target.value / 1000; changed(); };
+  $('#ma9').oninput = e => { mA = +e.target.value; changed(); };
+  $('#mb9').oninput = e => { mB = +e.target.value; changed(); };
+  $('#rnd9').onclick = () => { E = pick([6, 8, 12, 18, 24, 30, 45]) / 1000; mA = pick([40, 50, 60, 80, 120, 150, 200]); mB = pick([40, 60, 80, 100, 150, 200, 300].filter(x => x !== mA)); changed(); };
+  seg($('#mode9'), m => flow.setMode(m));
+  paint(); flow.reset();
+  Sorter($('#sort9'), $('#sfb9'), [
+    ['Nuclear decays per second', 'bq'], ['Energy absorbed per kilogram', 'gy'], ['Dose adjusted for the type of radiation and tissue sensitivity', 'sv'],
+    ['1 J kg<sup>−1</sup>', 'gy'], ['Used to compare the overall risk of different exposures', 'sv'], ['Describes the source, not the dose a person receives', 'bq']
+  ], [['bq', 'Bq'], ['gy', 'Gy'], ['sv', 'Sv']]);
+  MCQ($('#mcq9'), [
+    { q: 'Two organs receive the same absorbed dose in Gy. Must their contributions to effective dose be equal?', opts: ['Yes. Gy and Sv always have the same numerical value', 'No. The type of radiation and the sensitivity of the tissue also matter'], a: 1, why: 'Equal Gy means equal energy per kilogram. Different radiations and different organs give different risks, so equal Gy does not guarantee equal Sv.' },
+    { q: 'Exposure A has an effective dose of 1.8 mSv. Exposure B has an effective dose of 900 μSv. How do they compare?', opts: ['B is bigger, because 900 is bigger than 1.8', 'A is twice B', 'They are the same'], a: 1, why: 'Put them in the same unit: 1.8 mSv = 1800 μSv, which is twice 900 μSv.' },
+    { q: 'Two samples absorb the same energy. Sample A has half the mass of sample B. How does the absorbed dose of A compare?', opts: ['Half as big', 'Twice as big', 'The same'], a: 1, why: 'D = E ÷ m. The same energy shared by half the mass gives twice the energy per kilogram.' }
+  ]);
+  return { id: 'dose', name: 'Absorbed dose', tick(dt) {
+    time += dt;
+    const { ctx, w, h } = prep(cv);
+    const maxSide = Math.min(h * 0.6, w * 0.26), side = m => maxSide * Math.cbrt(m / 500), cy = h * 0.52;
+    const dMax = 3;
+    [[mA, 'Sample A', w * 0.27], [mB, 'Sample B', w * 0.73]].forEach(([m, lab, cx], i) => {
+      const s = side(m), d = D(m), f = clamp(d / dMax, 0, 1);
+      const col = `rgb(${Math.round(249 - 48 * f)},${Math.round(213 - 142 * f)},${Math.round(199 - 170 * f)})`;
+      ctx.fillStyle = 'rgba(27,35,64,.08)'; ctx.beginPath(); ctx.ellipse(cx + 6, cy + s / 2 + 10, s * 0.6, 7, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = col; ctx.strokeStyle = '#a0584a'; ctx.lineWidth = 2; rr(ctx, cx - s / 2, cy - s / 2, s, s, 8); ctx.fill(); ctx.stroke();
+      for (const q of dots[i]) { ctx.fillStyle = `rgba(255,209,102,${0.55 + 0.45 * Math.sin(time * 3 + q.p)})`; ctx.beginPath(); ctx.arc(cx - s / 2 + 5 + q.u * (s - 10), cy - s / 2 + 5 + q.v * (s - 10), 2.4, 0, TAU); ctx.fill(); }
+      txt(ctx, lab, cx, cy - maxSide / 2 - 44, { al: 'center', w: 800, size: 15 });
+      txt(ctx, `m = ${m} g = ${m / 1000} kg     E = ${fx(E, 2)} J`, cx, cy - maxSide / 2 - 24, { al: 'center', w: 600, size: 13, col: '#4a5272' });
+      txt(ctx, `D = ${fx(E, 2)} ÷ ${m / 1000} = ${fx(d, 2)} Gy`, cx, cy + maxSide / 2 + 44, { al: 'center', w: 800, size: 16 });
+    });
+    const r = D(mA) / D(mB);
+    const msg = Math.abs(r - 1) < 0.01 ? 'Same energy and same mass, so the same absorbed dose.' : `Same energy, but sample ${r > 1 ? 'A' : 'B'} has the smaller mass, so its absorbed dose is ${fx(Math.max(r, 1 / r), 2)} times bigger.`;
+    txt(ctx, msg, w / 2, h - 12, { al: 'center', w: 700, size: 13, col: '#1b2340' });
+    txt(ctx, 'yellow dots = energy absorbed (the same in both)', 14, 20, { size: 12, w: 600, col: '#4a5272' });
+  } };
+})());
+
+/* ---------- 10 Choosing a radionuclide ---------- */
+stages.push((() => {
+  const ICON = $$('.uses svg').map(s => s.outerHTML);
+  const R = { best: 'Best choice', pen: 'Reject: not penetrating enough', tooPen: 'Reject: too penetrating', short: 'Reject: half-life too short', long: 'Reject: half-life far too long', chem: 'Reject: goes to the wrong place' };
+  const JOBS = [
+    { t: 'Sterilise sealed dressings', icon: 0, d: 'A manufacturer will sterilise sealed wound dressings for several years. The source stays outside the products.', cands: [['alpha', '5 years', '', 'pen'], ['gamma', '4 hours', '', 'short'], ['gamma', '5 years', '', 'best']],
+      why: 'Gamma radiation penetrates the sealed packet. A long half-life lets the source be used for years without frequent replacement. Alpha would not get through the packaging. The dressings are irradiated, not contaminated, so they do not become radioactive.' },
+    { t: 'A kidney tracer', icon: 1, d: 'A test needs useful emissions from the kidneys for about 2 hours. The radiation must be detected outside the body.', chem: true, cands: [['gamma', '5 hours', 'Reaches the kidneys', 'best'], ['alpha', '5 hours', 'Reaches the kidneys', 'pen'], ['gamma', '10 years', 'Reaches the kidneys', 'long'], ['gamma', '5 hours', 'Collects elsewhere', 'chem']],
+      why: 'Gamma radiation can leave the body; alpha would be absorbed close to the source. Five hours is long enough for this test, while ten years is unnecessarily long. It must reach the kidneys: one that collects elsewhere would not show the organ, even with the right emission and half-life.' },
+    { t: 'Treat a tumour from the inside', icon: 2, d: 'A drug carries a radionuclide into a tumour. Useful treatment is needed over several days. All the candidates have the same uptake and retention.', cands: [['gamma', '7 days', '', 'tooPen'], ['beta', '7 days', '', 'best'], ['beta', '20 years', '', 'long']],
+      why: 'Beta radiation deposits its energy over a short range, ionising and damaging nearby tumour cells. A 7-day half-life gives emissions over the treatment period. A 20-year half-life would stay radioactive far longer than needed. Penetrating gamma would deposit less of its energy in the tumour.' },
+    { t: 'Treat a deep tumour with a beam', icon: 2, d: 'A sealed source outside the patient produces a beam aimed at a tumour deep inside the body. The source will be used for years.', cands: [['beta', '5 years', '', 'pen'], ['gamma', '5 years', '', 'best'], ['gamma', '2 hours', '', 'short']],
+      why: 'The radiation has to pass through healthy tissue to reach the tumour, so it must be penetrating: gamma. A long half-life means the source can be used for years. Beta would be absorbed before reaching a deep tumour. Healthy tissue can also be damaged, so treatment is carefully planned.' },
+    { t: 'A scan that takes time to arrive', icon: 1, d: 'A diagnostic radiopharmaceutical takes about an hour to reach the tissue, then the scan takes about an hour. It must be detected outside the body.', cands: [['gamma', '2 seconds', '', 'short'], ['gamma', '6 hours', '', 'best'], ['gamma', '30 years', '', 'long'], ['beta', '6 hours', '', 'pen']],
+      why: 'With a 2-second half-life, almost all of it would decay before reaching the tissue. A 30-year half-life would keep the patient radioactive far longer than needed. Choose the shortest half-life that still allows enough time for the task. Beta would be absorbed inside the body, so it could not be detected outside.' },
+    { t: 'A thyroid scan', icon: 1, d: 'The thyroid gland takes up iodine. A scan of the thyroid needs a tracer that collects there and can be detected outside the body for several hours.', chem: true, cands: [['gamma', '13 hours', 'Taken up by the thyroid', 'best'], ['gamma', '13 hours', 'Collects in the liver', 'chem'], ['alpha', '13 hours', 'Taken up by the thyroid', 'pen'], ['gamma', '2 minutes', 'Taken up by the thyroid', 'short']],
+      why: 'It must reach the thyroid, its gamma rays must leave the body to be detected, and its half-life must last for the scan without the patient staying radioactive for long.' }
+  ];
+  let j = 0, solved = new Set();
+  const LET = [['A', 'B', 'C', 'D'], ['P', 'Q', 'R', 'S'], ['J', 'K', 'L', 'M'], ['W', 'X', 'Y', 'Z']];
+  function render() {
+    const J = JOBS[j], order = J.cands.map((c, i) => i).sort(() => Math.random() - 0.5), L = pick(LET);
+    const root = $('#job10');
+    root.innerHTML = `<h3>Job ${j + 1} of ${JOBS.length}: ${J.t}</h3>
+      <div class="jobrow">${ICON[J.icon]}<p>${J.d}</p></div>
+      <p class="why">Hypothetical candidates. For each one, choose whether it is the best choice, or why you would reject it.</p>
+      <div style="overflow-x:auto"><table class="given cand"><tr><th>Candidate</th><th>Main emission</th><th>Physical half-life</th>${J.chem ? '<th>Chemical behaviour</th>' : ''}<th>Your decision</th></tr>
+      ${order.map((ci, n) => { const c = J.cands[ci]; return `<tr><th>${L[n]}</th><td>${c[0]}</td><td>${c[1]}</td>${J.chem ? `<td>${c[2]}</td>` : ''}<td><select data-a="${c[3]}" aria-label="Decision for candidate ${L[n]}"><option value="">Choose…</option>${Object.keys(R).map(k => `<option value="${k}">${R[k]}</option>`).join('')}</select></td></tr>`; }).join('')}</table></div>
+      <div class="row"><button class="btn primary" id="ck10">Check</button><button class="btn" id="nx10">Next job</button></div>
+      <p class="fb" id="fb10" role="status"></p><div class="maths" id="why10" hidden></div>`;
+    $('#ck10').onclick = () => {
+      const ss = $$('#job10 select'); let ok = 0, blank = 0;
+      ss.forEach(s => { s.className = ''; if (!s.value) { blank++; return; } if (s.value === s.dataset.a) { ok++; s.className = 'good'; } else s.className = 'nope'; });
+      const fb = $('#fb10');
+      if (ok === ss.length) { fb.className = 'fb ok'; fb.textContent = 'All correct!'; $('#why10').hidden = false; $('#why10').innerHTML = J.why; solved.add(j); if (solved.size >= 3) star('nuclides'); }
+      else { fb.className = 'fb bad'; fb.textContent = blank ? `${ok} correct so far. Make a decision for every candidate.` : `${ok} of ${ss.length} correct. For the red ones, compare the emission, the half-life${J.chem ? ' and the chemical behaviour' : ''} with what the job needs.`; }
+    };
+    $('#nx10').onclick = () => { j = (j + 1) % JOBS.length; render(); };
+  }
+  render();
+  MCQ($('#mcq10'), [
+    { q: 'A dressing has been sterilised by gamma rays from a sealed cobalt-60 source. Is the dressing radioactive?', opts: ['Yes, it now contains cobalt-60', 'No. It was irradiated, but no radioactive material was transferred to it'], a: 1, why: 'The cobalt-60 stays in its sealed source. Irradiation does not make the dressing radioactive.' },
+    { q: 'Why is an alpha emitter usually unsuitable for a tracer that must be detected outside the body?', opts: ['Alpha is absorbed close to the source, so it would not get out of the body', 'Alpha emitters always have very long half-lives', 'Alpha radiation is not ionising'], a: 0, why: 'Alpha has a very short range, so it cannot reach a detector outside the body, and it would damage the cells around it.' },
+    { q: 'Why can a long half-life suit a sterilisation source but not a diagnostic radiopharmaceutical?', opts: ['A sterilisation source is used for years outside the products, but a patient should not stay radioactive longer than the scan needs', 'A long half-life makes the radiation more penetrating', 'Diagnostic radiopharmaceuticals must be alpha emitters'], a: 0, why: 'The half-life must fit the task: long enough to do the job, but not persisting unnecessarily.' }
+  ]);
+  return { id: 'nuclides', name: 'Choosing a radionuclide' };
+})());
+
 /* ---------- 6 Exam practice ---------- */
 stages.push((() => {
-  const TOP = { All: Object.keys(G), Equations: ['eqn'], Activity: ['act'], 'Half-life': ['lamT', 'halves'], 'Decay e<sup>−λt</sup>': ['decay'], Effective: ['eff', 'effB'] };
+  const TOP = { All: Object.keys(G), Equations: ['eqn'], Activity: ['act', 'actk'], 'Half-life': ['lamT', 'halves'], 'Decay e<sup>−λt</sup>': ['decay', 'back'], Effective: ['eff', 'effB', 'effAct'], Dose: ['dose', 'energyD', 'svConv'] };
   let topic = 'All', last = null, score = 0, streak = 0, started = false;
   const tr = $('#top6'); tr.innerHTML = Object.keys(TOP).map((t, i) => `<button data-l="${t}" aria-pressed="${i === 0}">${t}</button>`).join('');
   const root = $('#q6'); root.innerHTML = quizHTML('Next question');
@@ -1385,7 +1913,7 @@ stages.push((() => {
 const nav = $('#nav');
 let active = -1;
 function paintNav() {
-  const GRP = { 0: 'Lesson 1', 3: 'Lesson 2', 5: 'Practice' };
+  const GRP = { 0: 'Lesson 1', 3: 'Lesson 2', 5: 'Lesson 3', 9: 'Practice' };
   nav.innerHTML = stages.map((s, i) => `${GRP[i] ? `<span class="grp">${GRP[i]}</span>` : ''}<button data-i="${i}" aria-current="${i === active}"><i>${i + 1}</i>${s.name}${prog[s.id] ? '<span class="st" aria-label="star earned">★</span>' : ''}</button>`).join('');
   $$('button', nav).forEach(b => b.onclick = () => show(+b.dataset.i));
   $('#starCount').textContent = `★ ${stages.filter(s => prog[s.id]).length} / ${stages.length}`;
