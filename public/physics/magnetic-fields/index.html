@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic Fields Lab – Simboo</title>
+<meta name="description" content="Interactive A level physics simulations: magnetic fields of a long wire and a solenoid, B = μ0I/2πa, B = μ0nI, iron cores and the force between two current-carrying wires.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--ink:#1b2340;--mut:#4a5272;--bg:#f4f6fb;--line:#dfe4f1;--or:#c9471d;--or2:#ff7a45;--bl:#2f6bff;--ok:#0f7a55;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header.top{display:flex;align-items:center;gap:.9rem;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.2rem}
+.brand b{color:var(--or)}
+.boo{width:40px;height:40px;flex:0 0 auto}
+header.top h1{font-size:1.2rem;margin:0;flex:1}
+.stars{font-weight:700;white-space:nowrap}
+nav.steps{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.steps button{flex:0 0 auto;min-height:44px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.4rem .9rem;font:inherit;font-weight:650;cursor:pointer}
+nav.steps button i{font-style:normal;display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--bg);margin-right:.35em;text-align:center}
+nav.steps button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+nav.steps button[aria-current="true"] i{background:var(--or2);color:var(--ink)}
+nav.steps button .st{color:#b7791f;margin-left:.3em}
+nav.steps button[aria-current="true"] .st{color:#ffd166}
+main{max-width:1100px;margin:0 auto;padding:0 1rem 4rem}
+.stage h2{font-size:1.7rem;margin:1rem 0 .2rem}
+.idea{font-size:1.12rem;color:var(--mut);margin:0 0 .9rem;max-width:60rem}
+canvas.cv{width:100%;aspect-ratio:16/9;display:block;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(27,35,64,.08),0 8px 24px rgba(27,35,64,.06);touch-action:pan-y}
+canvas.cv.short{aspect-ratio:16/5}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.btn{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.45rem 1rem;cursor:pointer}
+.btn:hover{background:#eef1f9}
+.btn.primary{background:var(--or);border-color:var(--or);color:#fff}
+.btn.primary:hover{background:#a93a16}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.good{background:#dff5ea;border-color:var(--ok)}
+.btn.nope{background:#fde7e5;border-color:var(--bad)}
+.btn.on{background:var(--ink);color:#fff}
+label.ck,label.sl{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-weight:600}
+label.ck input{width:22px;height:22px}
+input[type=range]{width:11rem;accent-color:var(--or)}
+select{font:inherit;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:.3rem .5rem;background:#fff;color:var(--ink)}
+output{font-weight:700;min-width:4.2em}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.chip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.45rem .9rem;min-width:8.5rem}
+.chip span{display:block;font-size:.85rem;color:var(--mut)}
+.chip b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.chip.wide{flex:1;min-width:14rem}
+.card{background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0;box-shadow:0 1px 2px rgba(27,35,64,.07)}
+.card h3{margin:0 0 .4rem;font-size:1.15rem}
+.tip{display:flex;gap:.7rem;align-items:center;background:#fff7f2;border:1px solid #ffd9c7;border-radius:16px;padding:.6rem 1rem;margin:1rem 0}
+.tip p{margin:0}
+.maths{font-size:1.08rem;background:#eef3ff;border-radius:14px;padding:.8rem 1rem;margin:.8rem 0;line-height:2}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.quiz input[type=text]{font:inherit;font-size:1.15rem;padding:.45rem .6rem;border:2px solid var(--ink);border-radius:10px;width:8.5rem;min-height:44px}
+.q-lab{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:1.1rem}
+.q-text{font-size:1.1rem;margin:.2rem 0 .4rem}
+.q-hints{margin:.3rem 0;padding-left:1.3rem;color:var(--mut)}
+.fb{font-weight:700;min-height:1.4em;margin:.3rem 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:#fff;color:var(--ink);font:inherit;font-weight:650;padding:.4rem .9rem;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.opts{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.opts .btn{text-align:left;font-weight:600}
+.spec{font-size:.9rem;color:var(--mut);margin-top:1.5rem}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.mats .card{margin:0}
+.mat dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;margin:0}
+.mat dt{color:var(--mut)}.mat dd{margin:0;font-weight:700;text-align:right}
+.split{display:flex;height:38px;border-radius:12px;overflow:hidden;margin:.8rem 0 .2rem;background:#dfe4f1}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;transition:width .3s}
+.split .rf{background:#1f4fd1}.split .tr{background:var(--or)}
+.splitlab{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:650;margin:0}
+.fbar{position:relative;display:flex;height:44px;border-radius:12px;overflow:hidden;margin:.6rem 0;font-size:.9rem;font-weight:650}
+.fbar span{display:flex;align-items:center;padding:0 .6rem;overflow:hidden;white-space:nowrap}
+.fbar .hear{background:#cfe0ff;width:52.6%}.fbar .ultra{background:#ffd9c7;flex:1}
+.fbar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);transform:translateX(-2px)}
+.big{font-size:1.5rem;font-weight:800;margin:.2rem 0}
+.gaps{font-size:1.12rem;line-height:2.4}
+.gaps select.good{border-color:var(--ok);background:#dff5ea}.gaps select.nope{border-color:var(--bad);background:#fde7e5}
+table.rec{border-collapse:collapse;margin:.4rem 0}
+table.rec th,table.rec td{border:1px solid var(--line);padding:.3rem .8rem;text-align:right}
+.sort{display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center}
+.eq td{padding:.35rem .8rem .35rem 0;vertical-align:top}
+.eq td:first-child{font-weight:800;white-space:nowrap;font-size:1.1rem}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.withside{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
+.side{margin:0}
+.side h3{margin-bottom:.2rem}
+.side svg{display:block;width:100%;height:auto;margin:.4rem 0}
+.side ol{padding-left:1.2rem;margin:.4rem 0}.side li{margin:.3rem 0}
+.side .maths{text-align:center;font-weight:700}
+.side .note{font-size:.88rem;color:var(--mut);margin:.4rem 0 0}
+@media (min-width:1200px){body[data-stage="detective"] main{max-width:1480px}.withside{grid-template-columns:minmax(0,1fr) 350px}.side{position:sticky;top:76px}}
+.tag{display:inline-block;vertical-align:middle;font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:.15rem .55rem;border-radius:999px;margin-left:.3rem}
+.tag.given{background:#e6e9f2;color:#39415f}.tag.calc{background:#ffe3d6;color:#9a3412}.tag.you{background:#dff5ea;color:#0f5c41}
+.lead{font-size:1.05rem;margin:0 0 .6rem}
+table.given{border-collapse:collapse;margin:.4rem 0 .2rem;width:100%;max-width:44rem}
+table.given th,table.given td{border:1px solid var(--line);padding:.35rem .7rem;text-align:left}
+table.given th{background:#f4f6fb;font-weight:700}
+.step{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.8rem;padding:.9rem 0 .5rem;border-top:1px solid var(--line)}
+.sn{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.step.done .sn{background:var(--ok)}.step.shown .sn{background:var(--or)}
+.step h4{margin:.25rem 0 .1rem;font-size:1.08rem}
+.eqline{font-size:1.1rem;margin:.25rem 0;line-height:2.1}
+.ans{background:#fff1e9;border:1px solid #ffd2bd;border-radius:10px;padding:.1rem .6rem;font-weight:800;display:inline-block;line-height:1.8}
+.why{color:var(--mut);margin:.1rem 0 .3rem}
+.gauge{position:relative;height:18px;margin:2.4rem .5rem .3rem}
+.gbar{position:absolute;inset:0;border-radius:999px;background:linear-gradient(90deg,#f1c9b8,#1f4fd1)}
+.gends{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;color:var(--mut)}
+.gends span{max-width:48%}
+sup,sub{line-height:0}
+.fields{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:flex-end;margin:.8rem 0}
+.field{display:flex;flex-direction:column;gap:.3rem;font-weight:650;font-size:.92rem;color:var(--mut)}
+.field select{height:46px;min-height:46px;min-width:11rem;font-size:1rem;font-weight:600;padding:0 .7rem}
+.unitbox{display:flex;align-items:center;gap:.5rem;height:46px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 .7rem;color:var(--ink);font-size:1rem;font-weight:600}
+.unitbox input{width:4.5rem;border:0;outline:0;font:inherit;background:transparent;color:inherit;padding:0}
+.unitbox:focus-within{outline:2px solid var(--bl);outline-offset:2px}
+.fields .btn{height:46px}
+.acc{border:1.5px solid var(--line);border-radius:14px;margin:.5rem 0;background:#fff;overflow:hidden}
+.acc.open{border-color:var(--ink)}
+.acc-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;width:100%;min-height:56px;padding:.5rem .9rem;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover:not(:disabled){background:#f6f8fc}
+.acc-head:disabled{cursor:default}
+.acc-head .ttl{font-weight:700;flex:1 1 14rem}
+.acc-head .sum{font-weight:700;color:var(--mut)}
+.acc-head .chev{font-size:1.1rem;transition:transform .2s}
+.acc.open .chev{transform:rotate(90deg)}
+.acc .sn{flex:0 0 auto}
+.acc.done .sn{background:var(--ok)}.acc.shown .sn{background:var(--or)}.acc.now .sn{background:var(--or)}
+.acc.now .sum{color:var(--or)}.acc.done .sum{color:var(--ok)}
+.acc.locked{opacity:.55}.acc.locked .sn{background:#8b93ad}.acc.locked .chev{visibility:hidden}
+.acc-body{padding:.1rem 1rem 1rem 3.9rem}
+.acc-body .nx{margin-top:.6rem}
+table.given{margin:.2rem 0 .8rem}
+.gmark{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.gmark b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:8px;padding:.1rem .5rem;font-size:.9rem;line-height:1.5}
+.gmark.l b{left:-6px;transform:none}.gmark.r b{left:auto;right:-6px;transform:none}
+.gauge{max-width:34rem}.gends{max-width:35rem}
+#exam3 .quiz.card{box-shadow:none;padding:0;margin:.4rem 0 0}
+@media (max-width:640px){.acc-body{padding-left:1rem}.field select{min-width:9rem}}
+.acc-body p{margin:.55rem 0;line-height:1.6}
+.acc-body .eqline{margin:.75rem 0;line-height:1.5}
+.acc-body .why{margin:.4rem 0 .6rem}
+.acc-body .fr{margin:.2em .15em}
+.acc-body .work{margin-top:.9rem}
+.acc-body .work>div{margin:.45rem 0}
+.acc-body .ans{line-height:1.5;padding:.25rem .7rem}
+.acc-body .fb{margin:.6rem 0 0}
+.explain{background:#eef3ff;border-radius:12px;padding:.3rem 1rem;margin:.6rem 0 .9rem}
+.explain .eqline{margin:.5rem 0}
+.acc-body .gauge{margin-top:2.6rem}
+canvas.cv.wide{aspect-ratio:2/1}
+canvas.cv.mid{aspect-ratio:16/7}
+.unitbox input[type=range]{width:9rem;accent-color:var(--or)}
+.unitbox output{min-width:3.6em;font-weight:700}
+nav.steps .grp{flex:0 0 auto;align-self:center;font-size:.75rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:0 .2rem 0 .5rem}
+nav.steps .grp:first-child{padding-left:0}
+.rig2{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.9rem 0}
+.counter{background:#0e1530;color:#c9d0e6;border-radius:14px;padding:.55rem 1rem;display:flex;flex-direction:column;min-width:11rem;font-size:.9rem}
+.counter .clab{font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+.counter b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:2.4rem;color:#7df9c1;text-align:right;line-height:1.1;font-variant-numeric:tabular-nums}
+.mys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin-top:.8rem}
+.mcard{border:1.5px solid var(--line);border-radius:14px;padding:.7rem .9rem}
+.mcard.right{border-color:var(--ok);background:#effaf4}
+.mcard .fb{margin:.2rem 0 0;min-height:0}
+.picks{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;margin:.4rem 0}
+.pick{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;font-weight:650}
+.pick input{width:20px;height:20px}
+table.sorter select{min-height:40px;font:inherit;font-size:.9rem;max-width:15rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
+select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{border-color:var(--bad)!important;background:#fde7e5}
+.nuc{display:inline-flex;align-items:center;font-size:2.1rem;font-weight:700;margin:0 .15rem;vertical-align:middle;line-height:1}
+.nuc.sm{font-size:1.15rem}
+.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.5em;line-height:1.15;margin-right:.08em}
+.az input{width:3.8rem;font:inherit;font-size:1.05rem;text-align:right;border:2px solid var(--ink);border-radius:8px;padding:.05rem .35rem;margin:.12rem 0;min-height:34px}
+.nuc select{font:inherit;font-size:1.5rem;min-height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 .3rem;background:#fff}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin:1rem 0 .8rem}
+.eqrow .op{font-size:1.8rem;color:var(--mut)}
+.qbox{display:inline-grid;place-items:center;width:3.4rem;height:3.6rem;border:2px dashed var(--ink);border-radius:10px;font-size:1.8rem;font-weight:800}
+.bal{display:grid;gap:.3rem;font-size:1.05rem;margin:.2rem 0 .6rem}
+.bal .okk{color:var(--ok);font-weight:800}.bal .nok{color:var(--bad);font-weight:800}
+#tab2 th:nth-child(1),#tab2 td:nth-child(1),#tab2 th:nth-child(3),#tab2 td:nth-child(3){text-align:left}
+.nuc .az input{text-align:center;width:4rem;height:36px;margin:2px 0}
+.nuc .az input::placeholder{color:#8b93ad;font-weight:600}
+.nuc select{-webkit-appearance:none;appearance:none;height:78px;min-width:4.6rem;font-size:2rem;font-weight:800;text-align:center;text-align-last:center;padding:0 .5rem;margin-left:.2rem;cursor:pointer;background:#fff}
+.nuc select:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.ptlab{margin:.2rem 0 .35rem;font-size:.92rem;color:var(--mut);font-weight:600}
+.pt{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}
+.pt .el{display:flex;flex-direction:column;width:5.2rem;min-height:68px;border:2px solid var(--line);border-radius:10px;padding:.25rem .35rem;background:#fff;color:var(--ink);font:inherit;text-align:center}
+.pt button.el{cursor:pointer}.pt button.el:hover{border-color:var(--ink)}
+.pt .el .z{font-size:.75rem;font-weight:700;color:var(--mut);text-align:left;line-height:1.1}
+.pt .el .s{font-size:1.45rem;font-weight:800;line-height:1.15}
+.pt .el .n{font-size:.68rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .el.par{background:#eef1f9;border-color:#8b93ad}
+.pt .el.sel{border-color:var(--or);background:#fff1e9;box-shadow:0 0 0 2px var(--or2)}
+@media (max-width:640px){.pt .el{width:4.3rem}}
+.key8 .chip{min-width:0}
+.sw{display:inline-block;width:.95rem;height:.95rem;border-radius:4px;vertical-align:-2px;margin-right:.35rem;position:relative}
+.sw-x::after{content:'×';position:absolute;inset:0;font:800 .8rem/0.95rem sans-serif;color:#3b3f4a;text-align:center;font-style:normal}
+.speed{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--mut)}
+.speed .seg button{padding:.2rem .6rem;min-height:32px;font-size:.85rem}
+.caps{margin:.6rem 0 1rem;padding-left:1.6rem;font-size:1.05rem}
+.caps li{margin:.3rem 0;color:#8b93ad}
+.caps li.done{color:var(--mut)}
+.caps li.on{color:var(--ink);font-weight:700}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+.uses .card{margin:0}
+.use svg,.jobrow svg{width:100%;max-width:220px;height:auto;display:block;margin:0 0 .4rem}
+.use p{margin:.3rem 0 0;color:var(--mut)}
+.jobrow{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.jobrow svg{width:170px;flex:0 0 auto}
+.jobrow p{flex:1 1 18rem;font-size:1.08rem;margin:0}
+table.cand select{min-height:40px;font:inherit;font-size:.9rem;max-width:22rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
+table.cand td,table.cand th{vertical-align:middle}
+@media (max-width:640px){.speed{font-size:0}.speed .seg button{padding:.15rem .45rem}}
+footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
+@media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
+.twod{display:flex;flex-wrap:wrap;gap:2rem}
+.twod figure{margin:0;text-align:center}
+.twod figcaption{font-size:.95rem;color:var(--mut)}
+.pq{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center}
+.pq .pic svg{display:block;max-width:100%;height:auto}
+.pq>div:last-child{flex:1 1 18rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="boo" viewBox="0 0 240 240">
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#ff7a45" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(-22)"/>
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#2f6bff" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(22)"/>
+<path d="M60 120 C60 62 92 36 120 36 C148 36 180 62 180 120 L180 196 Q170 212 160 196 Q150 180 140 196 Q130 212 120 196 Q110 180 100 196 Q90 212 80 196 Q70 180 60 196 Z" fill="#fff" stroke="#1b2340" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="102" cy="104" rx="10" ry="13" fill="#1b2340"/><ellipse cx="138" cy="104" rx="10" ry="13" fill="#1b2340"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#ff7a45" stroke-width="8" transform="translate(120 128) rotate(-22)"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#2f6bff" stroke-width="8" transform="translate(120 128) rotate(22)"/>
+<circle cx="20" cy="168" r="14" fill="#ff7a45" stroke="#1b2340" stroke-width="5"/><circle cx="220" cy="168" r="14" fill="#2f6bff" stroke="#1b2340" stroke-width="5"/>
+</symbol>
+</svg>
+
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a>
+  <h1>Magnetic Fields Lab</h1>
+  <div class="speed">Speed <div class="seg" id="speed" role="group" aria-label="Animation speed"><button data-l="1" aria-pressed="true">1×</button><button data-l="0.5" aria-pressed="false">½×</button></div></div>
+  <span class="stars" id="starCount" aria-live="polite"></span>
+</header>
+<nav class="steps" id="nav" aria-label="Steps"></nav>
+
+<main>
+
+<!-- 1 -->
+<section class="stage" id="st-wire" hidden>
+  <h2>The field around a long straight wire</h2>
+  <p class="idea">A current in a wire makes a magnetic field. The field lines are <b>circles centred on the wire</b>. Use the <b>right-hand grip rule</b>: point your right thumb along the current, and your fingers curl the way the field goes.</p>
+  <div class="row">
+    <div class="seg" id="dir1" role="group" aria-label="Current direction"><button data-l="up" aria-pressed="true">Current up the wire</button><button data-l="down" aria-pressed="false">Current down the wire</button></div>
+    <label class="ck"><input type="checkbox" id="hand1" checked> Show the right hand</label>
+    <label class="ck"><input type="checkbox" id="cmp1" checked> Show compasses</label>
+  </div>
+  <canvas class="cv wide" id="cv1" aria-label="A vertical wire passing through a card. Circular field lines on the card, and the same field seen from above."></canvas>
+  <p class="fb" id="fb1" role="status"></p>
+  <div class="card">
+    <h3>Drawing it in 2D</h3>
+    <p class="why" style="margin-top:0">Looking along the wire: a <b>dot</b> ⊙ means the current is coming <b>out of the page</b> (towards you, like the point of an arrow). A <b>cross</b> ⊗ means it is going <b>into the page</b> (away from you, like the tail feathers of an arrow).</p>
+    <div class="twod" id="twod1"></div>
+  </div>
+  <div class="card" id="pr1"></div>
+  <div class="card" id="mcq1"></div>
+  <p class="spec">Spec 3.9(e): the shape of the magnetic field due to a current in a long straight wire.</p>
+</section>
+
+<!-- 2 -->
+<section class="stage" id="st-wireB" hidden>
+  <h2>How strong is the field near a wire?</h2>
+  <p class="idea">The magnetic flux density, <b>B</b>, is measured in tesla (T). It is proportional to the current and gets weaker further from the wire: <b>double the distance and B halves</b>.</p>
+  <p class="eqline" style="font-size:1.3rem;margin:.2rem 0 .6rem">B = <span class="fr"><span>μ<sub>0</sub>I</span><span>2πa</span></span> &nbsp;&nbsp; <span style="font-size:1rem;color:var(--mut)">μ<sub>0</sub> = 4π × 10<sup>−7</sup> H m<sup>−1</sup> (permeability of free space) &nbsp;·&nbsp; a = distance from the wire in metres</span></p>
+  <div class="fields">
+    <label class="field"><span>Current, I</span><span class="unitbox"><input type="range" id="i2" min="0.5" max="20" step="0.1" value="4.8" style="width:9rem"><output id="i2o">4.8 A</output></span></label>
+    <label class="field"><span>Distance from the wire, a</span><span class="unitbox"><input type="range" id="a2" min="1" max="50" step="0.5" value="2.5" style="width:9rem"><output id="a2o">2.5 mm</output></span></label>
+    <button class="btn" id="rnd2">Random values</button>
+  </div>
+  <canvas class="cv mid" id="cv2" aria-label="A wire seen end-on with circular field lines and a probe at distance a, next to a graph of B against a."></canvas>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Drag the probe <b>P</b> to change the distance. Watch the hollow marker: at twice the distance, B is half as big.</p></div>
+  <div class="row" style="margin-top:1rem"><div class="seg" id="mode2" role="group" aria-label="Mode">
+    <button data-l="show" aria-pressed="true">1. Worked example</button><button data-l="try" aria-pressed="false">2. Your turn</button>
+  </div></div>
+  <div class="card" id="steps2"></div>
+  <div class="card" id="mcq2"></div>
+  <p class="spec">Spec 3.9(f): B = μ<sub>0</sub>I / 2πa for the field strength due to a long straight wire.</p>
+</section>
+
+<!-- 3 -->
+<section class="stage" id="st-solenoid" hidden>
+  <h2>The field of a long solenoid</h2>
+  <p class="idea">A solenoid is a long coil of wire. The fields of all the turns add together. <b>Inside</b>, the field is strong and uniform: straight, parallel, evenly spaced lines. <b>Outside</b>, it looks like the field of a bar magnet. Add turns one at a time and watch the uniform field build up.</p>
+  <div class="row">
+    <label class="sl">Number of turns <input type="range" id="n3" min="1" max="14" step="1" value="12" style="width:min(14rem,50vw)"><output id="n3o">12</output></label>
+    <button class="btn" id="rev3">Reverse the current</button>
+    <label class="ck"><input type="checkbox" id="fe3"> Put an iron core inside</label>
+  </div>
+  <canvas class="cv short" id="cv3a" aria-label="A solenoid seen from the side, with arrows showing the current in the turns and the north and south poles."></canvas>
+  <canvas class="cv mid" id="cv3" style="margin-top:.8rem" aria-label="A slice through the solenoid showing the wires as dots and crosses and the magnetic field lines."></canvas>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>The bottom picture is a slice through the middle of the solenoid. Each turn cuts the slice twice: once at the top and once at the bottom. <b>Drag the compass</b> inside and outside the coil.</p></div>
+  <p class="fb" id="fb3" role="status"></p>
+  <div class="card">
+    <h3>Right-hand grip rule for a solenoid</h3>
+    <p>Curl the fingers of your right hand the way the current goes round the turns. Your thumb points along the field <b>inside</b> the solenoid, towards the <b>north pole</b>.</p>
+    <p class="why">Field lines come out of the north end and go back in at the south end, just like a bar magnet.</p>
+  </div>
+  <div class="card" id="pr3"></div>
+  <div class="card" id="mcq3"></div>
+  <p class="spec">Spec 3.9(e) and (g): the shape of the field due to a long solenoid · adding an iron core increases the field strength.</p>
+</section>
+
+<!-- 4 -->
+<section class="stage" id="st-solB" hidden>
+  <h2>How strong is the field inside a solenoid?</h2>
+  <p class="idea"><b>n</b> is the number of turns per metre: n = N ÷ L. Inside a long solenoid, B is the same everywhere (away from the ends), and it does not depend on the radius of the coil.</p>
+  <p class="eqline" style="font-size:1.3rem;margin:.2rem 0 .6rem">B = μ<sub>0</sub>nI &nbsp;&nbsp; n = <span class="fr"><span>N</span><span>L</span></span></p>
+  <div class="fields">
+    <label class="field"><span>Number of turns, N</span><span class="unitbox"><input type="range" id="N4" min="100" max="30000" step="100" value="26800" style="width:8rem"><output id="N4o">26 800</output></span></label>
+    <label class="field"><span>Length, L</span><span class="unitbox"><input type="range" id="L4" min="10" max="200" step="1" value="144" style="width:8rem"><output id="L4o">144 cm</output></span></label>
+    <label class="field"><span>Current, I</span><span class="unitbox"><input type="range" id="I4" min="10" max="2000" step="1" value="356" style="width:8rem"><output id="I4o">356 mA</output></span></label>
+    <button class="btn" id="rnd4">Random values</button>
+  </div>
+  <canvas class="cv mid" id="cv4" aria-label="A solenoid with a Hall probe on its axis, and a graph of B along the axis."></canvas>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p><b>Drag the Hall probe</b> along the axis. B is uniform inside, falls to about half at each end, and is tiny outside.</p></div>
+  <div class="row" style="margin-top:1rem"><div class="seg" id="mode4" role="group" aria-label="Mode">
+    <button data-l="show" aria-pressed="true">1. Worked example</button><button data-l="try" aria-pressed="false">2. Your turn</button>
+  </div></div>
+  <div class="card" id="steps4"></div>
+  <div class="card">
+    <h3>An iron core</h3>
+    <p>Putting an iron core inside the solenoid increases B enormously, by a factor of hundreds or thousands. This is because the permeability of iron is much greater than μ<sub>0</sub>. B = μ<sub>0</sub>nI only applies to a solenoid with nothing (air or a vacuum) inside it.</p>
+  </div>
+  <div class="card" id="mcq4"></div>
+  <p class="spec">Spec 3.9(f) and (g): B = μ<sub>0</sub>nI for the field strength in a long solenoid · an iron core increases the field strength.</p>
+</section>
+
+<!-- 5 -->
+<section class="stage" id="st-force" hidden>
+  <h2>Force between two wires</h2>
+  <p class="idea">Each wire sits in the magnetic field of the other, so each feels a force. <b>Currents in the same direction attract. Currents in opposite directions repel.</b> The two forces are equal and opposite (Newton's third law), even when the currents are different.</p>
+  <div class="row">
+    <span style="font-weight:700">Wire 1</span><div class="seg" id="d5a" role="group" aria-label="Wire 1 current direction"><button data-l="1" aria-pressed="true">Current →</button><button data-l="-1" aria-pressed="false">Current ←</button></div>
+    <span style="font-weight:700;margin-left:.6rem">Wire 2</span><div class="seg" id="d5b" role="group" aria-label="Wire 2 current direction"><button data-l="1" aria-pressed="true">Current →</button><button data-l="-1" aria-pressed="false">Current ←</button></div>
+  </div>
+  <div class="fields">
+    <label class="field"><span>Current in wire 1, I<sub>1</sub></span><span class="unitbox"><input type="range" id="i5a" min="1" max="20" step="0.5" value="5" style="width:7rem"><output id="i5ao">5.0 A</output></span></label>
+    <label class="field"><span>Current in wire 2, I<sub>2</sub></span><span class="unitbox"><input type="range" id="i5b" min="1" max="20" step="0.5" value="8" style="width:7rem"><output id="i5bo">8.0 A</output></span></label>
+    <label class="field"><span>Separation, a</span><span class="unitbox"><input type="range" id="a5" min="1" max="10" step="0.5" value="4" style="width:7rem"><output id="a5o">4.0 cm</output></span></label>
+    <label class="field"><span>Length of wire, l</span><span class="unitbox"><input type="range" id="l5" min="0.1" max="2" step="0.05" value="0.5" style="width:7rem"><output id="l5o">0.50 m</output></span></label>
+    <button class="btn" id="rnd5">Random values</button>
+  </div>
+  <div class="row"><span style="font-weight:700">Show</span><div class="seg" id="show5" role="group" aria-label="What to show">
+    <button data-l="f" aria-pressed="true">The forces</button><button data-l="b1" aria-pressed="false">Why: field of wire 1 at wire 2</button><button data-l="b2" aria-pressed="false">Why: field of wire 2 at wire 1</button>
+  </div></div>
+  <canvas class="cv mid" id="cv5" aria-label="Two parallel wires seen from the side with force arrows, and seen end-on with their combined field lines."></canvas>
+  <div class="maths" id="why5"></div>
+  <div class="row" style="margin-top:1rem"><div class="seg" id="mode5" role="group" aria-label="Mode">
+    <button data-l="show" aria-pressed="true">1. Worked example</button><button data-l="try" aria-pressed="false">2. Your turn</button>
+  </div></div>
+  <div class="card" id="steps5"></div>
+  <div class="card" id="pr5"></div>
+  <div class="card" id="mcq5"></div>
+  <p class="spec">Spec 3.9(h): current-carrying conductors exert a force on each other · predict the directions of the forces.</p>
+</section>
+
+<!-- 6 -->
+<section class="stage" id="st-practice" hidden>
+  <h2>Exam practice</h2>
+  <p class="idea">Fresh numbers every time. Use the hints when you are stuck. They build the method one step at a time.</p>
+  <div class="row"><div class="seg" id="top6" role="group" aria-label="Topic"></div></div>
+  <div class="chips">
+    <div class="chip"><span>Correct</span><b id="sc6">0</b></div>
+    <div class="chip"><span>In a row</span><b id="st6">0</b></div>
+  </div>
+  <div id="q6"></div>
+  <details class="card" open>
+    <summary>Equations and symbols</summary>
+    <table class="eq">
+      <tr><td>B = <span class="fr"><span>μ<sub>0</sub>I</span><span>2πa</span></span></td><td>flux density (T) at distance a (m) from a long straight wire carrying current I (A)</td></tr>
+      <tr><td>B = μ<sub>0</sub>nI</td><td>flux density inside a long solenoid. n = number of turns per metre = N ÷ L (m<sup>−1</sup>)</td></tr>
+      <tr><td>F = BIl</td><td>force (N) on a length l (m) of wire carrying current I, at right angles to a field B</td></tr>
+      <tr><td>μ<sub>0</sub></td><td>4π × 10<sup>−7</sup> H m<sup>−1</sup> &nbsp;·&nbsp; 1 mm = 10<sup>−3</sup> m &nbsp;·&nbsp; 1 cm = 10<sup>−2</sup> m &nbsp;·&nbsp; 1 mA = 10<sup>−3</sup> A</td></tr>
+    </table>
+  </details>
+  <p class="spec">Spec 3.9(e) to (h).</p>
+</section>
+
+</main>
+<footer>Simboo · by Faraday Resources. Progress stars are saved on this device only. <button class="btn" id="resetAll" style="min-height:32px;padding:.1rem .6rem;font-weight:600">Reset stars</button></footer>
+
+<script>
+(() => {
+'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const near = (v, t, tol = 0.02) => Math.abs(v - t) <= Math.abs(t) * tol;
+const C = { ink: '#1b2340', orange: '#ff7a45', blue: '#2f6bff', screen: '#0e1530', trace: '#7df9c1' };
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+function sup(n) { return `<sup>${n < 0 ? '−' + (-n) : n}</sup>`; }
+function sf(x, n = 3) {               // standard form as HTML
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return `${ms} × 10${sup(e)}`;
+}
+function fx(x, n = 3) {               // n significant figures, plain decimal
+  if (!isFinite(x)) return '–';
+  if (x === 0) return '0';
+  const r = Number(x.toPrecision(n));
+  const e = Math.floor(Math.log10(Math.abs(r)));
+  return r.toFixed(Math.max(0, n - 1 - e)).replace('-', '−');
+}
+function frac(a, b) { return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
+function pct(f) {
+  const p = f * 100;
+  if (p <= 0) return '0';
+  if (p >= 100) return '100';
+  if (p < 0.01) return 'less than 0.01';
+  if (p < 1) return fx(p, 2);
+  if (p > 99) return p.toFixed(2);
+  return p.toFixed(1);
+}
+function parseNum(str) {
+  let s = String(str).trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '').replace(/[−–]/g, '-').replace(/%$/, '');
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(ch => { const i = SUP.indexOf(ch); return i === 10 ? '-' : i; }).join(''));
+  s = s.replace(/^10\^\(?(-?\d+)\)?$/, '1e$1');
+  s = s.replace(/[×x*]10\^?\(?(-?\d+)\)?/, 'e$1');
+  if (s === '') return NaN;
+  return Number(s);
+}
+
+/* ---------- progress ---------- */
+const KEY = 'simboo-magnetic-v1';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prog = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+function star(id) { if (!prog[id]) { prog[id] = 1; save(); paintNav(); } }
+
+/* ---------- canvas helpers ---------- */
+function prep(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function rr(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function txt(ctx, s, x, y, o = {}) {
+  ctx.font = `${o.w || 600} ${o.size || 13}px ${FONT}`;
+  ctx.fillStyle = o.col || C.ink; ctx.textAlign = o.al || 'left'; ctx.textBaseline = o.bl || 'alphabetic';
+  ctx.fillText(s, x, y);
+}
+function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function packet(ctx, x, y, size, amp, col, vertical) {     // a short pulse of ultrasound
+  if (amp <= 0) return;
+  const a = Math.min(1, 0.2 + 0.8 * Math.sqrt(amp)), s = 0.35 + 0.65 * Math.sqrt(amp);
+  ctx.fillStyle = col;
+  for (let k = -3; k <= 3; k++) {
+    const g = Math.exp(-(k * k) / 3.2), L = size * s * (0.55 + 0.45 * g);
+    ctx.globalAlpha = a * g;
+    if (vertical) ctx.fillRect(x - L / 2, y + k * 5 - 1.5, L, 3); else ctx.fillRect(x + k * 5 - 1.5, y - L / 2, 3, L);
+  }
+  ctx.globalAlpha = 1;
+}
+function probeH(ctx, x, y, hh, glow) {                     // probe pointing right, face at x
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 50, y); ctx.bezierCurveTo(x - 78, y, x - 62, y + hh * 0.9, x - 110, y + hh * 0.95); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 52, y - hh * 0.36, 44, hh * 0.72, 10); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 10, y - hh / 2, 10, hh, 3); ctx.fill();
+}
+function probeV(ctx, x, y, len, glow) {                    // probe pointing down, face at y
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - len + 4); ctx.bezierCurveTo(x, y - len - 14, x + 30, y - len - 4, x + 44, y - len - 22); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 22, y - len, 44, len - 8, 9); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 30, y - 10, 60, 10, 3); ctx.fill();
+}
+function drag(cv, fn) {
+  let on = false;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    if (fn(pos(e), 'down') !== false) { on = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
+  });
+  cv.addEventListener('pointermove', e => { if (on) fn(pos(e), 'move'); });
+  const up = () => { on = false; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- quiz component ---------- */
+function quizHTML(newLabel = 'New question', title = 'Challenge') {
+  return `<div class="card quiz"><h3>${title}</h3>
+  <p class="q-text">Press “${newLabel}” to get a challenge.</p>
+  <div class="row"><label class="q-lab"><span class="q-pre"></span><input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer"><span class="q-unit"></span></label>
+  <button class="btn primary q-check">Check</button><button class="btn q-hint">Hint</button><button class="btn q-new">${newLabel}</button></div>
+  <p class="fb" role="status"></p><ol class="q-hints"></ol><div class="maths q-sol" hidden></div></div>`;
+}
+function diag(v, q) {
+  if (q.wrong) for (const [test, msg] of q.wrong) if (test(v)) return msg;
+  if (near(-v, q.answer)) return 'Check the sign.';
+  const r = v / q.answer;
+  if (r > 0) { const l = Math.log10(r); if (Math.round(l) !== 0 && Math.abs(l - Math.round(l)) < 0.012) return 'The digits look right but the size is out by a power of ten. Check your unit conversions.'; }
+  return 'Not quite. Check your working, or take a hint.';
+}
+function Quiz(root, o) {
+  const e = { text: $('.q-text', root), inp: $('input', root), pre: $('.q-pre', root), unit: $('.q-unit', root), fb: $('.fb', root),
+    hints: $('.q-hints', root), sol: $('.q-sol', root), hint: $('.q-hint', root), check: $('.q-check', root), nw: $('.q-new', root) };
+  let q = null, shown = 0, over = true;
+  const say = (m, c) => { e.fb.innerHTML = m; e.fb.className = 'fb ' + (c || ''); };
+  const lock = b => { e.inp.disabled = b; e.check.disabled = b; e.hint.disabled = b; };
+  lock(true);
+  function set(nq) {
+    q = nq; shown = 0; over = false;
+    e.text.innerHTML = q.html; e.pre.innerHTML = q.pre || ''; e.unit.innerHTML = q.unit || '';
+    e.inp.value = ''; lock(false); say(''); e.hints.innerHTML = ''; e.sol.hidden = true; e.hint.textContent = 'Hint';
+  }
+  function finish(ok) { over = true; lock(true); e.sol.innerHTML = q.solution; e.sol.hidden = false; if (o.onDone) o.onDone(q, ok); }
+  function check() {
+    if (over) return;
+    const v = parseNum(e.inp.value);
+    if (!isFinite(v)) { say('Type your answer as a number first.', 'bad'); return; }
+    if (Math.abs(v - q.answer) <= Math.abs(q.answer) * (q.tol || 0.02) + (q.abs || 0)) { say(pick(['Correct!', 'Spot on.', 'Yes, that is right.']), 'ok'); finish(true); }
+    else say(diag(v, q), 'bad');
+  }
+  function hint() {
+    if (over) return;
+    if (shown < q.hints.length) {
+      const li = document.createElement('li'); li.innerHTML = q.hints[shown++]; e.hints.appendChild(li);
+      if (shown === q.hints.length) e.hint.textContent = 'Show worked answer';
+    } else { say('Here is the worked answer. Try a new one straight away while it is fresh.'); finish(false); }
+  }
+  e.check.onclick = check; e.hint.onclick = hint; e.nw.onclick = () => set(o.make());
+  e.inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') check(); });
+  this.next = () => set(o.make());
+}
+function MCQ(root, qs, onAll) {
+  let i = 0;
+  function render() {
+    const q = qs[i];
+    root.innerHTML = `<h3>Quick check ${i + 1} of ${qs.length}</h3><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p>`;
+    const fb = $('.fb', root);
+    $$('.opts .btn', root).forEach(b => b.onclick = () => {
+      if (+b.dataset.k === q.a) {
+        b.classList.add('good'); fb.className = 'fb ok'; fb.innerHTML = 'Correct. ' + q.why;
+        $$('.opts .btn', root).forEach(x => x.disabled = true);
+        if (i === qs.length - 1 && onAll) onAll();
+        const nx = document.createElement('button'); nx.className = 'btn'; nx.textContent = i < qs.length - 1 ? 'Next question' : 'Start again';
+        nx.onclick = () => { i = (i + 1) % qs.length; render(); }; root.appendChild(nx);
+      } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = 'Not that one. Have another go.'; }
+    });
+  }
+  render();
+}
+function seg(root, fn) {
+  $$('button', root).forEach(b => b.onclick = () => { $$('button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.l); });
+}
+
+
+const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const supU = n => String(n).replace('-', '⁻').replace(/\d/g, d => SUPD[d]);
+function sfU(x, n = 3) {              // standard form for canvas text
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return e === 0 ? ms : `${ms} × 10${supU(e)}`;
+}
+const sf2 = x => Number(x.toPrecision(2));
+function niceStep(v) { const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+/* ---------- reusable: worked example / your turn steps ---------- */
+function StepFlow(root, o) {
+  let mode = 'show', st = {}, msgs = {}, open = null;
+  const self = this;
+  function render(focus) {
+    const tryM = mode === 'try', ss = o.steps();
+    const keys = ss.map(s => s.k), todo = ss.find(s => !st[s.k]);
+    if (open === null) open = keys[0];
+    const lead = tryM
+      ? `<p class="lead"><span class="tag you" style="margin:0 .4rem 0 0">YOUR TURN</span>Work through one step at a time. Type your answer and press <b>Check</b>.</p>`
+      : `<p class="lead"><span class="tag calc" style="margin:0 .4rem 0 0">WORKED EXAMPLE</span>Tap a step to see how it is worked out. Change the values and every number updates.</p>`;
+    root.innerHTML = lead + o.given() + ss.map((s, i) => {
+      const state = !tryM ? 'calc' : st[s.k] || (todo && todo.k === s.k ? 'now' : 'locked');
+      const isOpen = open === s.k && state !== 'locked';
+      const sum = state === 'now' ? 'Your go' : state === 'locked' ? `Finish step ${i} first` : s.sum;
+      const last = i === ss.length - 1;
+      return `<div class="acc ${state}${isOpen ? ' open' : ''}" data-k="${s.k}">
+        <button class="acc-head" aria-expanded="${isOpen}" ${state === 'locked' ? 'disabled' : ''}><span class="sn">${state === 'done' ? '✓' : i + 1}</span><span class="ttl">${s.t}</span><span class="sum">${sum}</span><span class="chev" aria-hidden="true">▸</span></button>
+        <div class="acc-body" ${isOpen ? '' : 'hidden'}>${s.intro || ''}<p class="eqline">${s.eq}</p>${s.note ? `<p class="why">${s.note}</p>` : ''}
+          ${state === 'now' ? `<div class="row tryrow"><label class="q-lab"><span>${s.pre}</span> <input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer for step ${i + 1}"> <span>${s.unit}</span></label>
+            <button class="btn primary ck">Check</button><button class="btn sh">Show me</button></div><p class="fb" role="status"></p>`
+          : `${msgs[s.k] ? `<p class="fb ${st[s.k] === 'done' ? 'ok' : ''}">${msgs[s.k]}</p>` : ''}<div class="eqline work">${s.work.split('<br>').map(x => `<div>${x}</div>`).join('')}</div>${tryM && !last ? '<button class="btn primary nx">Next step</button>' : ''}`}
+        </div></div>`;
+    }).join('') + (tryM ? '<p class="fb" id="' + o.id + 'prog" role="status"></p>' : '');
+    $$('.acc', root).forEach(el => {
+      const k = el.dataset.k, s = ss.find(x => x.k === k);
+      $('.acc-head', el).onclick = () => { open = open === k ? '' : k; render(); };
+      const nx = $('.nx', el);
+      if (nx) nx.onclick = () => { const n = ss.find(x => !st[x.k]); open = n ? n.k : keys[keys.indexOf(k) + 1]; render(true); };
+      const inp = $('input', el); if (!inp) return;
+      const fb = $('.fb', el);
+      const finish = (how, msg) => { st[k] = how; msgs[k] = msg; open = k; render(); if (o.onChange) o.onChange(); const b = $(`.acc[data-k="${k}"] .nx`, root); if (b) b.focus(); };
+      const check = () => {
+        const x = parseNum(inp.value);
+        if (!isFinite(x)) { fb.className = 'fb bad'; fb.textContent = 'Type your answer as a number first.'; return; }
+        if (s.ok(x)) finish('done', pick(['Correct!', 'Spot on.', 'Yes, that is right.']));
+        else { fb.className = 'fb bad'; fb.innerHTML = (s.bad && s.bad(x)) || 'Not quite. Check your working, or press Show me.'; }
+      };
+      $('.ck', el).onclick = check;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+      $('.sh', el).onclick = () => finish('shown', 'Here is the working for this step. Use it to help with the next one.');
+      if (focus && open === k) inp.focus();
+    });
+    const p = $('#' + o.id + 'prog');
+    if (p) {
+      const done = keys.filter(k => st[k] === 'done').length, seen = keys.filter(k => st[k]).length, n = keys.length;
+      if (seen === n) { p.className = 'fb ok'; p.textContent = done === n ? `All ${n} steps correct! Press Random values to try another.` : `Finished: ${done} of ${n} steps correct on your own. Press Random values and try again.`; if (done === n && o.onAll) o.onAll(); }
+      else { p.className = 'fb'; p.textContent = seen ? `${done} of ${n} steps correct so far.` : ''; }
+    }
+  }
+  self.reset = () => { st = {}; msgs = {}; open = null; render(); };
+  self.setMode = m => { mode = m; self.reset(); };
+  self.known = k => mode === 'show' || !!st[k];
+}
+
+/* ---------- graph helper ---------- */
+function axes(ctx, g, o) {   // g = {x0,x1,y0,y1}, o = {xMax,yMax,xStep,yStep,xLab,yLab,yFmt}
+  const X = v => g.x0 + v / o.xMax * (g.x1 - g.x0), Y = v => g.y1 - v / o.yMax * (g.y1 - g.y0);
+  ctx.lineWidth = 1;
+  for (let v = 0; v <= o.yMax + 1e-9; v += o.yStep) { ctx.strokeStyle = v ? '#e3e7f1' : '#1b2340'; line(ctx, g.x0, Y(v), g.x1, Y(v)); txt(ctx, o.yFmt ? o.yFmt(v) : String(+v.toFixed(3)), g.x0 - 6, Y(v) + 4, { al: 'right', size: 12, w: 500, col: '#4a5272' }); }
+  for (let v = 0; v <= o.xMax + 1e-9; v += o.xStep) { ctx.strokeStyle = v ? '#e3e7f1' : '#1b2340'; line(ctx, X(v), g.y0, X(v), g.y1); txt(ctx, String(+v.toFixed(3)), X(v), g.y1 + 16, { al: 'center', size: 12, w: 500, col: '#4a5272' }); }
+  txt(ctx, o.xLab, (g.x0 + g.x1) / 2, g.y1 + 34, { al: 'center', size: 13, w: 600, col: '#1b2340' });
+  ctx.save(); ctx.translate(g.x0 - 44, (g.y0 + g.y1) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, o.yLab, 0, 0, { al: 'center', size: 13, w: 600, col: '#1b2340' }); ctx.restore();
+  return { X, Y };
+}
+function pill(ctx, s, x, y, xmin, xmax, col = C.ink) {
+  ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(s).width + 16, bx = clamp(x - tw / 2, xmin, xmax - tw);
+  ctx.fillStyle = col; rr(ctx, bx, y - 17, tw, 23, 7); ctx.fill(); txt(ctx, s, bx + tw / 2, y, { al: 'center', col: '#fff', w: 800 });
+}
+
+/* ---------- magnetic field engine ---------- */
+const MU0 = 4 * Math.PI * 1e-7;
+const FCOL = '#138a6c';
+// W = [{x, y, I}] in canvas px; I > 0 means current out of the page (anticlockwise field on screen)
+function Bat(W, x, y) { let bx = 0, by = 0; for (const w of W) { const dx = x - w.x, dy = y - w.y, r2 = dx * dx + dy * dy + 1e-9; bx += w.I * dy / r2; by -= w.I * dx / r2; } return [bx, by]; }
+function psiAt(W, x, y) { let s = 0; for (const w of W) s += w.I * 0.5 * Math.log((x - w.x) ** 2 + (y - w.y) ** 2 + 1e-9); return s; }
+function FieldMap(o) {        // field lines = contours of the stream function
+  const g = o.g || 6, nx = Math.ceil(o.w / g) + 1, ny = Math.ceil(o.h / g) + 1, f = new Float64Array(nx * ny), m2 = (o.mask || 10) ** 2;
+  let lo = Infinity, hi = -Infinity;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = o.x0 + i * g, y = o.y0 + j * g;
+    let v = psiAt(o.W, x, y);
+    for (const w of o.W) if ((x - w.x) ** 2 + (y - w.y) ** 2 < m2) { v = NaN; break; }
+    if (v === v) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    f[j * nx + i] = v;
+  }
+  if (o.keep) { lo = Math.max(lo, o.keep[0]); hi = Math.min(hi, o.keep[1]); }
+  const L = []; for (let k = Math.ceil((lo - o.base) / o.delta); o.base + k * o.delta <= hi && L.length < 500; k++) L.push(o.base + k * o.delta);
+  const segs = L.map(() => []);
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = f[j * nx + i], b = f[j * nx + i + 1], c = f[(j + 1) * nx + i + 1], d = f[(j + 1) * nx + i];
+    if (a !== a || b !== b || c !== c || d !== d) continue;
+    const mn = Math.min(a, b, c, d), mx = Math.max(a, b, c, d), x0 = o.x0 + i * g, y0 = o.y0 + j * g;
+    let k = Math.max(0, Math.ceil((mn - o.base) / o.delta) - Math.ceil((lo - o.base) / o.delta));
+    for (; k < L.length && L[k] <= mx; k++) {
+      const v = L[k], p = [];
+      if ((a < v) !== (b < v)) p.push(x0 + g * (v - a) / (b - a), y0);
+      if ((b < v) !== (c < v)) p.push(x0 + g, y0 + g * (v - b) / (c - b));
+      if ((d < v) !== (c < v)) p.push(x0 + g * (v - d) / (c - d), y0 + g);
+      if ((a < v) !== (d < v)) p.push(x0, y0 + g * (v - a) / (d - a));
+      if (p.length >= 4) segs[k].push(p[0], p[1], p[2], p[3]);
+      if (p.length === 8) segs[k].push(p[4], p[5], p[6], p[7]);
+    }
+  }
+  const arrows = [], sp = o.arrowGap || 150;
+  segs.forEach(s => {
+    const mine = [];
+    for (let k = 0; k < s.length; k += 4 * 3) {
+      const x = (s[k] + s[k + 2]) / 2, y = (s[k + 1] + s[k + 3]) / 2;
+      if (o.W.some(w => (x - w.x) ** 2 + (y - w.y) ** 2 < 30 * 30)) continue;
+      if (mine.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < sp * sp) || arrows.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 34 * 34)) continue;
+      const [bx, by] = Bat(o.W, x, y), q = { x, y, a: Math.atan2(by, bx) }; mine.push(q); arrows.push(q);
+    }
+  });
+  return { segs, arrows };
+}
+function head(ctx, x, y, a, s = 7, col = FCOL) {
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s);
+  ctx.lineTo(x + Math.cos(a + 2.5) * s, y + Math.sin(a + 2.5) * s);
+  ctx.lineTo(x + Math.cos(a - 2.5) * s, y + Math.sin(a - 2.5) * s); ctx.fill();
+}
+function drawField(ctx, M, col = FCOL) {
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+  for (const s of M.segs) for (let k = 0; k < s.length; k += 4) { ctx.moveTo(s[k], s[k + 1]); ctx.lineTo(s[k + 2], s[k + 3]); }
+  ctx.stroke();
+  for (const q of M.arrows) head(ctx, q.x, q.y, q.a, 7, col);
+}
+function wireDot(ctx, x, y, I, r = 11) {      // I > 0 out of page (dot), I < 0 into page (cross)
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+  if (I > 0) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fill(); }
+  else if (I < 0) { const k = r * 0.55; line(ctx, x - k, y - k, x + k, y + k); line(ctx, x + k, y - k, x - k, y + k); }
+}
+function compass(ctx, x, y, r, a) {
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke();
+  const c = Math.cos(a), s = Math.sin(a), w = r * 0.28, L = r * 0.82;
+  ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(x + c * L, y + s * L); ctx.lineTo(x - s * w, y + c * w); ctx.lineTo(x + s * w, y - c * w); ctx.fill();
+  ctx.fillStyle = '#9aa3b8'; ctx.beginPath(); ctx.moveTo(x - c * L, y - s * L); ctx.lineTo(x - s * w, y + c * w); ctx.lineTo(x + s * w, y - c * w); ctx.fill();
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill();
+}
+function arrowLine(ctx, x1, y1, x2, y2, col, lw = 4, hs = 12) {
+  ctx.strokeStyle = col; ctx.lineWidth = lw; const a = Math.atan2(y2 - y1, x2 - x1);
+  line(ctx, x1, y1, x2 - Math.cos(a) * hs * 0.6, y2 - Math.sin(a) * hs * 0.6); head(ctx, x2, y2, a, hs, col);
+}
+function fist(ctx, x, y, s, up) {        // a right hand gripping a vertical wire, thumb along the current
+  ctx.save(); ctx.translate(x, y); if (!up) ctx.rotate(Math.PI);
+  ctx.lineWidth = 2; ctx.strokeStyle = '#8a5a3c'; ctx.fillStyle = '#f4c7a1';
+  rr(ctx, s * 0.55, -s * 0.4, s * 1.7, s * 0.8, s * 0.28); ctx.fill(); ctx.stroke();
+  rr(ctx, s * 0.05, -s * 0.62, s * 0.9, s * 1.2, s * 0.32); ctx.fill(); ctx.stroke();
+  rr(ctx, -s * 0.36, -s * 1.3, s * 0.32, s * 0.9, s * 0.16); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 4; i++) { rr(ctx, -s * 0.6, -s * 0.5 + i * s * 0.27, s * 1.1, s * 0.25, s * 0.12); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function flowChevrons(ctx, x1, y1, x2, y2, t, col = C.orange) {   // moving arrowheads show the current
+  const L = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), gap = 46;
+  for (let d = (t * 60) % gap; d < L; d += gap) head(ctx, x1 + Math.cos(a) * d, y1 + Math.sin(a) * d, a, 8, col);
+}
+
+/* ---------- small SVG pictures for the predict questions ---------- */
+const svgHead = (x, y, a, s = 8, col = '#138a6c') => `<polygon points="${x + Math.cos(a) * s},${y + Math.sin(a) * s} ${x + Math.cos(a + 2.5) * s},${y + Math.sin(a + 2.5) * s} ${x + Math.cos(a - 2.5) * s},${y + Math.sin(a - 2.5) * s}" fill="${col}"/>`;
+function svgWire(I, cw, q) {    // I: 1 out, -1 in, 0 hidden. cw: true / false / null (no arrows)
+  let s = `<svg viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">`;
+  for (const r of [34, 56]) {
+    s += `<circle cx="80" cy="80" r="${r}" fill="none" stroke="#138a6c" stroke-width="2"/>`;
+    if (cw !== null) for (const th of [0.4, 2.0, 3.6, 5.2]) { const t = th + r / 40, x = 80 + r * Math.cos(t), y = 80 + r * Math.sin(t), a = t + (cw ? Math.PI / 2 : -Math.PI / 2); s += svgHead(x, y, a); }
+  }
+  s += `<circle cx="80" cy="80" r="13" fill="#fff" stroke="#1b2340" stroke-width="2.5"/>`;
+  if (I > 0) s += `<circle cx="80" cy="80" r="4" fill="#1b2340"/>`;
+  else if (I < 0) s += `<path d="M73 73 L87 87 M87 73 L73 87" stroke="#1b2340" stroke-width="2.5"/>`;
+  else if (q) s += `<text x="80" y="86" text-anchor="middle" font-size="17" font-weight="800" fill="#c9471d">?</text>`;
+  return s + '</svg>';
+}
+function svgSolenoid(s) {       // s = 1: current goes up the front of each turn
+  let o = `<svg viewBox="0 0 300 130" width="300" height="130" aria-hidden="true"><rect x="40" y="25" width="220" height="70" rx="14" fill="#dbe6ff" stroke="#8aa4d6" stroke-width="2"/>`;
+  for (let i = 0; i < 7; i++) {
+    const x = 58 + i * 30;
+    o += `<path d="M${x + 6} 22 L${x + 21} 98" stroke="#9fb3d9" stroke-width="3" stroke-dasharray="4 4"/>`;
+    o += `<path d="M${x} 98 L${x + 6} 22" stroke="#c9471d" stroke-width="4"/>`;
+    o += svgHead(x + 3 + (s > 0 ? 0.5 : -0.5), s > 0 ? 54 : 66, s > 0 ? -1.49 : 1.65, 9, '#c9471d');
+  }
+  o += `<path d="M58 98 L58 122" stroke="#c9471d" stroke-width="3"/><path d="M${58 + 6 * 30 + 21} 98 L${58 + 6 * 30 + 21} 122" stroke="#c9471d" stroke-width="3"/>`;
+  o += `<text x="20" y="66" font-size="22" font-weight="800" fill="#1b2340">?</text><text x="270" y="66" font-size="22" font-weight="800" fill="#1b2340">?</text></svg>`;
+  return o;
+}
+function svgTwo(d1, d2) {
+  const ar = (y, d) => `<line x1="20" y1="${y}" x2="220" y2="${y}" stroke="#1b2340" stroke-width="4"/>` + svgHead(120 + d * 14, y, d > 0 ? 0 : Math.PI, 13, '#c9471d');
+  return `<svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">${ar(32, d1)}${ar(88, d2)}<text x="228" y="37" font-size="15" font-weight="700" fill="#1b2340">wire 1</text><text x="228" y="93" font-size="15" font-weight="700" fill="#1b2340">wire 2</text></svg>`;
+}
+function Predict(root, make, need, id) {
+  let got = 0;
+  function render() {
+    const q = make();
+    root.innerHTML = `<h3>Predict</h3><div class="pq"><div class="pic">${q.svg || ''}</div><div><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p></div></div><p class="why">Correct: <b>${got}</b> of ${need} for a star.</p>`;
+    const fb = $('.fb', root);
+    $$('.opts .btn', root).forEach(b => b.onclick = () => {
+      if (+b.dataset.k === q.a) {
+        b.classList.add('good'); $$('.opts .btn', root).forEach(x => x.disabled = true); got++;
+        fb.className = 'fb ok'; fb.innerHTML = 'Correct. ' + q.why; if (got >= need) star(id);
+        $('.why b', root).textContent = got;
+        const nx = document.createElement('button'); nx.className = 'btn primary'; nx.textContent = 'Next one'; nx.onclick = render; fb.after(nx); nx.focus();
+      } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.innerHTML = q.hint || 'Not that one. Use the right-hand grip rule and try again.'; }
+    });
+  }
+  render();
+}
+
+const stages = [];
+
+/* ---------- 1 Field around a long wire ---------- */
+stages.push((() => {
+  const cv = $('#cv1');
+  let up = true, t = 0;
+  function feedback() {
+    $('#fb1').innerHTML = up
+      ? 'Current <b>up</b> the wire. Looking down from above, the current comes <b>towards you (out of the page, ⊙)</b> and the field goes <b>anticlockwise</b>.'
+      : 'Current <b>down</b> the wire. Looking down from above, the current goes <b>away from you (into the page, ⊗)</b> and the field goes <b>clockwise</b>.';
+  }
+  seg($('#dir1'), v => { up = v === 'up'; feedback(); star('wire'); });
+  feedback();
+  $('#twod1').innerHTML = `<figure>${svgWire(1, false)}<figcaption>Current <b>out of</b> the page ⊙<br>field <b>anticlockwise</b></figcaption></figure><figure>${svgWire(-1, true)}<figcaption>Current <b>into</b> the page ⊗<br>field <b>clockwise</b></figcaption></figure>`;
+  Predict($('#pr1'), () => {
+    const I = pick([1, -1]), k = Math.random();
+    if (k < 0.4) return { svg: svgWire(I, null), q: `The current is ${I > 0 ? '<b>out of</b>' : '<b>into</b>'} the page. Which way do the field lines go?`, opts: ['Clockwise', 'Anticlockwise'], a: I > 0 ? 1 : 0,
+      why: I > 0 ? 'Point your right thumb towards you: your fingers curl anticlockwise.' : 'Point your right thumb into the page: your fingers curl clockwise.', hint: 'Point your right thumb along the current. Which way do your fingers curl?' };
+    if (k < 0.75) { const cw = Math.random() < 0.5; return { svg: svgWire(0, cw, true), q: `The field lines go <b>${cw ? 'clockwise' : 'anticlockwise'}</b>. Which way is the current?`, opts: ['Out of the page (towards you)', 'Into the page (away from you)'], a: cw ? 1 : 0,
+      why: cw ? 'Curl your right fingers clockwise: your thumb points into the page.' : 'Curl your right fingers anticlockwise: your thumb points towards you.', hint: 'Curl the fingers of your right hand the way the arrows go. Where does your thumb point?' }; }
+    const u = Math.random() < 0.5;
+    return { svg: `<svg viewBox="0 0 120 160" width="120" height="160" aria-hidden="true"><line x1="60" y1="10" x2="60" y2="150" stroke="#6b7280" stroke-width="7"/>${svgHead(60, u ? 40 : 120, u ? -Math.PI / 2 : Math.PI / 2, 14, '#ff7a45')}<ellipse cx="60" cy="80" rx="48" ry="12" fill="none" stroke="#138a6c" stroke-width="2"/></svg>`,
+      q: `A vertical wire carries a current <b>${u ? 'upwards' : 'downwards'}</b>. Looking down on it <b>from above</b>, which way does the field go?`, opts: ['Clockwise', 'Anticlockwise'], a: u ? 1 : 0,
+      why: u ? 'From above, an upward current comes towards you, so the field is anticlockwise.' : 'From above, a downward current goes away from you, so the field is clockwise.', hint: 'From above, is the current coming towards you or going away? Then use the grip rule.' };
+  }, 4, 'wire');
+  MCQ($('#mcq1'), [
+    { q: 'What shape are the magnetic field lines around a long straight wire?', opts: ['Concentric circles centred on the wire', 'Straight lines parallel to the wire', 'Straight lines radiating out from the wire'], a: 0, why: 'The field lines are circles in planes at right angles to the wire, centred on the wire.' },
+    { q: 'The circles are drawn further apart further from the wire. What does this show?', opts: ['The field gets weaker further from the wire', 'The field gets stronger further from the wire', 'The current gets smaller further along the wire'], a: 0, why: 'Closer field lines mean a stronger field. B is inversely proportional to the distance from the wire.' },
+    { q: 'The current in the wire is reversed. What happens to the field?', opts: ['Same shape, but the direction of the field lines reverses', 'The field lines become straight', 'Nothing changes'], a: 0, why: 'Reversing the current reverses the direction of the field. The shape stays the same.' }
+  ]);
+  const ring = []; for (const [r, n] of [[95, 8], [165, 12]]) for (let i = 0; i < n; i++) ring.push([r, i / n * TAU + 0.2]);
+  return { id: 'wire', name: 'Field around a wire', tick(dt) {
+    t += dt;
+    const { ctx, w, h } = prep(cv), I = up ? 1 : -1;
+    // left: 3D view
+    const xw = w * 0.25, yc = h * 0.66, RX = w * 0.2, RY = h * 0.12;
+    ctx.fillStyle = '#4a5272'; txt(ctx, '3D view', 16, 24, { w: 800, size: 14, col: '#4a5272' });
+    ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 8; ctx.lineCap = 'round'; line(ctx, xw, yc, xw, h - 14); ctx.lineCap = 'butt';
+    ctx.fillStyle = 'rgba(219,230,255,.85)'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xw - RX * 1.3, yc + RY * 1.25); ctx.lineTo(xw - RX * 0.95, yc - RY * 1.25); ctx.lineTo(xw + RX * 1.3, yc - RY * 1.25); ctx.lineTo(xw + RX * 0.95, yc + RY * 1.25); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (const f of [0.28, 0.55, 0.9]) {
+      ctx.strokeStyle = FCOL; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(xw, yc, RX * f, RY * f, 0, 0, TAU); ctx.stroke();
+      for (const th of [Math.PI / 2, -Math.PI / 2, 0, Math.PI]) { const x = xw + RX * f * Math.cos(th), y = yc + RY * f * Math.sin(th), sgn = up ? -1 : 1; head(ctx, x, y, Math.atan2(sgn * RY * f * Math.cos(th), sgn * -RX * f * Math.sin(th)), 8); }
+    }
+    ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 8; ctx.lineCap = 'round'; line(ctx, xw, 30, xw, yc); ctx.lineCap = 'butt';
+    flowChevrons(ctx, xw, up ? h - 14 : 30, xw, up ? 30 : h - 14, t);
+    txt(ctx, 'I', xw + 14, 50, { w: 800, size: 18, col: '#b43d15' });
+    if ($('#hand1').checked) {
+      const hy = h * 0.3, s = Math.min(46, h * 0.1);
+      fist(ctx, xw, hy, s, up);
+      txt(ctx, 'thumb: current', xw + (up ? -s * 0.6 : s * 0.6) + (up ? -8 : 8), hy + (up ? -s * 1.05 : s * 1.2), { al: up ? 'right' : 'left', w: 800, size: 13, col: '#b43d15' });
+      txt(ctx, 'fingers: field', xw + (up ? -s * 0.8 : s * 0.8), hy + (up ? s * 0.9 : -s * 0.75), { al: up ? 'right' : 'left', w: 800, size: 13, col: FCOL });
+    }
+    // right: view from above
+    ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, w * 0.5, 16, w * 0.5, h - 16);
+    const cx = w * 0.74, cy = h * 0.52;
+    txt(ctx, 'Looking down from above', w * 0.52, 24, { w: 800, size: 14, col: '#4a5272' });
+    ctx.save(); ctx.beginPath(); ctx.rect(w * 0.5 + 2, 34, w * 0.5 - 4, h - 36); ctx.clip();
+    for (let k = 0, r = 26; r < w * 0.3; k++, r *= 1.45) {
+      ctx.strokeStyle = FCOL; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+      for (let j = 0; j < 4; j++) { const th = j * Math.PI / 2 + k * 0.5 + 0.3, x = cx + r * Math.cos(th), y = cy + r * Math.sin(th); head(ctx, x, y, th + (up ? -Math.PI / 2 : Math.PI / 2), 7); }
+    }
+    if ($('#cmp1').checked) for (const [r, th] of ring) { const x = cx + r * Math.cos(th), y = cy + r * Math.sin(th), [bx, by] = Bat([{ x: cx, y: cy, I }], x, y); compass(ctx, x, y, 13, Math.atan2(by, bx)); }
+    ctx.restore();
+    wireDot(ctx, cx, cy, I, 15);
+    txt(ctx, up ? 'current out of the page ⊙' : 'current into the page ⊗', cx, h - 14, { al: 'center', w: 800, size: 14 });
+    txt(ctx, up ? 'field: anticlockwise' : 'field: clockwise', cx, 50, { al: 'center', w: 800, size: 14, col: FCOL });
+  } };
+})());
+
+/* ---------- 2 B = mu0 I / 2 pi a ---------- */
+stages.push((() => {
+  const cv = $('#cv2');
+  let I = 4.8, a = 2.5, geo = null;
+  const am = () => a / 1000, B = () => MU0 * I / (2 * Math.PI * am());
+  const flow = new StepFlow($('#steps2'), { id: 'wb', onAll: () => star('wireB'),
+    given: () => `<table class="given" style="max-width:30rem"><tr><th>Given data</th><th></th></tr><tr><th>Current, I</th><td>${I} A</td></tr><tr><th>Distance from the wire, a</th><td>${a} mm</td></tr><tr><th>μ<sub>0</sub></th><td>4π × 10<sup>−7</sup> H m<sup>−1</sup></td></tr></table>`,
+    steps: () => {
+      const m = am(), b = B();
+      return [
+        { k: 'a', t: 'Convert the distance to metres', sum: `a = ${+m.toPrecision(4)} m`, eq: 'distance in m = distance in mm ÷ 1000', note: 'μ<sub>0</sub> is in SI units, so a must be in metres to get B in tesla.',
+          work: `${a} mm ÷ 1000 = <span class="ans">${+m.toPrecision(4)} m</span>`, pre: 'a =', unit: 'm', ok: x => near(x, m, 0.005), bad: x => near(x, a) ? 'That is still in millimetres. Divide by 1000.' : near(x, a * 1000) ? 'Divide by 1000, do not multiply.' : null },
+        { k: 'b', t: 'Calculate B', sum: `B = ${sf(b)} T`, eq: `B = ${frac('μ<sub>0</sub>I', '2πa')}`, note: 'Shortcut: 4π ÷ 2π = 2, so B = 2 × 10<sup>−7</sup> × I ÷ a.',
+          work: `B = ${frac(`4π × 10${sup(-7)} × ${I}`, `2π × ${+m.toPrecision(4)}`)} = <span class="ans">B = ${sf(b)} T</span>`, pre: 'B =', unit: 'T',
+          ok: x => near(x, b, 0.02), bad: x => near(x, MU0 * I / m, 0.02) ? 'Divide by 2πa, not just a.' : near(x, MU0 * I / (2 * Math.PI * a), 0.02) ? 'It looks like a was still in millimetres.' : near(x, MU0 * I * 2 * Math.PI * m, 0.02) ? 'B = μ<sub>0</sub>I ÷ (2πa): 2πa goes on the bottom.' : null }
+      ];
+    } });
+  function paint() { $('#i2o').textContent = I.toFixed(1) + ' A'; $('#a2o').textContent = a + ' mm'; $('#i2').value = I; $('#a2').value = a; }
+  function changed() { paint(); flow.reset(); }
+  $('#i2').oninput = e => { I = +e.target.value; changed(); };
+  $('#a2').oninput = e => { a = +e.target.value; changed(); };
+  $('#rnd2').onclick = () => { I = pick([1.5, 2.0, 2.4, 3.6, 4.8, 6.0, 8.0, 12, 15]); a = pick([1.5, 2, 2.5, 4, 5, 8, 10, 12, 20, 25]); changed(); };
+  seg($('#mode2'), m => flow.setMode(m));
+  paint(); flow.reset();
+  drag(cv, p => { if (!geo) return false; if (p.x > geo.x1 + 20) return false; a = clamp(Math.round((p.x - geo.wx) / geo.k * 2) / 2, 1, 50); changed(); });
+  MCQ($('#mcq2'), [
+    { q: 'A point moves from 2 cm to 6 cm from a long straight wire. What happens to B?', opts: ['It becomes one third as big', 'It becomes one ninth as big', 'It becomes three times as big'], a: 0, why: 'B is inversely proportional to a. Three times the distance gives one third of the field.' },
+    { q: 'The current in the wire is doubled and the distance is doubled. What happens to B?', opts: ['It stays the same', 'It doubles', 'It halves'], a: 0, why: 'Doubling I doubles B, and doubling a halves it, so overall there is no change.' },
+    { q: 'Why must a be in metres when you use B = μ<sub>0</sub>I / 2πa?', opts: ['μ<sub>0</sub> is in SI units (H m<sup>−1</sup>), so all values must be in SI units for B to come out in tesla', 'Because the wire is long', 'Millimetres are not allowed in physics'], a: 0, why: 'Always convert to SI units: metres and amps.' }
+  ]);
+  return { id: 'wireB', name: 'B near a wire', tick() {
+    const { ctx, w, h } = prep(cv);
+    const px = w * 0.56, wx = 46, yc = h * 0.5, k = (px - wx - 30) / 50, x1 = px;
+    geo = { wx, k, x1 };
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, px, h); ctx.clip();
+    const ratio = Math.exp(1.6 / I);
+    for (let r = 14, j = 0; r < px * 1.2 && j < 60; r *= ratio, j++) { ctx.strokeStyle = 'rgba(19,138,108,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(wx, yc, r, 0, TAU); ctx.stroke(); }
+    ctx.restore();
+    wireDot(ctx, wx, yc, 1, 13);
+    txt(ctx, `I = ${I.toFixed(1)} A, out of the page`, 14, 22, { w: 700, size: 13, col: '#4a5272' });
+    // probe and ghost
+    const pX = wx + a * k, gX = wx + 2 * a * k;
+    ctx.strokeStyle = '#4a5272'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); line(ctx, wx, yc, pX, yc); ctx.setLineDash([]);
+    txt(ctx, 'a', (wx + pX) / 2, yc + 30, { al: 'center', w: 800, size: 15 });
+    const b = B(), Lb = clamp(30 + 18 * Math.log10(b / 1e-5), 18, 90);
+    arrowLine(ctx, pX, yc, pX, yc - Lb, '#7b3fe4', 4, 13);
+    txt(ctx, 'B', pX + 10, yc - Lb + 6, { w: 800, size: 15, col: '#6b2fa8' });
+    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pX, yc, 10, 0, TAU); ctx.fill(); ctx.stroke();
+    txt(ctx, 'P', pX, yc + 5, { al: 'center', w: 800, size: 12, col: '#fff' });
+    if (gX < px - 8) { ctx.strokeStyle = C.orange; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gX, yc, 8, 0, TAU); ctx.stroke(); txt(ctx, '2a', gX, yc + 24, { al: 'center', w: 700, size: 13, col: '#b43d15' }); }
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; rr(ctx, 12, h - 62, 300, 50, 10); ctx.fill();
+    txt(ctx, `a = ${a} mm = ${+am().toPrecision(4)} m`, 22, h - 42, { w: 700, size: 14 });
+    txt(ctx, `B = ${sfU(b, 3)} T`, 22, h - 20, { w: 800, size: 16, col: '#6b2fa8' });
+    // graph
+    const g = { x0: px + 62, x1: w - 20, y0: 30, y1: h - 52 };
+    const Bm = x => 0.2 * I / x, ref = Bm(2.5), ys = niceStep(ref / 4), ym = ys * 4;
+    const ax = axes(ctx, g, { xMax: 50, yMax: ym, xStep: 10, yStep: ys, xLab: 'distance from the wire, a / mm', yLab: 'B / mT', yFmt: v => String(+v.toPrecision(3)) });
+    ctx.save(); ctx.beginPath(); ctx.rect(g.x0, g.y0 - 2, g.x1 - g.x0, g.y1 - g.y0 + 2); ctx.clip();
+    ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let x = 0.5; x <= 50; x += 0.25) { const X = ax.X(x), Y = ax.Y(Bm(x)); if (x === 0.5) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); } ctx.stroke();
+    ctx.restore();
+    const py = ax.Y(Bm(a));
+    if (py > g.y0) { ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax.X(a), py, 7, 0, TAU); ctx.fill(); ctx.stroke(); }
+    if (2 * a <= 50) { ctx.strokeStyle = C.orange; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(ax.X(2 * a), ax.Y(Bm(2 * a)), 7, 0, TAU); ctx.stroke(); txt(ctx, 'half', ax.X(2 * a) + 10, ax.Y(Bm(2 * a)) - 8, { w: 700, size: 12, col: '#b43d15' }); }
+    else txt(ctx, 'B ∝ 1/a', g.x1 - 8, g.y0 + 16, { al: 'right', w: 800, size: 14, col: '#6b2fa8' });
+  } };
+})());
+
+/* ---------- 3 Solenoid field ---------- */
+stages.push((() => {
+  const cv = $('#cv3'), cva = $('#cv3a');
+  let N = 12, s = 1, iron = false, key = '', M = null, Wn = [], cmp = null, t = 0, geo = null;
+  let ready = false;
+  function feedback() {
+    $('#n3o').textContent = N;
+    const f = $('#fb3'); f.className = 'fb';
+    if (iron) f.innerHTML = 'With an <b>iron core</b>, the field is much stronger: the lines are packed more closely. (Not to scale: in real life it can be hundreds or thousands of times stronger.)';
+    else if (N === 1) f.innerHTML = 'One turn on its own: the field lines circle each side of the wire and pass through the middle of the loop.';
+    else if (N < 6) f.innerHTML = 'The fields of neighbouring turns are starting to add together inside the coil.';
+    else { f.className = 'fb ok'; f.innerHTML = 'Inside, the lines are <b>straight, parallel and evenly spaced</b>: a strong, uniform field. Outside, the field looks like a <b>bar magnet</b>.'; if (ready) star('solenoid'); }
+  }
+  $('#n3').oninput = e => { N = +e.target.value; feedback(); };
+  $('#rev3').onclick = () => { s = -s; };
+  $('#fe3').onchange = e => { iron = e.target.checked; feedback(); };
+  feedback(); ready = true;
+  drag(cv, p => { if (!cmp) return false; cmp.x = p.x; cmp.y = p.y; });
+  function turnsX(x1, x2, n) { return n === 1 ? [(x1 + x2) / 2] : Array.from({ length: n }, (_, i) => x1 + (x2 - x1) * i / (n - 1)); }
+  Predict($('#pr3'), () => {
+    const d = pick([1, -1]), k = Math.random();
+    if (k < 0.6) return { svg: svgSolenoid(d), q: 'The arrows show the current in the front of each turn. Which end of the solenoid is the <b>north pole</b>?', opts: ['The left end', 'The right end'], a: d > 0 ? 0 : 1,
+      why: d > 0 ? 'Curl your right fingers the way the current goes (up the front): your thumb points left, so the left end is north.' : 'Curl your right fingers the way the current goes (down the front): your thumb points right, so the right end is north.', hint: 'Curl the fingers of your right hand the way the current goes round. Your thumb points to the north pole.' };
+    return { svg: svgSolenoid(d), q: 'Inside this solenoid, which way do the magnetic field lines point?', opts: ['To the left', 'To the right'], a: d > 0 ? 0 : 1,
+      why: 'Inside a solenoid the field points towards the north pole, the way your right thumb points.', hint: 'Use the right-hand grip rule: fingers along the current, thumb along the field inside.' };
+  }, 3, 'solenoid');
+  MCQ($('#mcq3'), [
+    { q: 'Which statement describes the field inside a long solenoid?', opts: ['Strong and uniform: the field lines are straight, parallel and evenly spaced', 'Zero, because the fields of the turns cancel', 'Strongest near the wires and zero on the axis'], a: 0, why: 'The fields of all the turns add together to give a strong, uniform field inside.' },
+    { q: 'What is the effect of putting an iron core inside a solenoid?', opts: ['The field strength increases greatly', 'The field strength decreases', 'The field becomes zero inside'], a: 0, why: 'Iron has a much greater permeability than μ<sub>0</sub>, so the field can be hundreds or thousands of times stronger.' },
+    { q: 'The current in a solenoid is reversed. What happens?', opts: ['The north and south poles swap ends', 'The field outside disappears', 'The field gets stronger'], a: 0, why: 'Reversing the current reverses the direction of the field, so the poles swap.' }
+  ]);
+  return { id: 'solenoid', name: 'Field of a solenoid', tick(dt) {
+    t += dt;
+    // cross-section
+    let { ctx, w, h } = prep(cv);
+    const cx = w / 2, yc = h / 2, R = h * 0.2, x1 = w * 0.2, x2 = w * 0.8, k2 = `${w}x${h}|${N}|${s}|${iron}`;
+    if (k2 !== key) {
+      key = k2;
+      const mk = (n, m) => turnsX(x1, x2, n).flatMap(x => [{ x, y: yc - R, I: -s * m }, { x, y: yc + R, I: s * m }]);
+      const ref = mk(12, 1), delta = (psiAt(ref, cx, yc - 0.85 * R) - psiAt(ref, cx, yc + 0.85 * R)) / 9;
+      Wn = mk(N, iron ? 2.6 : 1);
+      const pa = psiAt(Wn, cx, yc - 0.8 * R), pb = psiAt(Wn, cx, yc + 0.8 * R);
+      const few = N < 9;
+      M = FieldMap({ x0: 0, y0: 0, w, h, g: 5, W: Wn, delta: Math.abs(delta) * (N < 12 ? Math.pow(N / 12, 0.55) : 1), base: psiAt(Wn, cx, yc), mask: few ? 18 : 12, arrowGap: 220, keep: few ? null : [Math.min(pa, pb), Math.max(pa, pb)] });
+      if (!cmp) cmp = { x: w * 0.88, y: h * 0.25 };
+    }
+    if (iron) { ctx.fillStyle = '#d9dbe1'; rr(ctx, x1 - 10, yc - R + 14, x2 - x1 + 20, 2 * R - 28, 8); ctx.fill(); txt(ctx, 'iron core', cx, yc + R - 22, { al: 'center', w: 800, size: 13, col: '#4b5563' }); }
+    drawField(ctx, M);
+    for (const q of Wn) { ctx.strokeStyle = FCOL; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(q.x, q.y, 16, 0, TAU); ctx.stroke(); wireDot(ctx, q.x, q.y, q.I, 10); }
+    const [bx] = Bat(Wn, cx, yc), nLeft = bx < 0;
+    for (const [x, c] of [[x1 - 46, nLeft ? 'N' : 'S'], [x2 + 46, nLeft ? 'S' : 'N']]) { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, yc, 19, 0, TAU); ctx.fill(); txt(ctx, c, x, yc + 10, { al: 'center', w: 800, size: 28, col: c === 'N' ? '#d7263d' : '#2f6bff' }); }
+    txt(ctx, 'slice through the solenoid', 14, 22, { w: 700, size: 13, col: '#4a5272' });
+    cmp.x = clamp(cmp.x, 16, w - 16); cmp.y = clamp(cmp.y, 16, h - 16);
+    const [cbx, cby] = Bat(Wn, cmp.x, cmp.y); compass(ctx, cmp.x, cmp.y, 15, Math.atan2(cby, cbx));
+    // 3D side view
+    ({ ctx, w, h } = prep(cva));
+    const a1 = w * 0.2, a2 = w * 0.8, ty = h * 0.18, by = h * 0.82, sl = (by - ty) * 0.12, xs = turnsX(a1, a2, N);
+    ctx.fillStyle = iron ? '#d9dbe1' : '#dbe6ff'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2; rr(ctx, a1 - 22, ty + 6, a2 - a1 + 44, by - ty - 12, 16); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#a9b8d8'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
+    for (let i = 0; i < xs.length; i++) { const nx = i < xs.length - 1 ? xs[i + 1] : xs[i] + 18; line(ctx, xs[i] + sl, ty, nx - sl * 0.2, by); }
+    ctx.setLineDash([]);
+    for (const x of xs) { ctx.strokeStyle = '#c9471d'; ctx.lineWidth = 4; line(ctx, x - sl * 0.2, by, x + sl, ty); }
+    for (const x of xs) { const mY = (ty + by) / 2 + (s > 0 ? 6 : -6); head(ctx, x + sl * 0.4, mY, s > 0 ? Math.atan2(ty - by, sl * 1.2) : Math.atan2(by - ty, -sl * 1.2), 10, '#c9471d'); }
+    ctx.strokeStyle = '#c9471d'; ctx.lineWidth = 3; line(ctx, xs[0] - sl * 0.2, by, xs[0] - sl * 0.2, h - 4); line(ctx, xs[xs.length - 1] + 18 - sl * 0.2, by, xs[xs.length - 1] + 18 - sl * 0.2, h - 4);
+    const nL = s > 0;
+    txt(ctx, nL ? 'N' : 'S', a1 - 50, h / 2 + 10, { al: 'center', w: 800, size: 28, col: nL ? '#d7263d' : '#2f6bff' });
+    txt(ctx, nL ? 'S' : 'N', a2 + 50, h / 2 + 10, { al: 'center', w: 800, size: 28, col: nL ? '#2f6bff' : '#d7263d' });
+    txt(ctx, 'side view: current arrows on the front of each turn', 14, 20, { w: 700, size: 13, col: '#4a5272' });
+  } };
+})());
+
+/* ---------- 4 B = mu0 n I ---------- */
+stages.push((() => {
+  const cv = $('#cv4');
+  let N = 26800, Lc = 144, ImA = 356, pX = 0, geo = null;
+  const Lm = () => Lc / 100, n = () => N / Lm(), IA = () => ImA / 1000, B = () => MU0 * n() * IA();
+  const prof = p => { const L = Lm(), R = 0.02 * L; return B() / 2 * ((p + L / 2) / Math.hypot(p + L / 2, R) - (p - L / 2) / Math.hypot(p - L / 2, R)); };
+  const flow = new StepFlow($('#steps4'), { id: 'sb', onAll: () => star('solB'),
+    given: () => `<table class="given" style="max-width:30rem"><tr><th>Given data</th><th></th></tr><tr><th>Number of turns, N</th><td>${N}</td></tr><tr><th>Length, L</th><td>${Lc} cm</td></tr><tr><th>Current, I</th><td>${ImA} mA</td></tr></table>`,
+    steps: () => {
+      const L = Lm(), nn = n(), b = B();
+      return [
+        { k: 'L', t: 'Convert the length to metres', sum: `L = ${L} m`, eq: 'length in m = length in cm ÷ 100', work: `${Lc} cm ÷ 100 = <span class="ans">${L} m</span>`, pre: 'L =', unit: 'm', ok: x => near(x, L, 0.005), bad: x => near(x, Lc) ? 'That is still in centimetres.' : null },
+        { k: 'n', t: 'Work out the number of turns per metre', sum: `n = ${fx(nn, 4)} m<sup>−1</sup>`, eq: `n = ${frac('N', 'L')}`, note: 'n has units of m<sup>−1</sup> (turns per metre).',
+          work: `n = ${frac(N, L)} = <span class="ans">n = ${fx(nn, 4)} m<sup>−1</sup></span>`, pre: 'n =', unit: 'm<sup>−1</sup>', ok: x => near(x, nn, 0.01), bad: x => near(x, N / Lc, 0.01) ? 'Use the length in metres.' : near(x, L / N, 0.01) ? 'n = N ÷ L, not L ÷ N.' : null },
+        { k: 'b', t: 'Calculate B', sum: `B = ${sf(b)} T`, eq: 'B = μ<sub>0</sub>nI', note: `The current must be in amps: ${ImA} mA = ${IA()} A.`,
+          work: `B = 4π × 10${sup(-7)} × ${fx(nn, 4)} × ${IA()} = <span class="ans">B = ${sf(b)} T</span>`, pre: 'B =', unit: 'T',
+          ok: x => near(x, b, 0.02), bad: x => near(x, b * 1000, 0.02) ? 'It looks like the current was still in mA. Convert to amps.' : near(x, MU0 * N * IA(), 0.02) ? 'Use n (turns per metre), not N.' : null }
+      ];
+    } });
+  const grp = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  function paint() { $('#N4o').textContent = grp(N); $('#L4o').textContent = Lc + ' cm'; $('#I4o').textContent = ImA + ' mA'; $('#N4').value = N; $('#L4').value = Lc; $('#I4').value = ImA; }
+  function changed() { paint(); flow.reset(); }
+  $('#N4').oninput = e => { N = +e.target.value; changed(); };
+  $('#L4').oninput = e => { Lc = +e.target.value; changed(); };
+  $('#I4').oninput = e => { ImA = +e.target.value; changed(); };
+  $('#rnd4').onclick = () => { N = pick([500, 1200, 2400, 3000, 5000, 8000, 12000, 26800]); Lc = pick([20, 25, 30, 40, 50, 60, 80, 144]); ImA = pick([200, 250, 356, 500, 750, 1200, 1500]); changed(); };
+  seg($('#mode4'), m => flow.setMode(m));
+  paint(); flow.reset();
+  drag(cv, p => { if (!geo) return false; pX = clamp((p.x - geo.mid) / geo.half, -1, 1) * 0.75; });
+  MCQ($('#mcq4'), [
+    { q: 'A solenoid is stretched to twice its length. The number of turns and the current stay the same. What happens to B inside?', opts: ['It halves', 'It doubles', 'It stays the same'], a: 0, why: 'n = N ÷ L halves, so B = μ<sub>0</sub>nI halves.' },
+    { q: 'Solenoid Y has the same n and I as solenoid X, but twice the radius. How does B inside Y compare?', opts: ['The same', 'Half', 'Four times'], a: 0, why: 'B = μ<sub>0</sub>nI does not depend on the radius of a long solenoid.' },
+    { q: 'Where along a long solenoid is B about half the value at the centre?', opts: ['At each end', 'Halfway between the centre and an end', 'Nowhere: B is the same everywhere'], a: 0, why: 'B is uniform inside, but at the ends it falls to about half, because there are turns on only one side.' }
+  ]);
+  return { id: 'solB', name: 'B in a solenoid', tick() {
+    const { ctx, w, h } = prep(cv);
+    const mid = w / 2, half = (w - 120) / 2, X = p => mid + p / 0.75 * half, L = Lm(), xa = X(-L / 2), xb = X(L / 2), yc = h * 0.22, R = h * 0.12;
+    geo = { mid, half };
+    const loops = clamp(Math.round(n() / 600), 6, 60);
+    ctx.fillStyle = '#dbe6ff'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2; rr(ctx, xa, yc - R, xb - xa, 2 * R, 10); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#c9471d'; ctx.lineWidth = Math.max(1.2, 3.2 - loops / 25);
+    for (let i = 0; i <= loops; i++) { const x = xa + (xb - xa) * i / loops; line(ctx, x - 3, yc + R, x + 3, yc - R); }
+    txt(ctx, `${grp(N)} turns over ${L} m (not every turn drawn)`, mid, yc - R - 12, { al: 'center', w: 700, size: 13, col: '#4a5272' });
+    ctx.strokeStyle = '#4a5272'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; line(ctx, 30, yc, w - 30, yc); ctx.setLineDash([]);
+    // probe
+    const px = X(pX), bp = prof(pX);
+    ctx.fillStyle = '#39415f'; rr(ctx, px - 5, yc - 4, w - px, 8, 4); ctx.fill();
+    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; rr(ctx, px - 12, yc - 9, 24, 18, 5); ctx.fill(); ctx.stroke();
+    txt(ctx, 'Hall probe', px, yc + R + 22, { al: 'center', w: 800, size: 13, col: '#b43d15' });
+    ctx.fillStyle = C.screen; rr(ctx, 14, 14, 200, 52, 10); ctx.fill();
+    txt(ctx, 'B at the probe', 26, 32, { size: 12, w: 600, col: '#c9d0e6' });
+    txt(ctx, `${fx(bp * 1000, 3)} mT`, 202, 58, { al: 'right', size: 22, w: 800, col: C.trace });
+    // graph of B along the axis
+    const g0 = h * 0.47, g1 = h - 34, bc = B() * 1000, ys = niceStep(bc / 4), ym = Math.ceil(bc * 1.15 / ys) * ys, Y = v => g1 - v / ym * (g1 - g0);
+    ctx.lineWidth = 1;
+    for (let v = 0; v <= ym + 1e-9; v += ys) { ctx.strokeStyle = v ? '#e3e7f1' : C.ink; line(ctx, 60, Y(v), w - 30, Y(v)); txt(ctx, String(+v.toPrecision(3)), 54, Y(v) + 4, { al: 'right', size: 12, w: 500, col: '#4a5272' }); }
+    ctx.save(); ctx.translate(18, (g0 + g1) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, 'B / mT', 0, 0, { al: 'center', size: 13, w: 600 }); ctx.restore();
+    ctx.strokeStyle = '#c9d0e6'; ctx.setLineDash([4, 4]); line(ctx, xa, g0 - 6, xa, g1); line(ctx, xb, g0 - 6, xb, g1); ctx.setLineDash([]);
+    txt(ctx, 'end', xa, g1 + 18, { al: 'center', size: 12, w: 700, col: '#4a5272' }); txt(ctx, 'end', xb, g1 + 18, { al: 'center', size: 12, w: 700, col: '#4a5272' }); txt(ctx, 'centre', mid, g1 + 18, { al: 'center', size: 12, w: 700, col: '#4a5272' });
+    ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const p = -0.75 + 1.5 * i / 300, x = X(p), y = Y(prof(p) * 1000); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
+    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, Y(bp * 1000), 7, 0, TAU); ctx.fill(); ctx.stroke();
+    txt(ctx, `μ₀nI = ${fx(bc, 3)} mT`, w - 34, Y(bc) - 10, { al: 'right', w: 800, size: 13, col: '#6b2fa8' });
+  } };
+})());
+
+/* ---------- 5 Force between two wires ---------- */
+stages.push((() => {
+  const cv = $('#cv5');
+  let d1 = 1, d2 = 1, I1 = 5, I2 = 8, ac = 4, l = 0.5, show = 'f', sag = 0, t = 0, key = '', M = null, W = [];
+  const am = () => ac / 100, B1 = () => MU0 * I1 / (2 * Math.PI * am()), F = () => B1() * I2 * l;
+  const attract = () => d1 * d2 > 0;
+  function explain() {
+    const into1 = d1 > 0, out2 = d2 > 0, el = $('#why5');
+    const dirTxt = d => d > 0 ? 'to the right' : 'to the left';
+    if (show === 'b1') el.innerHTML = `<b>1.</b> Field of wire 1 at wire 2: use the grip rule on wire 1 (current ${dirTxt(d1)}). Below wire 1 the field points <b>${into1 ? 'into the page ⊗' : 'out of the page ⊙'}</b>.<br><b>2.</b> Fleming's left-hand rule on wire 2: First finger = field (${into1 ? 'into the page' : 'out of the page'}), seCond finger = current (${dirTxt(d2)}), thuMb = force: <b>${attract() ? 'up, towards wire 1' : 'down, away from wire 1'}</b>.`;
+    else if (show === 'b2') el.innerHTML = `<b>1.</b> Field of wire 2 at wire 1: use the grip rule on wire 2 (current ${dirTxt(d2)}). Above wire 2 the field points <b>${out2 ? 'out of the page ⊙' : 'into the page ⊗'}</b>.<br><b>2.</b> Fleming's left-hand rule on wire 1: field ${out2 ? 'out of the page' : 'into the page'}, current ${dirTxt(d1)}, so the force is <b>${attract() ? 'down, towards wire 2' : 'up, away from wire 2'}</b>.`;
+    else el.innerHTML = `Currents in the <b>${attract() ? 'same direction' : 'opposite directions'}</b>, so the wires <b>${attract() ? 'attract' : 'repel'}</b>. Each wire feels a force of <b>${sf(F())} N</b>: equal in size and opposite in direction, even though the currents are different (${I1} A and ${I2} A). Choose a “Why” button to see how the rules predict this.`;
+  }
+  const flow = new StepFlow($('#steps5'), { id: 'fw', onAll: () => star('force'),
+    given: () => `<table class="given" style="max-width:32rem"><tr><th>Given data</th><th></th></tr><tr><th>Current in wire 1, I<sub>1</sub></th><td>${I1} A</td></tr><tr><th>Current in wire 2, I<sub>2</sub></th><td>${I2} A</td></tr><tr><th>Separation, a</th><td>${ac} cm</td></tr><tr><th>Length of each wire, l</th><td>${l} m</td></tr></table>`,
+    steps: () => {
+      const m = am(), b = B1(), f = F();
+      return [
+        { k: 'a', t: 'Convert the separation to metres', sum: `a = ${m} m`, eq: 'distance in m = distance in cm ÷ 100', work: `${ac} cm ÷ 100 = <span class="ans">${m} m</span>`, pre: 'a =', unit: 'm', ok: x => near(x, m, 0.005), bad: x => near(x, ac) ? 'That is still in centimetres.' : null },
+        { k: 'b', t: 'Field of wire 1 at wire 2', sum: `B = ${sf(b)} T`, eq: `B = ${frac('μ<sub>0</sub>I<sub>1</sub>', '2πa')}`, note: 'Use the current in wire 1, because wire 1 makes this field.',
+          work: `B = ${frac(`4π × 10${sup(-7)} × ${I1}`, `2π × ${m}`)} = <span class="ans">B = ${sf(b)} T</span>`, pre: 'B =', unit: 'T', ok: x => near(x, b, 0.02), bad: x => near(x, MU0 * I2 / (2 * Math.PI * m), 0.02) ? 'Use I<sub>1</sub>: wire 1 makes the field at wire 2.' : near(x, MU0 * I1 / m, 0.02) ? 'Divide by 2πa, not just a.' : null },
+        { k: 'f', t: 'Force on wire 2', sum: `F = ${sf(f)} N`, eq: 'F = BI<sub>2</sub>l', note: 'Wire 2 carries current I<sub>2</sub> in the field B of wire 1. By Newton\'s third law, wire 1 feels the same size of force.',
+          work: `F = ${sf(b)} × ${I2} × ${l} = <span class="ans">F = ${sf(f)} N</span>`, pre: 'F =', unit: 'N', ok: x => near(x, f, 0.02), bad: x => near(x, b * I1 * l, 0.02) ? 'Use I<sub>2</sub>: the force is on wire 2.' : near(x, b * I2, 0.02) ? 'Multiply by the length l too.' : null }
+      ];
+    } });
+  function paint() {
+    $('#i5ao').textContent = I1.toFixed(1) + ' A'; $('#i5bo').textContent = I2.toFixed(1) + ' A'; $('#a5o').textContent = ac.toFixed(1) + ' cm'; $('#l5o').textContent = l.toFixed(2) + ' m';
+    $('#i5a').value = I1; $('#i5b').value = I2; $('#a5').value = ac; $('#l5').value = l; explain();
+  }
+  function changed() { paint(); flow.reset(); }
+  $('#i5a').oninput = e => { I1 = +e.target.value; changed(); };
+  $('#i5b').oninput = e => { I2 = +e.target.value; changed(); };
+  $('#a5').oninput = e => { ac = +e.target.value; changed(); };
+  $('#l5').oninput = e => { l = +e.target.value; changed(); };
+  $('#rnd5').onclick = () => { I1 = pick([2, 3, 4, 5, 6, 8, 10, 12]); I2 = pick([2, 3, 4, 5, 6, 8, 10, 15]); ac = pick([1, 1.5, 2, 2.5, 4, 5, 8]); l = pick([0.2, 0.25, 0.4, 0.5, 0.75, 1, 1.5]); changed(); };
+  seg($('#d5a'), v => { d1 = +v; paint(); });
+  seg($('#d5b'), v => { d2 = +v; paint(); });
+  seg($('#show5'), v => { show = v; explain(); });
+  seg($('#mode5'), m => flow.setMode(m));
+  paint(); flow.reset();
+  Predict($('#pr5'), () => {
+    const a1 = pick([1, -1]), a2 = pick([1, -1]), k = Math.random(), same = a1 * a2 > 0;
+    if (k < 0.4) return { svg: svgTwo(a1, a2), q: 'Do these two wires attract or repel?', opts: ['Attract', 'Repel'], a: same ? 0 : 1, why: same ? 'Currents in the same direction attract.' : 'Currents in opposite directions repel.', hint: 'Compare the directions of the two currents.' };
+    if (k < 0.7) return { svg: svgTwo(a1, a2), q: 'Wire 1 is above wire 2. At wire 2, which way does the magnetic field of wire 1 point?', opts: ['Into the page', 'Out of the page'], a: a1 > 0 ? 0 : 1,
+      why: a1 > 0 ? 'Right thumb to the right: below the wire your fingers go into the page.' : 'Right thumb to the left: below the wire your fingers come out of the page.', hint: 'Grip wire 1 with your right hand, thumb along its current. Which way do your fingers go below it?' };
+    return { svg: svgTwo(a1, a2), q: 'Which way is the force on <b>wire 2</b>?', opts: ['Up, towards wire 1', 'Down, away from wire 1'], a: same ? 0 : 1,
+      why: `Field of wire 1 at wire 2 is ${a1 > 0 ? 'into' : 'out of'} the page. Fleming's left-hand rule with the current in wire 2 gives a force ${same ? 'towards' : 'away from'} wire 1.`, hint: 'First find the field of wire 1 at wire 2 (grip rule), then use Fleming\'s left-hand rule.' };
+  }, 4, 'force');
+  MCQ($('#mcq5'), [
+    { q: 'Wire 1 carries 2 A and wire 2 carries 6 A. How do the forces on the two wires compare?', opts: ['Equal in size and opposite in direction', 'The force on wire 2 is three times bigger', 'The force on wire 1 is three times bigger'], a: 0, why: 'Newton\'s third law: the forces are an equal and opposite pair. F = μ<sub>0</sub>I<sub>1</sub>I<sub>2</sub>l / 2πa is the same for both wires.' },
+    { q: 'The separation of the wires is doubled. What happens to the force between them?', opts: ['It halves', 'It becomes a quarter', 'It doubles'], a: 0, why: 'The field of one wire at the other halves, so F = BIl halves.' },
+    { q: 'Both currents are doubled. What happens to the force?', opts: ['It becomes four times bigger', 'It doubles', 'It stays the same'], a: 0, why: 'B doubles (I<sub>1</sub> doubled) and the current in the other wire doubles, so F is 2 × 2 = 4 times bigger.' }
+  ]);
+  return { id: 'force', name: 'Force between wires', tick(dt) {
+    t += dt;
+    const { ctx, w, h } = prep(cv);
+    const xL = 40, xR = w * 0.5, mid = (xL + xR) / 2, gap = 60 + ac * 16, y1 = h / 2 - gap / 2, y2 = h / 2 + gap / 2;
+    const target = (attract() ? 1 : -1) * clamp(6 + Math.log10(F() / 1e-6) * 5, 4, 22);
+    sag += (target - sag) * Math.min(1, dt * 3);
+    txt(ctx, 'Side view', 16, 24, { w: 800, size: 14, col: '#4a5272' });
+    const wireAt = (y, dir, sg) => {
+      ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(xL, y); ctx.quadraticCurveTo(mid, y + sg * 2, xR, y); ctx.stroke();
+      flowChevrons(ctx, dir > 0 ? xL : xR, y, dir > 0 ? xR : xL, y, t);
+    };
+    wireAt(y1, d1, sag); wireAt(y2, d2, -sag);
+    txt(ctx, `wire 1: ${I1} A`, xL, y1 - 14, { w: 800, size: 14 }); txt(ctx, `wire 2: ${I2} A`, xL, y2 + 26, { w: 800, size: 14 });
+    ctx.strokeStyle = '#2f6bff'; ctx.lineWidth = 2; line(ctx, xR + 16, y1, xR + 16, y2); head(ctx, xR + 16, y1 + 1, -Math.PI / 2, 7, '#2f6bff'); head(ctx, xR + 16, y2 - 1, Math.PI / 2, 7, '#2f6bff');
+    txt(ctx, `a = ${ac} cm`, xR + 24, h / 2 + 5, { w: 700, size: 13, col: '#1f4fd1' });
+    const fl = Math.min(clamp(26 + Math.log10(F() / 1e-6) * 12, 22, 70), attract() ? (y2 - y1) / 2 - 2 * Math.abs(sag) - 10 : 70), fy1 = y1 + sag, fy2 = y2 - sag, sgn = attract() ? 1 : -1;
+    const mx = mid + 40;
+    if (show === 'f' || show === 'b2') arrowLine(ctx, mx, fy1, mx, fy1 + sgn * fl, '#d7263d', 5, 14);
+    if (show === 'f' || show === 'b1') arrowLine(ctx, mx, fy2, mx, fy2 - sgn * fl, '#d7263d', 5, 14);
+    if (show === 'f') { txt(ctx, 'F', mx + 12, fy1 + sgn * fl * 0.6, { w: 800, size: 16, col: '#d7263d' }); txt(ctx, 'F', mx + 12, fy2 - sgn * fl * 0.6 + 6, { w: 800, size: 16, col: '#d7263d' }); }
+    if (show !== 'f') {
+      const onW2 = show === 'b1', yy = onW2 ? y2 : y1, I = onW2 ? (d1 > 0 ? -1 : 1) : (d2 > 0 ? 1 : -1);
+      ctx.globalAlpha = 0.95;
+      for (let x = xL + 40; x < xR - 20; x += 56) { if (Math.abs(x - mx) < 30) continue; const u = (x - xL) / (xR - xL), yw = yy + (onW2 ? -sag : sag) * 4 * u * (1 - u) * 0.5; wireDot(ctx, x, yw, I, 10); }
+      ctx.globalAlpha = 1;
+      txt(ctx, onW2 ? 'field of wire 1 at wire 2' : 'field of wire 2 at wire 1', xR - 10, yy + (onW2 ? 46 : -34), { al: 'right', w: 800, size: 13, col: FCOL });
+      txt(ctx, 'F', mx + 12, onW2 ? fy2 - sgn * fl * 0.6 + 6 : fy1 + sgn * fl * 0.6, { w: 800, size: 16, col: '#d7263d' });
+    }
+    // end view
+    ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, w * 0.62, 16, w * 0.62, h - 16);
+    const ex = w * 0.62, ew = w - ex, ecx = ex + ew / 2, k2 = `${w}x${h}|${d1}|${d2}|${I1}|${I2}|${ac}`;
+    if (k2 !== key) {
+      key = k2;
+      W = [{ x: ecx, y: y1, I: d1 * I1 }, { x: ecx, y: y2, I: d2 * I2 }];
+      M = FieldMap({ x0: ex + 4, y0: 30, w: ew - 8, h: h - 34, g: 4, W, delta: 2.2, base: psiAt(W, ecx, h / 2) + 1.1, mask: 9, arrowGap: 400 });
+    }
+    txt(ctx, 'End view (from the right)', ex + 14, 24, { w: 800, size: 14, col: '#4a5272' });
+    ctx.save(); ctx.beginPath(); ctx.rect(ex + 2, 30, ew - 4, h - 32); ctx.clip(); drawField(ctx, M); ctx.restore();
+    wireDot(ctx, ecx, y1, d1, 12); wireDot(ctx, ecx, y2, d2, 12);
+    txt(ctx, '1', ecx + 20, y1 - 10, { w: 800, size: 14 }); txt(ctx, '2', ecx + 20, y2 + 20, { w: 800, size: 14 });
+    txt(ctx, attract() ? 'ATTRACT' : 'REPEL', ecx, h - 14, { al: 'center', w: 800, size: 18, col: '#d7263d' });
+  } };
+})());
+
+/* ---------- question generators ---------- */
+const mfmt = x => String(+x.toPrecision(4));
+const G = {
+  wireB() {
+    const I = pick([1.5, 2.0, 2.4, 3.6, 4.8, 6.0, 8.0, 12, 15]), mm = Math.random() < 0.5;
+    const av = mm ? pick([1.5, 2.0, 2.5, 4.0, 5.0, 8.0]) : pick([1.2, 2.0, 3.0, 4.5, 6.0, 12]), u = mm ? 'mm' : 'cm', a = av * (mm ? 1e-3 : 1e-2), B = MU0 * I / (2 * Math.PI * a);
+    const conv = `${av} ${u} = ${mfmt(a)} m`, k = Math.random();
+    if (k < 0.55) return { html: `A long straight wire carries a current of <b>${I} A</b>. Calculate the magnetic flux density at a distance of <b>${av} ${u}</b> from the wire.`, pre: 'B =', unit: 'T', answer: B,
+      hints: [`Convert the distance to metres: ${conv}.`, `Use B = μ<sub>0</sub>I ÷ 2πa with μ<sub>0</sub> = 4π × 10<sup>−7</sup> H m<sup>−1</sup>.`, `B = (4π × 10<sup>−7</sup> × ${I}) ÷ (2π × ${mfmt(a)}).`],
+      wrong: [[v => near(v, MU0 * I / a), 'Divide by 2πa, not just a.'], [v => near(v, MU0 * I * 2 * Math.PI * a), '2πa goes on the bottom of the fraction.']],
+      solution: `${conv}<br>B = ${frac(`4π × 10${sup(-7)} × ${I}`, `2π × ${mfmt(a)}`)} = <b>${sf(B)} T</b>` };
+    const Br = Number(B.toPrecision(2));
+    if (k < 0.8) { const ans = Br * 2 * Math.PI * a / MU0; return { html: `The magnetic flux density <b>${av} ${u}</b> from a long straight wire is <b>${sf(Br, 2)} T</b>. Calculate the current in the wire.`, pre: 'I =', unit: 'A', answer: ans,
+      hints: [`Convert the distance to metres: ${conv}.`, 'Rearrange B = μ<sub>0</sub>I ÷ 2πa to give I = 2πaB ÷ μ<sub>0</sub>.', `I = (2π × ${mfmt(a)} × ${sf(Br, 2)}) ÷ (4π × 10<sup>−7</sup>).`],
+      wrong: [[v => near(v, Br * a / MU0), 'Include the 2π: I = 2πaB ÷ μ<sub>0</sub>.']],
+      solution: `${conv}<br>I = ${frac('2πaB', 'μ<sub>0</sub>')} = ${frac(`2π × ${mfmt(a)} × ${sf(Br, 2)}`, `4π × 10${sup(-7)}`)} = <b>${fx(ans, 3)} A</b>` }; }
+    const ans = MU0 * I / (2 * Math.PI * Br) * 1000;
+    return { html: `A long straight wire carries <b>${I} A</b>. At what distance from the wire is the magnetic flux density <b>${sf(Br, 2)} T</b>? Give your answer in mm.`, pre: 'a =', unit: 'mm', answer: ans,
+      hints: ['Rearrange B = μ<sub>0</sub>I ÷ 2πa to give a = μ<sub>0</sub>I ÷ 2πB.', `a = (4π × 10<sup>−7</sup> × ${I}) ÷ (2π × ${sf(Br, 2)}). This gives a in metres.`, 'Multiply by 1000 to convert metres to millimetres.'],
+      wrong: [[v => near(v, ans / 1000), 'That is in metres. The question asks for mm.']],
+      solution: `a = ${frac('μ<sub>0</sub>I', '2πB')} = ${frac(`4π × 10${sup(-7)} × ${I}`, `2π × ${sf(Br, 2)}`)} = ${sf(ans / 1000)} m = <b>${fx(ans, 3)} mm</b>` };
+  },
+  solB() {
+    const N = pick([400, 800, 1500, 2400, 3000, 5000, 12000, 26800]), Lc = pick([20, 25, 30, 45, 60, 80, 144]), L = Lc / 100, n = N / L, mA = Math.random() < 0.5;
+    const Iv = mA ? pick([150, 250, 356, 400, 750]) : pick([0.80, 1.2, 1.5, 2.5, 4.0]), I = mA ? Iv / 1000 : Iv, B = MU0 * n * I, Is = mA ? `${Iv} mA` : `${Iv} A`, k = Math.random();
+    if (k < 0.6) return { html: `A solenoid of length <b>${Lc} cm</b> has <b>${N}</b> turns and carries a current of <b>${Is}</b>. Calculate the magnetic flux density inside the solenoid.`, pre: 'B =', unit: 'T', answer: B,
+      hints: [`Convert to SI units: L = ${L} m${mA ? `, I = ${I} A` : ''}.`, `Turns per metre: n = N ÷ L = ${N} ÷ ${L} = ${fx(n, 4)} m<sup>−1</sup>.`, `B = μ<sub>0</sub>nI = 4π × 10<sup>−7</sup> × ${fx(n, 4)} × ${I}.`],
+      wrong: [[v => near(v, MU0 * N * I), 'Use n, the number of turns per metre, not N.'], [v => near(v, B * 1000), 'Convert the current from mA to A.'], [v => near(v, MU0 * N / Lc * I), 'Convert the length to metres.']],
+      solution: `n = ${frac(N, L)} = ${fx(n, 4)} m<sup>−1</sup><br>B = μ<sub>0</sub>nI = 4π × 10${sup(-7)} × ${fx(n, 4)} × ${I} = <b>${sf(B)} T</b>` };
+    const Br = Number(B.toPrecision(2));
+    if (k < 0.8) { const ans = Br / (MU0 * n); return { html: `A solenoid of length <b>${Lc} cm</b> has <b>${N}</b> turns. What current is needed to give a flux density of <b>${sf(Br, 2)} T</b> inside it?`, pre: 'I =', unit: 'A', answer: ans,
+      hints: [`n = N ÷ L = ${N} ÷ ${L} = ${fx(n, 4)} m<sup>−1</sup>.`, 'Rearrange B = μ<sub>0</sub>nI to give I = B ÷ μ<sub>0</sub>n.', `I = ${sf(Br, 2)} ÷ (4π × 10<sup>−7</sup> × ${fx(n, 4)}).`], wrong: [[v => near(v, Br / (MU0 * N)), 'Use n = N ÷ L, not N.']],
+      solution: `n = ${fx(n, 4)} m<sup>−1</sup><br>I = ${frac('B', 'μ<sub>0</sub>n')} = ${frac(sf(Br, 2), `4π × 10${sup(-7)} × ${fx(n, 4)}`)} = <b>${fx(ans, 3)} A</b>` }; }
+    const ans = Br * L / (MU0 * I);
+    return { html: `A solenoid of length <b>${Lc} cm</b> carries <b>${Is}</b>. The flux density inside is <b>${sf(Br, 2)} T</b>. How many turns does it have?`, pre: 'N =', unit: 'turns', answer: ans, tol: 0.02,
+      hints: [`Convert to SI units: L = ${L} m${mA ? `, I = ${I} A` : ''}.`, 'Find n first: n = B ÷ μ<sub>0</sub>I.', `Then N = n × L = n × ${L}.`], wrong: [[v => near(v, ans / L), 'That is n, the turns per metre. Multiply by the length to get N.']],
+      solution: `n = ${frac('B', 'μ<sub>0</sub>I')} = ${frac(sf(Br, 2), `4π × 10${sup(-7)} × ${I}`)} = ${fx(ans / L, 4)} m<sup>−1</sup><br>N = nL = ${fx(ans / L, 4)} × ${L} = <b>${fx(ans, 3)} turns</b>` };
+  },
+  force() {
+    const I1 = pick([2, 3, 4, 5, 6, 8, 10, 12]), I2 = pick([2, 3, 4, 5, 6, 8, 10, 15]), ac = pick([1.0, 1.5, 2.0, 2.5, 4.0, 5.0]), a = ac / 100, perM = Math.random() < 0.35, l = perM ? 1 : pick([0.20, 0.25, 0.40, 0.50, 1.5]);
+    const B = MU0 * I1 / (2 * Math.PI * a), F = B * I2 * l;
+    return { html: `Two long parallel wires are <b>${ac} cm</b> apart. They carry currents of <b>${I1} A</b> and <b>${I2} A</b>. Calculate the force ${perM ? '<b>per metre</b> on each wire' : `on a <b>${l} m</b> length of the second wire`}.`, pre: 'F =', unit: perM ? 'N m<sup>−1</sup>' : 'N', answer: F,
+      hints: [`a = ${ac} cm = ${a} m.`, `Field of the first wire at the second: B = μ<sub>0</sub>I<sub>1</sub> ÷ 2πa = ${sf(B)} T.`, `F = BI<sub>2</sub>l = ${sf(B)} × ${I2} × ${l}.`],
+      wrong: [[v => near(v, F * 100), 'Convert the separation to metres.'], [v => near(v, F * 2 * Math.PI), 'Divide by 2πa, not just a.']],
+      solution: `B = ${frac(`4π × 10${sup(-7)} × ${I1}`, `2π × ${a}`)} = ${sf(B)} T<br>F = BI<sub>2</sub>l = ${sf(B)} × ${I2} × ${l} = <b>${sf(F)} ${perM ? 'N m<sup>−1</sup>' : 'N'}</b>` };
+  },
+  ratio() {
+    if (Math.random() < 0.6) {
+      const a1 = pick([2.0, 3.0, 4.0, 5.0]), f = pick([1.5, 2.5, 3, 4, 0.5]), a2 = a1 * f, B1 = pick([2.0, 3.0, 4.0, 6.0, 8.0]) * 1e-5, ans = B1 * a1 / a2;
+      return { html: `The flux density <b>${a1} cm</b> from a long straight wire is <b>${sf(B1, 2)} T</b>. What is the flux density <b>${fx(a2, 3)} cm</b> from the wire?`, pre: 'B =', unit: 'T', answer: ans,
+        hints: ['B is inversely proportional to a, so B × a stays the same.', `The distance is multiplied by ${fx(f, 3)}, so B is divided by ${fx(f, 3)}.`, `B = ${sf(B1, 2)} × ${a1} ÷ ${fx(a2, 3)}.`],
+        wrong: [[v => near(v, B1 * a2 / a1), 'B gets smaller further from the wire: B ∝ 1/a.'], [v => near(v, B1 * (a1 / a2) ** 2), 'B ∝ 1/a, not 1/a<sup>2</sup>.']],
+        solution: `B ∝ ${frac(1, 'a')} so B<sub>2</sub> = B<sub>1</sub> × ${frac('a<sub>1</sub>', 'a<sub>2</sub>')} = ${sf(B1, 2)} × ${frac(a1, fx(a2, 3))} = <b>${sf(ans)} T</b>` };
+    }
+    const B1 = pick([2.0, 4.0, 6.0, 8.0]), fI = pick([2, 3, 0.5]), fL = pick([2, 0.5, 4]), ans = B1 * fI / fL;
+    return { html: `The flux density inside a long solenoid is <b>${B1} mT</b>. The current is ${fI > 1 ? `multiplied by <b>${fI}</b>` : '<b>halved</b>'}, and the solenoid is ${fL > 1 ? `stretched to <b>${fL} times</b> its length` : 'squashed to <b>half</b> its length'} with the same number of turns. Calculate the new flux density.`, pre: 'B =', unit: 'mT', answer: ans,
+      hints: ['B = μ<sub>0</sub>nI, and n = N ÷ L.', fL > 1 ? `Making it ${fL} times longer divides n by ${fL}.` : 'Halving the length doubles n.', `New B = ${B1} × ${fI} ÷ ${fL}. Check: does your answer make sense?`], wrong: [[v => near(v, B1 * fI * fL), 'A longer solenoid with the same turns has fewer turns per metre, so B gets smaller.']],
+      solution: `B ∝ ${frac('I', 'L')} (same N)<br>B = ${B1} × ${fI} ÷ ${fL} = <b>${fx(ans, 3)} mT</b>` };
+  }
+};
+
+/* ---------- 6 Exam practice ---------- */
+stages.push((() => {
+  const TOP = { All: Object.keys(G), 'Long wire': ['wireB'], Solenoid: ['solB'], 'Two wires': ['force'], Ratios: ['ratio'] };
+  let topic = 'All', last = null, score = 0, streak = 0, started = false;
+  const tr = $('#top6'); tr.innerHTML = Object.keys(TOP).map((t, i) => `<button data-l="${t}" aria-pressed="${i === 0}">${t}</button>`).join('');
+  const root = $('#q6'); root.innerHTML = quizHTML('Next question');
+  function make() { const list = TOP[topic], opts = list.length > 1 ? list.filter(k => k !== last) : list; last = pick(opts); return G[last](); }
+  const quiz = new Quiz(root, { make, onDone(q, ok) { if (ok) { score++; streak++; } else streak = 0; $('#sc6').textContent = score; $('#st6').textContent = streak; if (score >= 5) star('practice'); } });
+  seg(tr, t => { topic = t; quiz.next(); });
+  return { id: 'practice', name: 'Exam practice', enter() { if (!started) { started = true; quiz.next(); } } };
+})());
+
+
+/* ---------- navigation and main loop ---------- */
+const nav = $('#nav');
+let active = -1;
+function paintNav() {
+  const GRP = { 0: 'Long wire', 2: 'Solenoid', 4: 'Two wires', 5: 'Practice' };
+  nav.innerHTML = stages.map((s, i) => `${GRP[i] ? `<span class="grp">${GRP[i]}</span>` : ''}<button data-i="${i}" aria-current="${i === active}"><i>${i + 1}</i>${s.name}${prog[s.id] ? '<span class="st" aria-label="star earned">★</span>' : ''}</button>`).join('');
+  $$('button', nav).forEach(b => b.onclick = () => show(+b.dataset.i));
+  $('#starCount').textContent = `★ ${stages.filter(s => prog[s.id]).length} / ${stages.length}`;
+}
+function show(i) {
+  active = i;
+  document.body.dataset.stage = stages[i].id;
+  $$('.stage').forEach((el, k) => { el.hidden = k !== i; });
+  paintNav();
+  if (stages[i].enter) stages[i].enter();
+  try { history.replaceState(null, '', '#' + stages[i].id); } catch (e) {}
+  const cur = $('button[aria-current="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+$('#resetAll').onclick = () => { prog = {}; save(); paintNav(); };
+let lastT = 0, SPEED = 1;
+try { SPEED = +localStorage.getItem('simboo-speed') || 1; } catch (e) {}
+$$('#speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === SPEED)));
+seg($('#speed'), v => { SPEED = +v; try { localStorage.setItem('simboo-speed', v); } catch (e) {} });
+function loop(ts) {
+  const dt = SPEED * Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const s = stages[active], cvs = $$('.stage')[active] && $('canvas', $$('.stage')[active]);
+  if (s && s.tick && cvs && cvs.clientWidth > 120 && cvs.clientHeight > 80) s.tick(dt);
+  requestAnimationFrame(loop);
+}
+const start = Math.max(0, stages.findIndex(s => '#' + s.id === location.hash));
+show(start);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
