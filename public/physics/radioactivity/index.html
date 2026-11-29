@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radioactivity Lab – Simboo</title>
+<meta name="description" content="Interactive radioactivity simulations: random decay, alpha, beta and gamma, decay equations, half-life and effective half-life.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--ink:#1b2340;--mut:#4a5272;--bg:#f4f6fb;--line:#dfe4f1;--or:#c9471d;--or2:#ff7a45;--bl:#2f6bff;--ok:#0f7a55;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header.top{display:flex;align-items:center;gap:.9rem;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.2rem}
+.brand b{color:var(--or)}
+.boo{width:40px;height:40px;flex:0 0 auto}
+header.top h1{font-size:1.2rem;margin:0;flex:1}
+.stars{font-weight:700;white-space:nowrap}
+nav.steps{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.steps button{flex:0 0 auto;min-height:44px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.4rem .9rem;font:inherit;font-weight:650;cursor:pointer}
+nav.steps button i{font-style:normal;display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--bg);margin-right:.35em;text-align:center}
+nav.steps button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+nav.steps button[aria-current="true"] i{background:var(--or2);color:var(--ink)}
+nav.steps button .st{color:#b7791f;margin-left:.3em}
+nav.steps button[aria-current="true"] .st{color:#ffd166}
+main{max-width:1100px;margin:0 auto;padding:0 1rem 4rem}
+.stage h2{font-size:1.7rem;margin:1rem 0 .2rem}
+.idea{font-size:1.12rem;color:var(--mut);margin:0 0 .9rem;max-width:60rem}
+canvas.cv{width:100%;aspect-ratio:16/9;display:block;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(27,35,64,.08),0 8px 24px rgba(27,35,64,.06);touch-action:pan-y}
+canvas.cv.short{aspect-ratio:16/5}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.btn{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.45rem 1rem;cursor:pointer}
+.btn:hover{background:#eef1f9}
+.btn.primary{background:var(--or);border-color:var(--or);color:#fff}
+.btn.primary:hover{background:#a93a16}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.good{background:#dff5ea;border-color:var(--ok)}
+.btn.nope{background:#fde7e5;border-color:var(--bad)}
+.btn.on{background:var(--ink);color:#fff}
+label.ck,label.sl{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-weight:600}
+label.ck input{width:22px;height:22px}
+input[type=range]{width:11rem;accent-color:var(--or)}
+select{font:inherit;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:.3rem .5rem;background:#fff;color:var(--ink)}
+output{font-weight:700;min-width:4.2em}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.chip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.45rem .9rem;min-width:8.5rem}
+.chip span{display:block;font-size:.85rem;color:var(--mut)}
+.chip b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.chip.wide{flex:1;min-width:14rem}
+.card{background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0;box-shadow:0 1px 2px rgba(27,35,64,.07)}
+.card h3{margin:0 0 .4rem;font-size:1.15rem}
+.tip{display:flex;gap:.7rem;align-items:center;background:#fff7f2;border:1px solid #ffd9c7;border-radius:16px;padding:.6rem 1rem;margin:1rem 0}
+.tip p{margin:0}
+.maths{font-size:1.08rem;background:#eef3ff;border-radius:14px;padding:.8rem 1rem;margin:.8rem 0;line-height:2}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.quiz input[type=text]{font:inherit;font-size:1.15rem;padding:.45rem .6rem;border:2px solid var(--ink);border-radius:10px;width:8.5rem;min-height:44px}
+.q-lab{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:1.1rem}
+.q-text{font-size:1.1rem;margin:.2rem 0 .4rem}
+.q-hints{margin:.3rem 0;padding-left:1.3rem;color:var(--mut)}
+.fb{font-weight:700;min-height:1.4em;margin:.3rem 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:#fff;color:var(--ink);font:inherit;font-weight:650;padding:.4rem .9rem;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.opts{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.opts .btn{text-align:left;font-weight:600}
+.spec{font-size:.9rem;color:var(--mut);margin-top:1.5rem}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.mats .card{margin:0}
+.mat dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;margin:0}
+.mat dt{color:var(--mut)}.mat dd{margin:0;font-weight:700;text-align:right}
+.split{display:flex;height:38px;border-radius:12px;overflow:hidden;margin:.8rem 0 .2rem;background:#dfe4f1}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;transition:width .3s}
+.split .rf{background:#1f4fd1}.split .tr{background:var(--or)}
+.splitlab{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:650;margin:0}
+.fbar{position:relative;display:flex;height:44px;border-radius:12px;overflow:hidden;margin:.6rem 0;font-size:.9rem;font-weight:650}
+.fbar span{display:flex;align-items:center;padding:0 .6rem;overflow:hidden;white-space:nowrap}
+.fbar .hear{background:#cfe0ff;width:52.6%}.fbar .ultra{background:#ffd9c7;flex:1}
+.fbar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);transform:translateX(-2px)}
+.big{font-size:1.5rem;font-weight:800;margin:.2rem 0}
+.gaps{font-size:1.12rem;line-height:2.4}
+.gaps select.good{border-color:var(--ok);background:#dff5ea}.gaps select.nope{border-color:var(--bad);background:#fde7e5}
+table.rec{border-collapse:collapse;margin:.4rem 0}
+table.rec th,table.rec td{border:1px solid var(--line);padding:.3rem .8rem;text-align:right}
+.sort{display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center}
+.eq td{padding:.35rem .8rem .35rem 0;vertical-align:top}
+.eq td:first-child{font-weight:800;white-space:nowrap;font-size:1.1rem}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.withside{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
+.side{margin:0}
+.side h3{margin-bottom:.2rem}
+.side svg{display:block;width:100%;height:auto;margin:.4rem 0}
+.side ol{padding-left:1.2rem;margin:.4rem 0}.side li{margin:.3rem 0}
+.side .maths{text-align:center;font-weight:700}
+.side .note{font-size:.88rem;color:var(--mut);margin:.4rem 0 0}
+@media (min-width:1200px){body[data-stage="detective"] main{max-width:1480px}.withside{grid-template-columns:minmax(0,1fr) 350px}.side{position:sticky;top:76px}}
+.tag{display:inline-block;vertical-align:middle;font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:.15rem .55rem;border-radius:999px;margin-left:.3rem}
+.tag.given{background:#e6e9f2;color:#39415f}.tag.calc{background:#ffe3d6;color:#9a3412}.tag.you{background:#dff5ea;color:#0f5c41}
+.lead{font-size:1.05rem;margin:0 0 .6rem}
+table.given{border-collapse:collapse;margin:.4rem 0 .2rem;width:100%;max-width:44rem}
+table.given th,table.given td{border:1px solid var(--line);padding:.35rem .7rem;text-align:left}
+table.given th{background:#f4f6fb;font-weight:700}
+.step{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.8rem;padding:.9rem 0 .5rem;border-top:1px solid var(--line)}
+.sn{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.step.done .sn{background:var(--ok)}.step.shown .sn{background:var(--or)}
+.step h4{margin:.25rem 0 .1rem;font-size:1.08rem}
+.eqline{font-size:1.1rem;margin:.25rem 0;line-height:2.1}
+.ans{background:#fff1e9;border:1px solid #ffd2bd;border-radius:10px;padding:.1rem .6rem;font-weight:800;display:inline-block;line-height:1.8}
+.why{color:var(--mut);margin:.1rem 0 .3rem}
+.gauge{position:relative;height:18px;margin:2.4rem .5rem .3rem}
+.gbar{position:absolute;inset:0;border-radius:999px;background:linear-gradient(90deg,#f1c9b8,#1f4fd1)}
+.gends{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;color:var(--mut)}
+.gends span{max-width:48%}
+sup,sub{line-height:0}
+.fields{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:flex-end;margin:.8rem 0}
+.field{display:flex;flex-direction:column;gap:.3rem;font-weight:650;font-size:.92rem;color:var(--mut)}
+.field select{height:46px;min-height:46px;min-width:11rem;font-size:1rem;font-weight:600;padding:0 .7rem}
+.unitbox{display:flex;align-items:center;gap:.5rem;height:46px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 .7rem;color:var(--ink);font-size:1rem;font-weight:600}
+.unitbox input{width:4.5rem;border:0;outline:0;font:inherit;background:transparent;color:inherit;padding:0}
+.unitbox:focus-within{outline:2px solid var(--bl);outline-offset:2px}
+.fields .btn{height:46px}
+.acc{border:1.5px solid var(--line);border-radius:14px;margin:.5rem 0;background:#fff;overflow:hidden}
+.acc.open{border-color:var(--ink)}
+.acc-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;width:100%;min-height:56px;padding:.5rem .9rem;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover:not(:disabled){background:#f6f8fc}
+.acc-head:disabled{cursor:default}
+.acc-head .ttl{font-weight:700;flex:1 1 14rem}
+.acc-head .sum{font-weight:700;color:var(--mut)}
+.acc-head .chev{font-size:1.1rem;transition:transform .2s}
+.acc.open .chev{transform:rotate(90deg)}
+.acc .sn{flex:0 0 auto}
+.acc.done .sn{background:var(--ok)}.acc.shown .sn{background:var(--or)}.acc.now .sn{background:var(--or)}
+.acc.now .sum{color:var(--or)}.acc.done .sum{color:var(--ok)}
+.acc.locked{opacity:.55}.acc.locked .sn{background:#8b93ad}.acc.locked .chev{visibility:hidden}
+.acc-body{padding:.1rem 1rem 1rem 3.9rem}
+.acc-body .nx{margin-top:.6rem}
+table.given{margin:.2rem 0 .8rem}
+.gmark{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.gmark b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:8px;padding:.1rem .5rem;font-size:.9rem;line-height:1.5}
+.gmark.l b{left:-6px;transform:none}.gmark.r b{left:auto;right:-6px;transform:none}
+.gauge{max-width:34rem}.gends{max-width:35rem}
+#exam3 .quiz.card{box-shadow:none;padding:0;margin:.4rem 0 0}
+@media (max-width:640px){.acc-body{padding-left:1rem}.field select{min-width:9rem}}
+.acc-body p{margin:.55rem 0;line-height:1.6}
+.acc-body .eqline{margin:.75rem 0;line-height:1.5}
+.acc-body .why{margin:.4rem 0 .6rem}
+.acc-body .fr{margin:.2em .15em}
+.acc-body .work{margin-top:.9rem}
+.acc-body .work>div{margin:.45rem 0}
+.acc-body .ans{line-height:1.5;padding:.25rem .7rem}
+.acc-body .fb{margin:.6rem 0 0}
+.explain{background:#eef3ff;border-radius:12px;padding:.3rem 1rem;margin:.6rem 0 .9rem}
+.explain .eqline{margin:.5rem 0}
+.acc-body .gauge{margin-top:2.6rem}
+canvas.cv.wide{aspect-ratio:2/1}
+canvas.cv.mid{aspect-ratio:16/7}
+.unitbox input[type=range]{width:9rem;accent-color:var(--or)}
+.unitbox output{min-width:3.6em;font-weight:700}
+nav.steps .grp{flex:0 0 auto;align-self:center;font-size:.75rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:0 .2rem 0 .5rem}
+nav.steps .grp:first-child{padding-left:0}
+.rig2{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.9rem 0}
+.counter{background:#0e1530;color:#c9d0e6;border-radius:14px;padding:.55rem 1rem;display:flex;flex-direction:column;min-width:11rem;font-size:.9rem}
+.counter .clab{font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+.counter b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:2.4rem;color:#7df9c1;text-align:right;line-height:1.1;font-variant-numeric:tabular-nums}
+.mys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin-top:.8rem}
+.mcard{border:1.5px solid var(--line);border-radius:14px;padding:.7rem .9rem}
+.mcard.right{border-color:var(--ok);background:#effaf4}
+.mcard .fb{margin:.2rem 0 0;min-height:0}
+.picks{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;margin:.4rem 0}
+.pick{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;font-weight:650}
+.pick input{width:20px;height:20px}
+table.sorter select{min-height:40px;font:inherit;font-size:.9rem;max-width:15rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
+select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{border-color:var(--bad)!important;background:#fde7e5}
+.nuc{display:inline-flex;align-items:center;font-size:2.1rem;font-weight:700;margin:0 .15rem;vertical-align:middle;line-height:1}
+.nuc.sm{font-size:1.15rem}
+.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.5em;line-height:1.15;margin-right:.08em}
+.az input{width:3.8rem;font:inherit;font-size:1.05rem;text-align:right;border:2px solid var(--ink);border-radius:8px;padding:.05rem .35rem;margin:.12rem 0;min-height:34px}
+.nuc select{font:inherit;font-size:1.5rem;min-height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 .3rem;background:#fff}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin:1rem 0 .8rem}
+.eqrow .op{font-size:1.8rem;color:var(--mut)}
+.qbox{display:inline-grid;place-items:center;width:3.4rem;height:3.6rem;border:2px dashed var(--ink);border-radius:10px;font-size:1.8rem;font-weight:800}
+.bal{display:grid;gap:.3rem;font-size:1.05rem;margin:.2rem 0 .6rem}
+.bal .okk{color:var(--ok);font-weight:800}.bal .nok{color:var(--bad);font-weight:800}
+#tab2 th:nth-child(1),#tab2 td:nth-child(1),#tab2 th:nth-child(3),#tab2 td:nth-child(3){text-align:left}
+footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
+@media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="boo" viewBox="0 0 240 240">
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#ff7a45" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(-22)"/>
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#2f6bff" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(22)"/>
+<path d="M60 120 C60 62 92 36 120 36 C148 36 180 62 180 120 L180 196 Q170 212 160 196 Q150 180 140 196 Q130 212 120 196 Q110 180 100 196 Q90 212 80 196 Q70 180 60 196 Z" fill="#fff" stroke="#1b2340" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="102" cy="104" rx="10" ry="13" fill="#1b2340"/><ellipse cx="138" cy="104" rx="10" ry="13" fill="#1b2340"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#ff7a45" stroke-width="8" transform="translate(120 128) rotate(-22)"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#2f6bff" stroke-width="8" transform="translate(120 128) rotate(22)"/>
+<circle cx="20" cy="168" r="14" fill="#ff7a45" stroke="#1b2340" stroke-width="5"/><circle cx="220" cy="168" r="14" fill="#2f6bff" stroke="#1b2340" stroke-width="5"/>
+</symbol>
+</svg>
+
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a>
+  <h1>Radioactivity Lab</h1>
+  <span class="stars" id="starCount" aria-live="polite"></span>
+</header>
+<nav class="steps" id="nav" aria-label="Steps"></nav>
+
+<main>
+
+<!-- 1 -->
+<section class="stage" id="st-random">
+  <h2>Random decay</h2>
+  <p class="idea">Every nucleus in this sample is unstable. Each second, every one of them has the same chance of decaying. Can you tell which one will go next?</p>
+  <canvas class="cv wide" id="cv1" aria-label="A grid of 100 unstable nuclei that decay at random, with a graph of the number left against time. Click a nucleus to predict that it will decay next."></canvas>
+  <div class="row">
+    <button class="btn primary" id="run1">Run</button>
+    <button class="btn" id="step1">+1 second</button>
+    <button class="btn" id="reset1">Start again</button>
+    <label class="sl">Chance of decaying each second <input type="range" id="p1" min="0.03" max="0.3" step="0.01" value="0.1"><output id="p1o">10%</output></label>
+    <label class="ck"><input type="checkbox" id="math1"> Show the maths</label>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Time, t</span><b id="r1t">0 s</b></div>
+    <div class="chip"><span>Nuclei left, N</span><b id="r1n">100</b></div>
+    <div class="chip"><span>Decays in the last second</span><b id="r1a">0</b></div>
+  </div>
+  <div class="maths" id="m1" hidden></div>
+  <div class="card">
+    <h3>Predict the next decay</h3>
+    <p>Click on any orange nucleus you think will decay next, then press <b>+1 second</b>. Try it lots of times.</p>
+    <p class="fb" id="pfb1" role="status"></p>
+    <p id="ps1" style="margin:.2rem 0 0;font-weight:700"></p>
+  </div>
+  <div class="card">
+    <h3>Can you change how fast it decays?</h3>
+    <p>Heat the sample up or squeeze it, then watch the decay.</p>
+    <div class="row">
+      <label class="sl">Temperature <input type="range" id="temp1" min="-100" max="2000" step="50" value="20"><output id="temp1o">20 °C</output></label>
+      <label class="sl">Pressure <input type="range" id="pres1" min="1" max="1000" step="1" value="1"><output id="pres1o">1 atm</output></label>
+    </div>
+    <p class="fb" id="hfb1" role="status"></p>
+  </div>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Press <b>Start again</b> and run it a few times. The grey lines are your earlier runs. Each run is different, but the overall pattern is always the same.</p></div>
+  <div class="card" id="mcq1"></div>
+  <p class="spec">Spec 3.2.1: explain that radioactive decay is spontaneous and random.</p>
+</section>
+
+<!-- 2 -->
+<section class="stage" id="st-abg" hidden>
+  <h2>Alpha, beta and gamma</h2>
+  <p class="idea">Unstable nuclei give out three types of radiation. Put each source on the bench and find out how far it travels and what stops it.</p>
+  <div class="fields">
+    <label class="field"><span>Source</span><select id="src2"></select></label>
+    <div class="field"><span>Absorber</span><div class="seg" id="mat2" role="group" aria-label="Absorber"><button data-l="none" aria-pressed="true">None</button><button data-l="paper" aria-pressed="false">Paper</button><button data-l="al" aria-pressed="false">Aluminium</button><button data-l="lead" aria-pressed="false">Lead</button></div></div>
+    <label class="field" id="thk2w" hidden><span>Thickness</span><span class="unitbox"><input type="range" id="thk2"><output id="thk2o"></output></span></label>
+    <label class="field"><span>Distance to the Geiger counter</span><span class="unitbox"><input type="range" id="d2" min="1" max="20" step="0.5" value="3"><output id="d2o">3.0 cm</output></span></label>
+  </div>
+  <canvas class="cv mid" id="cv2" aria-label="A radioactive source, an absorber and a Geiger–Müller tube on a bench, with the radiation shown travelling from the source."></canvas>
+  <div class="rig2">
+    <div class="counter"><span class="clab">Geiger counter</span><b id="dig2">0</b><span id="tm2">0 / 10 s</span></div>
+    <button class="btn primary" id="count2">Count for 10 s</button>
+    <div class="chips" style="margin:0">
+      <div class="chip"><span>Count rate</span><b id="rt2">–</b></div>
+      <div class="chip"><span>Background count rate</span><b>0.4 /s</b></div>
+      <div class="chip"><span>Corrected count rate</span><b id="cr2">–</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Results</h3>
+    <div style="overflow-x:auto"><table class="rec" id="tab2"><thead><tr><th>Source</th><th>Distance / cm</th><th>Absorber</th><th>Count in 10 s</th><th>Count rate / s<sup>−1</sup></th><th>Corrected / s<sup>−1</sup></th></tr></thead><tbody></tbody></table></div>
+    <p class="why" style="margin:.4rem 0">Corrected count rate = count rate − background count rate. A corrected value close to zero means nothing from the source is reaching the tube.</p>
+    <button class="btn" id="clr2">Clear table</button>
+  </div>
+  <div class="card">
+    <h3>What are they?</h3>
+    <p>Use your results to fill in the table.</p>
+    <div style="overflow-x:auto"><table class="given sorter" id="sort2"></table></div>
+    <div class="row"><button class="btn primary" id="chk2">Check</button></div>
+    <p class="fb" id="sfb2" role="status"></p>
+  </div>
+  <div class="card">
+    <h3>Mystery sources</h3>
+    <p>Each mystery source gives out one or two types of radiation. Put it on the bench, test it, then tick your answer.</p>
+    <details><summary>Need a method?</summary><ol>
+      <li>Put the Geiger counter at 3 cm with no absorber and count.</li>
+      <li>Add one sheet of paper. A big drop means alpha was reaching the tube.</li>
+      <li>Swap the paper for 5 mm of aluminium. A further drop means beta was getting through the paper.</li>
+      <li>If the corrected count rate is still well above zero, gamma is getting through. Try lead to check that it falls.</li>
+    </ol></details>
+    <div class="mys" id="mys2"></div>
+  </div>
+  <p class="spec">Spec 3.2.1: describe the properties of alpha, beta and gamma radiation.</p>
+</section>
+
+<!-- 3 -->
+<section class="stage" id="st-equations" hidden>
+  <h2>Decay equations</h2>
+  <p class="idea">In a nuclear equation, the top numbers (nucleon numbers) must add up to the same on both sides. So must the bottom numbers (proton numbers).</p>
+  <div class="row"><div class="seg" id="lv3" role="group" aria-label="Level">
+    <button data-l="1" aria-pressed="true">Level 1: alpha</button><button data-l="2" aria-pressed="false">Level 2: beta</button><button data-l="3" aria-pressed="false">Level 3: mixed</button><button data-l="4" aria-pressed="false">Level 4: name the decay</button>
+  </div></div>
+  <div class="card">
+    <p class="q-text" id="eqq"></p>
+    <div class="eqrow" id="eqrow"></div>
+    <div class="bal" id="bal3"></div>
+    <div class="row" id="eqbtns"><button class="btn primary" id="eqck">Check</button><button class="btn" id="eqhint">Hint</button><button class="btn" id="eqnext">Next equation</button></div>
+    <p class="fb" id="eqfb" role="status"></p>
+    <div class="maths" id="eqsol" hidden></div>
+    <p id="eqscore" style="font-weight:700;margin:.4rem 0 0"></p>
+  </div>
+  <div class="card">
+    <h3>Reading the symbols</h3>
+    <div class="row" style="gap:1.5rem">
+      <span class="nuc"><span class="az"><span>238</span><span>92</span></span><span class="sy">U</span></span>
+      <div><p style="margin:.2rem 0"><b>Top number, A:</b> nucleon number (protons + neutrons).</p><p style="margin:.2rem 0"><b>Bottom number, Z:</b> proton number. This decides which element it is.</p><p style="margin:.2rem 0">Number of neutrons = A − Z.</p></div>
+    </div>
+  </div>
+  <details class="card">
+    <summary>The types of decay</summary>
+    <div style="overflow-x:auto"><table class="given">
+      <tr><th>Decay</th><th>Particle given out</th><th>What happens in the nucleus</th><th>Change to A</th><th>Change to Z</th></tr>
+      <tr><td>Alpha, α</td><td><span class="nuc sm"><span class="az"><span>4</span><span>2</span></span><span class="sy">He</span></span> (2 protons + 2 neutrons)</td><td>It loses 2 protons and 2 neutrons</td><td>− 4</td><td>− 2</td></tr>
+      <tr><td>Beta-minus, β<sup>−</sup></td><td><span class="nuc sm"><span class="az"><span>0</span><span>−1</span></span><span class="sy">e</span></span> (an electron)</td><td>A neutron turns into a proton</td><td>no change</td><td>+ 1</td></tr>
+      <tr><td>Beta-plus, β<sup>+</sup></td><td><span class="nuc sm"><span class="az"><span>0</span><span>+1</span></span><span class="sy">e</span></span> (a positron)</td><td>A proton turns into a neutron</td><td>no change</td><td>− 1</td></tr>
+      <tr><td>Gamma, γ</td><td><span class="nuc sm"><span class="az"><span>0</span><span>0</span></span><span class="sy">γ</span></span> (an electromagnetic wave)</td><td>The nucleus gets rid of extra energy</td><td>no change</td><td>no change</td></tr>
+    </table></div>
+  </details>
+  <p class="spec">Spec 3.2.1: identify the main types of radioactive decay · complete and balance nuclear decay equations.</p>
+</section>
+
+<!-- 4 -->
+<section class="stage" id="st-halflife" hidden>
+  <h2>Half-life</h2>
+  <p class="idea">The half-life is the time it takes for half of the radioactive nuclei in a sample to decay. After one half-life, half are left. After another, half of that half are left, and so on.</p>
+  <div class="fields">
+    <label class="field"><span>Sample</span><select id="iso4"></select></label>
+    <div class="field"><span>Start with N<sub>0</sub> =</span><div class="seg" id="n04" role="group" aria-label="Starting number of nuclei"><button data-l="8e12" aria-pressed="true">8.0 × 10<sup>12</sup></button><button data-l="4e12" aria-pressed="false">4.0 × 10<sup>12</sup></button><button data-l="1e12" aria-pressed="false">1.0 × 10<sup>12</sup></button></div></div>
+    <div class="field"><span>Graph</span><div class="seg" id="pl4" role="group" aria-label="What to plot"><button data-l="N" aria-pressed="true">Nuclei left, N</button><button data-l="A" aria-pressed="false">Activity, A</button></div></div>
+  </div>
+  <canvas class="cv wide" id="cv4" aria-label="A sample of radioactive nuclei and a graph of how many are left against time. Drag on the graph to move the time cursor."></canvas>
+  <div class="row">
+    <button class="btn primary" id="play4">Play</button>
+    <label class="sl">Drag the time <input type="range" id="t4" min="0" max="1000" value="0" style="width:min(18rem,55vw)"></label>
+    <label class="ck"><input type="checkbox" id="hl4"> Show half-lives</label>
+    <label class="ck"><input type="checkbox" id="math4"> Show the maths</label>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Time, t</span><b id="r4t"></b></div>
+    <div class="chip"><span>Nuclei left, N</span><b id="r4n"></b></div>
+    <div class="chip"><span>Activity, A = λN</span><b id="r4a"></b></div>
+    <div class="chip"><span>Half-lives gone</span><b id="r4h"></b></div>
+    <div class="chip"><span>Half-life, T<sub>½</sub></span><b id="r4T"></b></div>
+  </div>
+  <div class="maths" id="m4" hidden></div>
+  <details class="card">
+    <summary>What the symbols mean</summary>
+    <table class="given" style="max-width:46rem">
+      <tr><th>N</th><td>number of radioactive (undecayed) nuclei left at time t</td></tr>
+      <tr><th>N<sub>0</sub></th><td>number of radioactive nuclei at the start (t = 0)</td></tr>
+      <tr><th>A</th><td>activity: the number of nuclei that decay each second, in becquerels (Bq). 1 Bq = 1 decay per second</td></tr>
+      <tr><th>A<sub>0</sub></th><td>activity at the start (t = 0)</td></tr>
+      <tr><th>λ</th><td>decay constant: the chance that one nucleus decays each second, in s<sup>−1</sup></td></tr>
+      <tr><th>t</th><td>time since the start, in s</td></tr>
+      <tr><th>T<sub>½</sub></th><td>half-life: the time for N (or A) to halve. T<sub>½</sub> = 0.693 ÷ λ</td></tr>
+    </table>
+  </details>
+  <div class="row"><div class="seg" id="lv4" role="group" aria-label="Challenge type">
+    <button data-l="1" aria-pressed="true">Read the graph</button><button data-l="2" aria-pressed="false">λ and T<sub>½</sub></button><button data-l="3" aria-pressed="false">A = λN</button><button data-l="4" aria-pressed="false">N = N<sub>0</sub>e<sup>−λt</sup></button>
+  </div></div>
+  <div id="q4"></div>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Drag anywhere on the graph to move the time cursor and read off N. Tick <b>Show half-lives</b> to see that every halving takes the same time.</p></div>
+  <p class="spec">Spec 3.2.2: activity and the becquerel · A = λN · N = N<sub>0</sub>e<sup>−λt</sup> · A = A<sub>0</sub>e<sup>−λt</sup> · what the symbols represent · half-life from a graph · T<sub>½</sub> = 0.693/λ.</p>
+</section>
+
+<!-- 5 -->
+<section class="stage" id="st-effective" hidden>
+  <h2>Effective half-life</h2>
+  <p class="idea">A radioactive tracer inside a patient disappears in two ways at once. It decays (physical half-life, T<sub>p</sub>), and the body gets rid of it, for example in urine (biological half-life, T<sub>b</sub>). Together they give the effective half-life, T<sub>e</sub>.</p>
+  <div class="fields">
+    <label class="field"><span>Physical half-life, T<sub>p</sub></span><span class="unitbox"><input type="range" id="tp5" min="1" max="48" step="0.5" value="6"><output id="tp5o">6.0 h</output></span></label>
+    <label class="field"><span>Biological half-life, T<sub>b</sub></span><span class="unitbox"><input type="range" id="tb5" min="1" max="48" step="0.5" value="24"><output id="tb5o">24.0 h</output></span></label>
+    <button class="btn" id="rnd5">Random values</button>
+  </div>
+  <canvas class="cv wide" id="cv5" aria-label="A patient with a radioactive tracer that decays and is also removed by the body, with graphs of how much tracer is left."></canvas>
+  <div class="row">
+    <button class="btn primary" id="play5">Play</button>
+    <label class="sl">Drag the time <input type="range" id="t5" min="0" max="1000" value="0" style="width:min(18rem,55vw)"></label>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Time, t</span><b id="r5t"></b></div>
+    <div class="chip"><span>Tracer left in the body</span><b id="r5l"></b></div>
+    <div class="chip"><span>Effective half-life, T<sub>e</sub></span><b id="r5e"></b></div>
+  </div>
+  <div class="row" style="margin-top:1.2rem"><div class="seg" id="mode5" role="group" aria-label="Mode">
+    <button data-l="show" aria-pressed="true">1. Worked example</button><button data-l="try" aria-pressed="false">2. Your turn</button>
+  </div></div>
+  <div class="card" id="steps5"></div>
+  <div class="card" id="mcq5"></div>
+  <p class="spec">Spec 3.2.2: physical, biological and effective half-life · 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>. The biological half-lives here are example values.</p>
+</section>
+
+<!-- 6 -->
+<section class="stage" id="st-practice" hidden>
+  <h2>Exam practice</h2>
+  <p class="idea">Fresh numbers every time. Use the hints when you are stuck. They build the method one step at a time.</p>
+  <div class="row"><div class="seg" id="top6" role="group" aria-label="Topic"></div></div>
+  <div class="chips">
+    <div class="chip"><span>Correct</span><b id="sc6">0</b></div>
+    <div class="chip"><span>In a row</span><b id="st6">0</b></div>
+  </div>
+  <div id="q6"></div>
+  <details class="card" open>
+    <summary>Equations and symbols</summary>
+    <table class="eq">
+      <tr><td>A = λN</td><td>activity (Bq) = decay constant (s<sup>−1</sup>) × number of undecayed nuclei</td></tr>
+      <tr><td>N = N<sub>0</sub>e<sup>−λt</sup></td><td>number of nuclei left after time t (s). N<sub>0</sub> = number at the start</td></tr>
+      <tr><td>A = A<sub>0</sub>e<sup>−λt</sup></td><td>activity after time t. A<sub>0</sub> = activity at the start</td></tr>
+      <tr><td>T<sub>½</sub> = <span class="fr"><span>0.693</span><span>λ</span></span></td><td>physical half-life (s) and decay constant (s<sup>−1</sup>)</td></tr>
+      <tr><td><span class="fr"><span>1</span><span>T<sub>e</sub></span></span> = <span class="fr"><span>1</span><span>T<sub>p</sub></span></span> + <span class="fr"><span>1</span><span>T<sub>b</sub></span></span></td><td>effective half-life, from the physical and biological half-lives</td></tr>
+      <tr><td>1 Bq</td><td>1 decay per second &nbsp;·&nbsp; 1 h = 3600 s &nbsp;·&nbsp; 1 day = 86 400 s &nbsp;·&nbsp; 1 year ≈ 3.16 × 10<sup>7</sup> s</td></tr>
+    </table>
+  </details>
+  <p class="spec">Spec 3.2.1–3.2.2: decay equations · A = λN · N = N<sub>0</sub>e<sup>−λt</sup> · A = A<sub>0</sub>e<sup>−λt</sup> · T<sub>½</sub> = 0.693/λ · effective half-life.</p>
+</section>
+
+</main>
+<footer>Simboo · by Faraday Resources. Progress stars are saved on this device only. <button class="btn" id="resetAll" style="min-height:32px;padding:.1rem .6rem;font-weight:600">Reset stars</button></footer>
+
+<script>
+(() => {
+'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const near = (v, t, tol = 0.02) => Math.abs(v - t) <= Math.abs(t) * tol;
+const C = { ink: '#1b2340', orange: '#ff7a45', blue: '#2f6bff', screen: '#0e1530', trace: '#7df9c1' };
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+function sup(n) { return `<sup>${n < 0 ? '−' + (-n) : n}</sup>`; }
+function sf(x, n = 3) {               // standard form as HTML
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return `${ms} × 10${sup(e)}`;
+}
+function fx(x, n = 3) {               // n significant figures, plain decimal
+  if (!isFinite(x)) return '–';
+  if (x === 0) return '0';
+  const r = Number(x.toPrecision(n));
+  const e = Math.floor(Math.log10(Math.abs(r)));
+  return r.toFixed(Math.max(0, n - 1 - e)).replace('-', '−');
+}
+function frac(a, b) { return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
+function pct(f) {
+  const p = f * 100;
+  if (p <= 0) return '0';
+  if (p >= 100) return '100';
+  if (p < 0.01) return 'less than 0.01';
+  if (p < 1) return fx(p, 2);
+  if (p > 99) return p.toFixed(2);
+  return p.toFixed(1);
+}
+function parseNum(str) {
+  let s = String(str).trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '').replace(/[−–]/g, '-').replace(/%$/, '');
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(ch => { const i = SUP.indexOf(ch); return i === 10 ? '-' : i; }).join(''));
+  s = s.replace(/^10\^\(?(-?\d+)\)?$/, '1e$1');
+  s = s.replace(/[×x*]10\^?\(?(-?\d+)\)?/, 'e$1');
+  if (s === '') return NaN;
+  return Number(s);
+}
+
+/* ---------- progress ---------- */
+const KEY = 'simboo-radioactivity-v1';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prog = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+function star(id) { if (!prog[id]) { prog[id] = 1; save(); paintNav(); } }
+
+/* ---------- canvas helpers ---------- */
+function prep(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function rr(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function txt(ctx, s, x, y, o = {}) {
+  ctx.font = `${o.w || 600} ${o.size || 13}px ${FONT}`;
+  ctx.fillStyle = o.col || C.ink; ctx.textAlign = o.al || 'left'; ctx.textBaseline = o.bl || 'alphabetic';
+  ctx.fillText(s, x, y);
+}
+function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function packet(ctx, x, y, size, amp, col, vertical) {     // a short pulse of ultrasound
+  if (amp <= 0) return;
+  const a = Math.min(1, 0.2 + 0.8 * Math.sqrt(amp)), s = 0.35 + 0.65 * Math.sqrt(amp);
+  ctx.fillStyle = col;
+  for (let k = -3; k <= 3; k++) {
+    const g = Math.exp(-(k * k) / 3.2), L = size * s * (0.55 + 0.45 * g);
+    ctx.globalAlpha = a * g;
+    if (vertical) ctx.fillRect(x - L / 2, y + k * 5 - 1.5, L, 3); else ctx.fillRect(x + k * 5 - 1.5, y - L / 2, 3, L);
+  }
+  ctx.globalAlpha = 1;
+}
+function probeH(ctx, x, y, hh, glow) {                     // probe pointing right, face at x
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 50, y); ctx.bezierCurveTo(x - 78, y, x - 62, y + hh * 0.9, x - 110, y + hh * 0.95); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 52, y - hh * 0.36, 44, hh * 0.72, 10); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 10, y - hh / 2, 10, hh, 3); ctx.fill();
+}
+function probeV(ctx, x, y, len, glow) {                    // probe pointing down, face at y
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - len + 4); ctx.bezierCurveTo(x, y - len - 14, x + 30, y - len - 4, x + 44, y - len - 22); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 22, y - len, 44, len - 8, 9); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 30, y - 10, 60, 10, 3); ctx.fill();
+}
+function drag(cv, fn) {
+  let on = false;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    if (fn(pos(e), 'down') !== false) { on = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
+  });
+  cv.addEventListener('pointermove', e => { if (on) fn(pos(e), 'move'); });
+  const up = () => { on = false; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- quiz component ---------- */
+function quizHTML(newLabel = 'New question', title = 'Challenge') {
+  return `<div class="card quiz"><h3>${title}</h3>
+  <p class="q-text">Press “${newLabel}” to get a challenge.</p>
+  <div class="row"><label class="q-lab"><span class="q-pre"></span><input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer"><span class="q-unit"></span></label>
+  <button class="btn primary q-check">Check</button><button class="btn q-hint">Hint</button><button class="btn q-new">${newLabel}</button></div>
+  <p class="fb" role="status"></p><ol class="q-hints"></ol><div class="maths q-sol" hidden></div></div>`;
+}
+function diag(v, q) {
+  if (q.wrong) for (const [test, msg] of q.wrong) if (test(v)) return msg;
+  if (near(-v, q.answer)) return 'Check the sign.';
+  const r = v / q.answer;
+  if (r > 0) { const l = Math.log10(r); if (Math.round(l) !== 0 && Math.abs(l - Math.round(l)) < 0.012) return 'The digits look right but the size is out by a power of ten. Check your unit conversions.'; }
+  return 'Not quite. Check your working, or take a hint.';
+}
+function Quiz(root, o) {
+  const e = { text: $('.q-text', root), inp: $('input', root), pre: $('.q-pre', root), unit: $('.q-unit', root), fb: $('.fb', root),
+    hints: $('.q-hints', root), sol: $('.q-sol', root), hint: $('.q-hint', root), check: $('.q-check', root), nw: $('.q-new', root) };
+  let q = null, shown = 0, over = true;
+  const say = (m, c) => { e.fb.innerHTML = m; e.fb.className = 'fb ' + (c || ''); };
+  const lock = b => { e.inp.disabled = b; e.check.disabled = b; e.hint.disabled = b; };
+  lock(true);
+  function set(nq) {
+    q = nq; shown = 0; over = false;
+    e.text.innerHTML = q.html; e.pre.innerHTML = q.pre || ''; e.unit.innerHTML = q.unit || '';
+    e.inp.value = ''; lock(false); say(''); e.hints.innerHTML = ''; e.sol.hidden = true; e.hint.textContent = 'Hint';
+  }
+  function finish(ok) { over = true; lock(true); e.sol.innerHTML = q.solution; e.sol.hidden = false; if (o.onDone) o.onDone(q, ok); }
+  function check() {
+    if (over) return;
+    const v = parseNum(e.inp.value);
+    if (!isFinite(v)) { say('Type your answer as a number first.', 'bad'); return; }
+    if (Math.abs(v - q.answer) <= Math.abs(q.answer) * (q.tol || 0.02) + (q.abs || 0)) { say(pick(['Correct!', 'Spot on.', 'Yes, that is right.']), 'ok'); finish(true); }
+    else say(diag(v, q), 'bad');
+  }
+  function hint() {
+    if (over) return;
+    if (shown < q.hints.length) {
+      const li = document.createElement('li'); li.innerHTML = q.hints[shown++]; e.hints.appendChild(li);
+      if (shown === q.hints.length) e.hint.textContent = 'Show worked answer';
+    } else { say('Here is the worked answer. Try a new one straight away while it is fresh.'); finish(false); }
+  }
+  e.check.onclick = check; e.hint.onclick = hint; e.nw.onclick = () => set(o.make());
+  e.inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') check(); });
+  this.next = () => set(o.make());
+}
+function MCQ(root, qs, onAll) {
+  let i = 0;
+  function render() {
+    const q = qs[i];
+    root.innerHTML = `<h3>Quick check ${i + 1} of ${qs.length}</h3><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p>`;
+    const fb = $('.fb', root);
+    $$('.opts .btn', root).forEach(b => b.onclick = () => {
+      if (+b.dataset.k === q.a) {
+        b.classList.add('good'); fb.className = 'fb ok'; fb.innerHTML = 'Correct. ' + q.why;
+        $$('.opts .btn', root).forEach(x => x.disabled = true);
+        if (i === qs.length - 1 && onAll) onAll();
+        const nx = document.createElement('button'); nx.className = 'btn'; nx.textContent = i < qs.length - 1 ? 'Next question' : 'Start again';
+        nx.onclick = () => { i = (i + 1) % qs.length; render(); }; root.appendChild(nx);
+      } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = 'Not that one. Have another go.'; }
+    });
+  }
+  render();
+}
+function seg(root, fn) {
+  $$('button', root).forEach(b => b.onclick = () => { $$('button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.l); });
+}
+
+
+/* ---------- shared data ---------- */
+const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const supU = n => String(n).replace('-', '⁻').replace(/\d/g, d => SUPD[d]);
+function sfU(x, n = 3) {              // standard form for canvas text
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return e === 0 ? ms : `${ms} × 10${supU(e)}`;
+}
+const sf2 = x => Number(x.toPrecision(2));
+function niceStep(v) { const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+const SEC = { min: 60, h: 3600, days: 86400, years: 3.156e7 };
+const UW = { min: ['minute', 'minutes'], h: ['hour', 'hours'], days: ['day', 'days'], years: ['year', 'years'] };
+const SECT = { min: '60', h: '3600', days: '86 400', years: '3.16 × 10<sup>7</sup>' };
+const ISO = [
+  { id: 'tc', name: 'Technetium-99m', T: 6.0, u: 'h', use: 'a medical tracer' },
+  { id: 'f', name: 'Fluorine-18', T: 110, u: 'min', use: 'PET scans' },
+  { id: 'i', name: 'Iodine-131', T: 8.0, u: 'days', use: 'thyroid treatment' },
+  { id: 'co', name: 'Cobalt-60', T: 5.27, u: 'years', use: 'sterilising equipment' },
+  { id: 'c', name: 'Carbon-14', T: 5730, u: 'years', use: 'carbon dating' }
+];
+const lamOf = I => 0.693 / (I.T * SEC[I.u]);
+const EL = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk'.split(' ');
+const sym = z => EL[z - 1];
+const ENAME = { 1: 'Hydrogen', 6: 'Carbon', 7: 'Nitrogen', 8: 'Oxygen', 9: 'Fluorine', 11: 'Sodium', 15: 'Phosphorus', 27: 'Cobalt', 38: 'Strontium', 43: 'Technetium', 53: 'Iodine', 55: 'Caesium', 56: 'Barium', 82: 'Lead', 84: 'Polonium', 86: 'Radon', 88: 'Radium', 90: 'Thorium', 92: 'Uranium', 94: 'Plutonium', 95: 'Americium' };
+const PAR = {
+  a: [[238, 92], [226, 88], [210, 84], [241, 95], [222, 86], [239, 94], [232, 90], [218, 84]],
+  b: [[14, 6], [90, 38], [131, 53], [60, 27], [137, 55], [3, 1], [32, 15], [234, 90], [214, 82]],
+  p: [[18, 9], [11, 6], [13, 7], [15, 8], [22, 11]],
+  g: [[99, 43], [137, 56]]
+};
+const PART = { a: [4, 2, 'He'], b: [0, -1, 'e'], p: [0, 1, 'e'], g: [0, 0, 'γ'] };
+const DNAME = { a: 'alpha', b: 'beta-minus', p: 'beta-plus', g: 'gamma' };
+const daughter = (t, A, Z) => t === 'a' ? [A - 4, Z - 2] : t === 'b' ? [A, Z + 1] : t === 'p' ? [A, Z - 1] : [A, Z];
+const zTxt = z => z < 0 ? '−' + (-z) : z > 0 && z < 2 ? '+' + z : String(z);
+const plusZ = z => z < 0 ? `(−${-z})` : z === 1 ? '(+1)' : String(z);
+const nuc = (A, Z, S, cls = '') => `<span class="nuc ${cls}"><span class="az"><span>${A}</span><span>${Z}</span></span><span class="sy">${S}</span></span>`;
+
+/* ---------- reusable: worked example / your turn steps ---------- */
+function StepFlow(root, o) {
+  let mode = 'show', st = {}, msgs = {}, open = null;
+  const self = this;
+  function render(focus) {
+    const tryM = mode === 'try', ss = o.steps();
+    const keys = ss.map(s => s.k), todo = ss.find(s => !st[s.k]);
+    if (open === null) open = keys[0];
+    const lead = tryM
+      ? `<p class="lead"><span class="tag you" style="margin:0 .4rem 0 0">YOUR TURN</span>Work through one step at a time. Type your answer and press <b>Check</b>.</p>`
+      : `<p class="lead"><span class="tag calc" style="margin:0 .4rem 0 0">WORKED EXAMPLE</span>Tap a step to see how it is worked out. Change the values and every number updates.</p>`;
+    root.innerHTML = lead + o.given() + ss.map((s, i) => {
+      const state = !tryM ? 'calc' : st[s.k] || (todo && todo.k === s.k ? 'now' : 'locked');
+      const isOpen = open === s.k && state !== 'locked';
+      const sum = state === 'now' ? 'Your go' : state === 'locked' ? `Finish step ${i} first` : s.sum;
+      const last = i === ss.length - 1;
+      return `<div class="acc ${state}${isOpen ? ' open' : ''}" data-k="${s.k}">
+        <button class="acc-head" aria-expanded="${isOpen}" ${state === 'locked' ? 'disabled' : ''}><span class="sn">${state === 'done' ? '✓' : i + 1}</span><span class="ttl">${s.t}</span><span class="sum">${sum}</span><span class="chev" aria-hidden="true">▸</span></button>
+        <div class="acc-body" ${isOpen ? '' : 'hidden'}>${s.intro || ''}<p class="eqline">${s.eq}</p>${s.note ? `<p class="why">${s.note}</p>` : ''}
+          ${state === 'now' ? `<div class="row tryrow"><label class="q-lab"><span>${s.pre}</span> <input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer for step ${i + 1}"> <span>${s.unit}</span></label>
+            <button class="btn primary ck">Check</button><button class="btn sh">Show me</button></div><p class="fb" role="status"></p>`
+          : `${msgs[s.k] ? `<p class="fb ${st[s.k] === 'done' ? 'ok' : ''}">${msgs[s.k]}</p>` : ''}<div class="eqline work">${s.work.split('<br>').map(x => `<div>${x}</div>`).join('')}</div>${tryM && !last ? '<button class="btn primary nx">Next step</button>' : ''}`}
+        </div></div>`;
+    }).join('') + (tryM ? '<p class="fb" id="' + o.id + 'prog" role="status"></p>' : '');
+    $$('.acc', root).forEach(el => {
+      const k = el.dataset.k, s = ss.find(x => x.k === k);
+      $('.acc-head', el).onclick = () => { open = open === k ? '' : k; render(); };
+      const nx = $('.nx', el);
+      if (nx) nx.onclick = () => { const n = ss.find(x => !st[x.k]); open = n ? n.k : keys[keys.indexOf(k) + 1]; render(true); };
+      const inp = $('input', el); if (!inp) return;
+      const fb = $('.fb', el);
+      const finish = (how, msg) => { st[k] = how; msgs[k] = msg; open = k; render(); if (o.onChange) o.onChange(); const b = $(`.acc[data-k="${k}"] .nx`, root); if (b) b.focus(); };
+      const check = () => {
+        const x = parseNum(inp.value);
+        if (!isFinite(x)) { fb.className = 'fb bad'; fb.textContent = 'Type your answer as a number first.'; return; }
+        if (s.ok(x)) finish('done', pick(['Correct!', 'Spot on.', 'Yes, that is right.']));
+        else { fb.className = 'fb bad'; fb.innerHTML = (s.bad && s.bad(x)) || 'Not quite. Check your working, or press Show me.'; }
+      };
+      $('.ck', el).onclick = check;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+      $('.sh', el).onclick = () => finish('shown', 'Here is the working for this step. Use it to help with the next one.');
+      if (focus && open === k) inp.focus();
+    });
+    const p = $('#' + o.id + 'prog');
+    if (p) {
+      const done = keys.filter(k => st[k] === 'done').length, seen = keys.filter(k => st[k]).length, n = keys.length;
+      if (seen === n) { p.className = 'fb ok'; p.textContent = done === n ? `All ${n} steps correct! Press Random values to try another.` : `Finished: ${done} of ${n} steps correct on your own. Press Random values and try again.`; if (done === n && o.onAll) o.onAll(); }
+      else { p.className = 'fb'; p.textContent = seen ? `${done} of ${n} steps correct so far.` : ''; }
+    }
+  }
+  self.reset = () => { st = {}; msgs = {}; open = null; render(); };
+  self.setMode = m => { mode = m; self.reset(); };
+  self.known = k => mode === 'show' || !!st[k];
+}
+
+/* ---------- question generators (used in steps 4 and 6) ---------- */
+const G = {
+  lamT() {
+    const I = pick(ISO), s = SEC[I.u], [one, many] = UW[I.u], Ts = I.T * s, lam = 0.693 / Ts;
+    if (Math.random() < 0.55) return { topic: 'Half-life',
+      html: `${I.name} has a half-life of <b>${I.T} ${many}</b>. Calculate its decay constant, λ, in s<sup>−1</sup>.`,
+      pre: 'λ =', unit: 's<sup>−1</sup>', answer: lam, tol: 0.02,
+      hints: [`Convert the half-life into seconds: 1 ${one} = ${SECT[I.u]} s.`, `T<sub>½</sub> = ${I.T} × ${SECT[I.u]} = ${sf(Ts)} s.`, 'Rearrange T<sub>½</sub> = 0.693 ÷ λ to get λ = 0.693 ÷ T<sub>½</sub>.'],
+      wrong: [[v => near(v, 0.693 / I.T), `That is λ per ${one}. The question wants s<sup>−1</sup>, so convert the half-life into seconds first.`], [v => near(v, Ts / 0.693) || near(v, Ts * 0.693), 'Use λ = 0.693 ÷ T<sub>½</sub>.']],
+      solution: `T<sub>½</sub> = ${I.T} × ${SECT[I.u]} = ${sf(Ts)} s<br>λ = ${frac('0.693', 'T<sub>½</sub>')} = ${frac('0.693', sf(Ts))} = <b>${sf(lam)} s<sup>−1</sup></b>` };
+    const lr = sf2(lam), ans = 0.693 / lr / s;
+    return { topic: 'Half-life',
+      html: `The decay constant of ${I.name} is <b>${sf(lr, 2)} s<sup>−1</sup></b>. Calculate its half-life in ${many}.`,
+      pre: 'T<sub>½</sub> =', unit: many, answer: ans, tol: 0.02,
+      hints: ['Use T<sub>½</sub> = 0.693 ÷ λ. This gives the half-life in seconds.', `T<sub>½</sub> = 0.693 ÷ ${sf(lr, 2)} = ${sf(0.693 / lr)} s.`, `Convert seconds into ${many}: divide by ${SECT[I.u]}.`],
+      wrong: [[v => near(v, 0.693 / lr), `That is the half-life in seconds. The question wants ${many}.`], [v => near(v, lr / 0.693 / s) || near(v, lr * 0.693), 'Use T<sub>½</sub> = 0.693 ÷ λ.']],
+      solution: `T<sub>½</sub> = ${frac('0.693', 'λ')} = ${frac('0.693', sf(lr, 2))} = ${sf(0.693 / lr)} s<br>${sf(0.693 / lr)} ÷ ${SECT[I.u]} = <b>${fx(ans, 3)} ${many}</b>` };
+  },
+  act() {
+    const I = pick(ISO.slice(0, 4)), lr = sf2(lamOf(I)), N = pick([1.5, 2.0, 2.5, 4.0, 5.0, 6.0, 8.0]) * 10 ** pick([10, 11, 12, 13]), A = lr * N;
+    if (Math.random() < 0.6) return { topic: 'Activity',
+      html: `A sample of ${I.name.toLowerCase()} contains <b>${sf(N, 2)}</b> undecayed nuclei. Its decay constant is <b>${sf(lr, 2)} s<sup>−1</sup></b>. Calculate the activity of the sample.`,
+      pre: 'A =', unit: 'Bq', answer: A, tol: 0.02,
+      hints: ['Activity = decay constant × number of undecayed nuclei: A = λN.', `A = ${sf(lr, 2)} × ${sf(N, 2)}.`, 'λ is in s<sup>−1</sup>, so the answer is in decays per second, which is becquerels (Bq).'],
+      wrong: [[v => near(v, N / lr) || near(v, lr / N), 'Multiply λ by N. Do not divide.']],
+      solution: `A = λN = ${sf(lr, 2)} × ${sf(N, 2)} = <b>${sf(A)} Bq</b>` };
+    const Ar = Number(A.toPrecision(2)), Nans = Ar / lr;
+    return { topic: 'Activity',
+      html: `A sample of ${I.name.toLowerCase()} has an activity of <b>${sf(Ar, 2)} Bq</b>. Its decay constant is <b>${sf(lr, 2)} s<sup>−1</sup></b>. How many undecayed nuclei does it contain?`,
+      pre: 'N =', unit: 'nuclei', answer: Nans, tol: 0.02,
+      hints: ['Start with A = λN.', 'Rearrange to make N the subject: N = A ÷ λ.', `N = ${sf(Ar, 2)} ÷ ${sf(lr, 2)}.`],
+      wrong: [[v => near(v, Ar * lr) || near(v, lr / Ar), 'Use N = A ÷ λ.']],
+      solution: `N = ${frac('A', 'λ')} = ${frac(sf(Ar, 2), sf(lr, 2))} = <b>${sf(Nans)} nuclei</b>` };
+  },
+  decay() {
+    const I = pick(ISO.slice(0, 3)), lr = sf2(lamOf(I)), s = SEC[I.u], [one, many] = UW[I.u];
+    const t = pick({ h: [2, 3, 4, 5, 9, 10, 15], min: [30, 45, 60, 90, 200], days: [2, 3, 5, 10, 12, 20] }[I.u]);
+    const ts = t * s, x = lr * ts, isN = Math.random() < 0.5;
+    const Q0 = isN ? pick([2.0, 4.0, 5.0, 6.0, 8.0]) * 1e12 : pick([2.0, 4.0, 5.0, 8.0]) * 1e8, ans = Q0 * Math.exp(-x);
+    const S = isN ? 'N' : 'A', what = isN ? `<b>${sf(Q0, 2)}</b> undecayed nuclei` : `an activity of <b>${sf(Q0, 2)} Bq</b>`;
+    return { topic: 'Decay',
+      html: `A sample of ${I.name.toLowerCase()} starts with ${what}. λ = <b>${sf(lr, 2)} s<sup>−1</sup></b>. Calculate ${isN ? 'the number of undecayed nuclei' : 'the activity'} after <b>${t} ${t === 1 ? one : many}</b>.`,
+      pre: `${S} =`, unit: isN ? 'nuclei' : 'Bq', answer: ans, tol: 0.02,
+      hints: [`Convert the time into seconds: t = ${t} × ${SECT[I.u]} = ${sf(ts)} s.`, `Work out λt = ${sf(lr, 2)} × ${sf(ts)} = ${fx(x, 3)}. It has no unit.`, `${S} = ${S}<sub>0</sub> e<sup>−λt</sup> = ${sf(Q0, 2)} × e<sup>−${fx(x, 3)}</sup>. Use the e<sup>x</sup> button on your calculator.`],
+      wrong: [[v => near(v, Q0 * Math.exp(-lr * t), 0.01), 'It looks like the time was not converted into seconds.'], [v => near(v, Q0 * Math.exp(x)), 'The power must be negative: e<sup>−λt</sup>. The amount goes down.']],
+      solution: `t = ${t} × ${SECT[I.u]} = ${sf(ts)} s &nbsp;&nbsp; λt = ${sf(lr, 2)} × ${sf(ts)} = ${fx(x, 3)}<br>${S} = ${S}<sub>0</sub>e<sup>−λt</sup> = ${sf(Q0, 2)} × e<sup>−${fx(x, 3)}</sup> = <b>${sf(ans)} ${isN ? 'nuclei' : 'Bq'}</b>` };
+  },
+  halves() {
+    const u = pick(['h', 'days']), T = pick([2, 3, 4, 6, 8, 10]), n = pick([2, 3, 4, 5]), A0 = pick([800, 1600, 2400, 3200, 4000, 6400]), t = n * T, ans = A0 / 2 ** n, [, many] = UW[u];
+    return { topic: 'Half-life',
+      html: `A source has an activity of <b>${A0} Bq</b>. Its half-life is <b>${T} ${many}</b>. What is its activity after <b>${t} ${many}</b>?`,
+      pre: 'A =', unit: 'Bq', answer: ans, tol: 0.005,
+      hints: ['First work out how many half-lives fit into the time: time ÷ half-life.', `${t} ÷ ${T} = ${n} half-lives.`, `Halve the activity ${n} times: ${A0} → ${A0 / 2} → …`],
+      wrong: [[v => near(v, A0 / (2 * n), 0.005), `Halving ${n} times is not the same as dividing by ${2 * n}. Halve it, then halve again, and so on.`], [v => near(v, A0 / 2 ** (n - 1), 0.005) || near(v, A0 / 2 ** (n + 1), 0.005), 'Count the number of half-lives again.']],
+      solution: `${t} ÷ ${T} = ${n} half-lives<br>${Array.from({ length: n + 1 }, (_, k) => A0 / 2 ** k).join(' → ')} Bq<br>So A = <b>${ans} Bq</b>` };
+  },
+  eff() {
+    const Tp = pick([2, 4, 6, 8, 12, 24]), Tb = pick([3, 6, 12, 24, 48].filter(x => x !== Tp)), s = 1 / Tp + 1 / Tb, Te = 1 / s;
+    return { topic: 'Effective',
+      html: `A tracer has a physical half-life of <b>${Tp} hours</b> and a biological half-life of <b>${Tb} hours</b>. Calculate its effective half-life.`,
+      pre: 'T<sub>e</sub> =', unit: 'hours', answer: Te, tol: 0.02,
+      hints: ['Use 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>.', `1/${Tp} + 1/${Tb} = ${fx(s, 3)}. This is 1/T<sub>e</sub>.`, `Now do 1 ÷ ${fx(s, 3)} to get T<sub>e</sub>.`],
+      wrong: [[v => near(v, s), 'That is 1/T<sub>e</sub>. Do 1 ÷ that number to get T<sub>e</sub>.'], [v => near(v, Tp + Tb, 0.005), 'Half-lives do not simply add. Add the 1/T values instead.'], [v => near(v, (Tp + Tb) / 2, 0.005), 'Not the average. Use 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>.'], [v => v > Math.min(Tp, Tb), 'T<sub>e</sub> must be shorter than both T<sub>p</sub> and T<sub>b</sub>.']],
+      solution: `${frac('1', 'T<sub>e</sub>')} = ${frac('1', Tp)} + ${frac('1', Tb)} = ${fx(1 / Tp, 3)} + ${fx(1 / Tb, 3)} = ${fx(s, 3)} h<sup>−1</sup><br>T<sub>e</sub> = 1 ÷ ${fx(s, 3)} = <b>${fx(Te, 3)} hours</b>` };
+  },
+  effB() {
+    const Tp = pick([6, 8, 12, 24]), Tb = pick([3, 4, 6, 10, 15, 20, 30].filter(x => x !== Tp)), Te = Number((1 / (1 / Tp + 1 / Tb)).toPrecision(3)), r = 1 / Te - 1 / Tp, ans = 1 / r;
+    return { topic: 'Effective',
+      html: `A tracer has an effective half-life of <b>${Te} hours</b>. Its physical half-life is <b>${Tp} hours</b>. Calculate its biological half-life.`,
+      pre: 'T<sub>b</sub> =', unit: 'hours', answer: ans, tol: 0.03,
+      hints: ['Start with 1/T<sub>e</sub> = 1/T<sub>p</sub> + 1/T<sub>b</sub>.', 'Rearrange: 1/T<sub>b</sub> = 1/T<sub>e</sub> − 1/T<sub>p</sub>.', `1/${Te} − 1/${Tp} = ${fx(r, 3)}. Now do 1 ÷ that number.`],
+      wrong: [[v => near(v, r, 0.03), 'That is 1/T<sub>b</sub>. Do 1 ÷ that number to get T<sub>b</sub>.'], [v => near(v, Tp - Te, 0.01), 'You cannot just subtract the half-lives. Subtract the 1/T values.']],
+      solution: `${frac('1', 'T<sub>b</sub>')} = ${frac('1', 'T<sub>e</sub>')} − ${frac('1', 'T<sub>p</sub>')} = ${fx(1 / Te, 3)} − ${fx(1 / Tp, 3)} = ${fx(r, 3)} h<sup>−1</sup><br>T<sub>b</sub> = 1 ÷ ${fx(r, 3)} = <b>${fx(ans, 3)} hours</b>` };
+  },
+  eqn() {
+    const t = pick(['a', 'a', 'b']), [A, Z] = pick(PAR[t]), [dA, dZ] = daughter(t, A, Z), askA = Math.random() < 0.5;
+    const nm = `${ENAME[Z]}-${A}`, ans = askA ? dA : dZ;
+    return { topic: 'Equations',
+      html: `${nm} (${nuc(A, Z, sym(Z), 'sm')}) decays by <b>${DNAME[t]}</b> emission. What is the <b>${askA ? 'nucleon number' : 'proton number'}</b> of the new nucleus?`,
+      pre: askA ? 'nucleon number =' : 'proton number =', unit: '', answer: ans, tol: 0, abs: 0.01,
+      hints: t === 'a' ? ['An alpha particle is ' + nuc(4, 2, 'He', 'sm') + ': 2 protons and 2 neutrons.', 'The nucleus loses 4 nucleons and 2 protons.', askA ? `${A} − 4` : `${Z} − 2`]
+        : ['A beta-minus particle is an electron, ' + nuc(0, '−1', 'e', 'sm') + '.', 'A neutron turns into a proton. The nucleon number stays the same and the proton number goes up by 1.', askA ? `${A} − 0` : `${Z} + 1`],
+      wrong: [[v => !askA && t === 'b' && v === Z - 1, 'In beta-minus decay the proton number goes up by 1, not down.'], [v => askA && t === 'b' && v === A - 1, 'An electron has nucleon number 0, so the nucleon number does not change.'], [v => !askA && t === 'a' && v === Z - 4, 'An alpha particle has only 2 protons. The proton number goes down by 2.']],
+      solution: `${nuc(A, Z, sym(Z), 'sm')} → ${nuc(dA, dZ, sym(dZ), 'sm')} + ${nuc(PART[t][0], zTxt(PART[t][1]), PART[t][2], 'sm')}<br>Top: ${A} = ${dA} + ${PART[t][0]} ✓ &nbsp; Bottom: ${Z} = ${dZ} + ${plusZ(PART[t][1])} ✓<br>So the ${askA ? 'nucleon' : 'proton'} number is <b>${ans}</b>.` };
+  }
+};
+
+/* ---------- radiation model (from the Alpha, Beta or Gamma Lab) ---------- */
+const BACKGROUND = 0.4, WINDOW_R = 1.2;
+function geometry(d) { return 0.5 * (1 - d / Math.sqrt(d * d + WINDOW_R * WINDOW_R)); }
+function transmission(type, mat, t) {
+  if (mat === 'none') return 1;
+  if (type === 'a') return 0;
+  if (type === 'b') {
+    if (mat === 'paper') return Math.pow(0.966, t);
+    if (mat === 'al') return t >= 4 ? 0 : Math.exp(-Math.LN2 * t / 0.6) * (1 - Math.pow(t / 4, 4));
+    return 0;
+  }
+  if (mat === 'paper') return 1;
+  if (mat === 'al') return Math.exp(-0.015 * t);
+  return Math.exp(-0.065 * t);
+}
+const airAlpha = d => 1 / (1 + Math.exp((d - 4.2) / 0.25));
+function sourceRate(s, d, mat, t) {
+  return geometry(d) * (s.a * airAlpha(d) * transmission('a', mat, t) + s.b * Math.exp(-d / 100) * transmission('b', mat, t) + s.g * transmission('g', mat, t));
+}
+function poisson(l) {
+  if (l <= 0) return 0;
+  if (l < 30) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
+  const u = 1 - Math.random(), v = Math.random();
+  return Math.max(0, Math.round(l + Math.sqrt(l) * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)));
+}
+
+/* ---------- graph helper ---------- */
+function axes(ctx, g, o) {   // g = {x0,x1,y0,y1}, o = {xMax,yMax,xStep,yStep,xLab,yLab,yFmt}
+  const X = v => g.x0 + v / o.xMax * (g.x1 - g.x0), Y = v => g.y1 - v / o.yMax * (g.y1 - g.y0);
+  ctx.lineWidth = 1;
+  for (let v = 0; v <= o.yMax + 1e-9; v += o.yStep) { ctx.strokeStyle = v ? '#e3e7f1' : '#1b2340'; line(ctx, g.x0, Y(v), g.x1, Y(v)); txt(ctx, o.yFmt ? o.yFmt(v) : String(+v.toFixed(3)), g.x0 - 6, Y(v) + 4, { al: 'right', size: 12, w: 500, col: '#4a5272' }); }
+  for (let v = 0; v <= o.xMax + 1e-9; v += o.xStep) { ctx.strokeStyle = v ? '#e3e7f1' : '#1b2340'; line(ctx, X(v), g.y0, X(v), g.y1); txt(ctx, String(+v.toFixed(3)), X(v), g.y1 + 16, { al: 'center', size: 12, w: 500, col: '#4a5272' }); }
+  txt(ctx, o.xLab, (g.x0 + g.x1) / 2, g.y1 + 34, { al: 'center', size: 13, w: 600, col: '#1b2340' });
+  ctx.save(); ctx.translate(g.x0 - 44, (g.y0 + g.y1) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, o.yLab, 0, 0, { al: 'center', size: 13, w: 600, col: '#1b2340' }); ctx.restore();
+  return { X, Y };
+}
+function pill(ctx, s, x, y, xmin, xmax, col = C.ink) {
+  ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(s).width + 16, bx = clamp(x - tw / 2, xmin, xmax - tw);
+  ctx.fillStyle = col; rr(ctx, bx, y - 17, tw, 23, 7); ctx.fill(); txt(ctx, s, bx + tw / 2, y, { al: 'center', col: '#fff', w: 800 });
+}
+
+const stages = [];
+
+/* ---------- 1 Random decay ---------- */
+stages.push((() => {
+  const cv = $('#cv1'), GRID = 10, N0 = GRID * GRID;
+  let p = 0.1, alive, flash, t, hist, runs = [], running = false, acc = 0, guess = -1, tries = 0, hits = 0, lastD = 0, temp = 20, jig = 0, L = null;
+  const tMax = () => clamp(Math.ceil(4.6 / p / 10) * 10, 20, 120);
+  const el = { run: $('#run1'), t: $('#r1t'), n: $('#r1n'), a: $('#r1a'), pf: $('#pfb1'), ps: $('#ps1'), m: $('#m1') };
+  function chips() {
+    el.t.textContent = t + ' s'; el.n.textContent = hist[hist.length - 1]; el.a.textContent = t ? lastD : '–';
+    el.run.textContent = running ? 'Pause' : 'Run';
+    const m = el.m; m.hidden = !$('#math1').checked;
+    if (!m.hidden) m.innerHTML = `Each nucleus has a ${Math.round(p * 100)}% chance of decaying each second. This chance per second is (very nearly) the <b>decay constant</b>, λ = ${p.toFixed(2)} s<sup>−1</sup>.<br>
+      Expected decays next second ≈ λ × N = ${p.toFixed(2)} × ${hist[hist.length - 1]} = ${fx(p * hist[hist.length - 1], 2)}. You got ${t ? lastD : '–'} last second: close, but not exact, because decay is random.<br>
+      The number of decays each second is the <b>activity</b>, A, measured in becquerels (Bq). 1 Bq = 1 decay per second. So A = λN.`;
+  }
+  function reset(keep) {
+    if (keep && hist && hist.length > 2) { runs.push(hist); if (runs.length > 4) runs.shift(); }
+    alive = new Array(N0).fill(true); flash = new Array(N0).fill(0); t = 0; hist = [N0]; lastD = 0; running = false; guess = -1; chips();
+  }
+  function stepOnce() {
+    if (t >= tMax() || !alive.some(Boolean)) { running = false; chips(); return; }
+    let d = 0;
+    for (let i = 0; i < N0; i++) if (alive[i] && Math.random() < p) { alive[i] = false; flash[i] = 1; d++; }
+    t++; lastD = d; hist.push(hist[hist.length - 1] - d);
+    if (guess >= 0) {
+      tries++;
+      if (!alive[guess]) { hits++; el.pf.className = 'fb ok'; el.pf.textContent = 'It decayed! A lucky guess, though: every nucleus had exactly the same chance.'; }
+      else { el.pf.className = 'fb'; el.pf.textContent = d ? `Not this time. ${d} other nucle${d === 1 ? 'us' : 'i'} decayed instead.` : 'Nothing decayed this second at all.'; }
+      el.ps.textContent = `Your predictions: ${hits} right out of ${tries}. Each guess only had a ${Math.round(p * 100)}% chance of being right.`;
+      guess = -1;
+    }
+    if (t >= tMax() || !alive.some(Boolean)) { running = false; star('random'); }
+    chips();
+  }
+  $('#run1').onclick = () => { if (!running && (t >= tMax() || !alive.some(Boolean))) reset(true); running = !running; chips(); };
+  $('#step1').onclick = () => { running = false; stepOnce(); };
+  $('#reset1').onclick = () => reset(true);
+  const p1 = $('#p1');
+  p1.oninput = () => { p = +p1.value; $('#p1o').textContent = Math.round(p * 100) + '%'; runs = []; reset(false); };
+  $('#math1').onchange = chips;
+  function heat() {
+    temp = +$('#temp1').value; const pr = +$('#pres1').value;
+    $('#temp1o').textContent = temp + ' °C'; $('#pres1o').textContent = pr + ' atm';
+    $('#hfb1').innerHTML = (temp === 20 && pr === 1) ? '' : `At ${temp} °C and ${pr} atm, each nucleus still has a <b>${Math.round(p * 100)}%</b> chance of decaying each second. Nothing you do from outside changes it: decay is <b>spontaneous</b>.`;
+  }
+  $('#temp1').oninput = heat; $('#pres1').oninput = heat;
+  drag(cv, (q, ph) => {
+    if (ph !== 'down' || !L) return false;
+    const i = Math.floor((q.x - L.gx) / L.cell), j = Math.floor((q.y - L.gy) / L.cell);
+    if (i < 0 || j < 0 || i >= GRID || j >= GRID) return false;
+    const k = j * GRID + i; if (!alive[k]) return false;
+    guess = k; el.pf.className = 'fb'; el.pf.textContent = 'Prediction made. Now press +1 second.';
+    return false;
+  });
+  reset(false);
+  MCQ($('#mcq1'), [
+    { q: 'What does it mean to say radioactive decay is <b>random</b>?', opts: ['Nuclei decay in a fixed order', 'You cannot predict which nucleus will decay next, or exactly when', 'All the nuclei decay at the same time'], a: 1, why: 'Every unstable nucleus has the same chance of decaying, but there is no way to know which one will go next.' },
+    { q: 'What does it mean to say radioactive decay is <b>spontaneous</b>?', opts: ['It is not affected by anything outside the nucleus, such as temperature, pressure or chemical reactions', 'It only happens when the sample is heated', 'It happens when another particle hits the nucleus'], a: 0, why: 'Heating or squeezing the sample made no difference. Nothing outside the nucleus changes when it decays.' },
+    { q: 'Decay is random, so why can we still predict roughly how many nuclei in a large sample will decay in the next minute?', opts: ['Because the nuclei take turns', 'Because with a very large number of nuclei, the random differences average out', 'Because decay speeds up over time'], a: 1, why: 'With billions of nuclei the random variations even out, so the overall pattern is very predictable.' }
+  ]);
+  return { id: 'random', name: 'Random decay', tick(dt) {
+    if (running) { acc += dt; if (acc > 0.42) { acc = 0; stepOnce(); } }
+    jig += dt;
+    const { ctx, w, h } = prep(cv);
+    const S = Math.min(h - 40, w * 0.42), cell = S / GRID, gx = 14, gy = 30;
+    L = { gx, gy, cell };
+    txt(ctx, 'The sample', gx, 20, { w: 800, size: 14 });
+    const shake = clamp((temp + 100) / 2100, 0, 1) * cell * 0.09;
+    for (let k = 0; k < N0; k++) {
+      const i = k % GRID, j = Math.floor(k / GRID), cx = gx + (i + 0.5) * cell + (alive[k] ? Math.sin(jig * 37 + k) * shake : 0), cy = gy + (j + 0.5) * cell + (alive[k] ? Math.cos(jig * 29 + k * 1.7) * shake : 0);
+      if (alive[k]) { ctx.fillStyle = C.orange; ctx.strokeStyle = '#b5461b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, cell * 0.33, 0, TAU); ctx.fill(); ctx.stroke(); }
+      else { ctx.fillStyle = '#cfd5e3'; ctx.beginPath(); ctx.arc(cx, cy, cell * 0.2, 0, TAU); ctx.fill(); }
+      if (flash[k] > 0) { ctx.strokeStyle = `rgba(255,190,40,${flash[k]})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, cell * (0.55 - 0.25 * flash[k]), 0, TAU); ctx.stroke(); flash[k] = Math.max(0, flash[k] - dt * 1.6); }
+      if (k === guess) { ctx.strokeStyle = C.blue; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(cx, cy, cell * 0.46, 0, TAU); ctx.stroke(); }
+    }
+    txt(ctx, 'orange = not decayed yet · grey = decayed', gx, gy + S + 18, { size: 12, w: 500, col: '#4a5272' });
+    const g = { x0: gx + S + 76, x1: w - 18, y0: 30, y1: h - 46 }, tm = tMax();
+    if (g.x1 - g.x0 < 120) return;
+    const { X, Y } = axes(ctx, g, { xMax: tm, yMax: 100, xStep: tm <= 40 ? 5 : tm <= 80 ? 10 : 20, yStep: 20, xLab: 'time / s', yLab: 'nuclei left, N' });
+    ctx.strokeStyle = 'rgba(27,35,64,.35)'; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath();
+    for (let s = 0; s <= tm; s += tm / 120) { const y = Y(N0 * Math.pow(1 - p, s)); if (s) ctx.lineTo(X(s), y); else ctx.moveTo(X(s), y); } ctx.stroke(); ctx.setLineDash([]);
+    const poly = (hs, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); hs.forEach((n, s) => { if (s) { ctx.lineTo(X(s), Y(hs[s - 1])); ctx.lineTo(X(s), Y(n)); } else ctx.moveTo(X(0), Y(n)); }); ctx.stroke(); };
+    runs.forEach(r => poly(r, '#b8bfd0', 1.5));
+    poly(hist, C.ink, 3);
+    txt(ctx, 'dashed: what you would expect on average', g.x1, g.y0 - 10, { al: 'right', size: 12, w: 500, col: '#4a5272' });
+  } };
+})());
+
+/* ---------- 2 Alpha, beta and gamma ---------- */
+stages.push((() => {
+  const cv = $('#cv2');
+  const SRC = [
+    { id: 'none', name: 'No source', a: 0, b: 0, g: 0 },
+    { id: 'alpha', name: 'Alpha source (americium-241)', a: 600, b: 0, g: 0 },
+    { id: 'beta', name: 'Beta source (strontium-90)', a: 0, b: 600, g: 0 },
+    { id: 'gamma', name: 'Gamma source (cobalt-60)', a: 0, b: 0, g: 300 },
+    { id: 'A', name: 'Mystery source A', a: 0, b: 450, g: 260, mys: 1 },
+    { id: 'B', name: 'Mystery source B', a: 520, b: 0, g: 0, mys: 1 },
+    { id: 'C', name: 'Mystery source C', a: 600, b: 0, g: 300, mys: 1 },
+    { id: 'D', name: 'Mystery source D', a: 0, b: 0, g: 380, mys: 1 }
+  ];
+  const MATS = { paper: { name: 'Paper', min: 1, max: 10, step: 1, def: 1, cm: t => t * 0.01, txt: t => t + (t === 1 ? ' sheet' : ' sheets') },
+    al: { name: 'Aluminium', min: 0.5, max: 10, step: 0.5, def: 2, cm: t => t / 10, txt: t => t + ' mm' },
+    lead: { name: 'Lead', min: 2, max: 24, step: 2, def: 10, cm: t => t / 10, txt: t => t + ' mm' } };
+  let src = SRC[1], mat = 'none', thick = { paper: 1, al: 2, lead: 10 }, d = 3, counting = false, cT = 0, cN = 0, rows = [], parts = [], spawn = { a: 0, b: 0, g: 0 }, led = 0, picks = {}, solved = {};
+  const sel = $('#src2'), dIn = $('#d2'), tIn = $('#thk2');
+  sel.innerHTML = SRC.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  sel.value = 'alpha';
+  const tNow = () => mat === 'none' ? 0 : thick[mat];
+  const absText = () => mat === 'none' ? 'None' : `${MATS[mat].name}, ${MATS[mat].txt(tNow())}`;
+  const minD = () => mat === 'none' ? 1 : Math.max(1, Math.ceil((MATS[mat].cm(tNow()) + 0.5) * 2 - 1e-9) / 2);
+  function stopCount() { counting = false; cT = 0; cN = 0; $('#dig2').textContent = '0'; $('#tm2').textContent = '0 / 10 s'; $('#rt2').textContent = '–'; $('#cr2').textContent = '–'; $('#count2').disabled = false; }
+  function setup() {
+    d = Math.max(d, minD()); dIn.min = minD(); dIn.value = d; $('#d2o').textContent = d.toFixed(1) + ' cm';
+    $('#thk2w').hidden = mat === 'none';
+    if (mat !== 'none') { const m = MATS[mat]; tIn.min = m.min; tIn.max = m.max; tIn.step = m.step; tIn.value = thick[mat]; $('#thk2o').textContent = m.txt(thick[mat]); }
+    stopCount(); parts = [];
+  }
+  sel.onchange = () => { src = SRC.find(s => s.id === sel.value); setup(); };
+  seg($('#mat2'), m => { mat = m; setup(); });
+  dIn.oninput = () => { d = +dIn.value; setup(); };
+  tIn.oninput = () => { thick[mat] = +tIn.value; setup(); };
+  function tableRows() {
+    $('#tab2 tbody').innerHTML = rows.length ? rows.slice().reverse().map(r => `<tr><td>${r.s}</td><td>${r.d.toFixed(1)}</td><td>${r.ab}</td><td>${r.n}</td><td>${(r.n / 10).toFixed(1)}</td><td>${(r.n / 10 - BACKGROUND).toFixed(1)}</td></tr>`).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:#4a5272">No readings yet. Set up the bench and press Count for 10 s.</td></tr>';
+  }
+  $('#count2').onclick = () => { stopCount(); counting = true; $('#count2').disabled = true; };
+  $('#clr2').onclick = () => { rows = []; tableRows(); };
+  tableRows();
+  // what are they?
+  const COLS = [['What it is', ['A helium nucleus (2 protons and 2 neutrons)', 'A fast-moving electron', 'An electromagnetic wave']],
+    ['Charge', ['+2', '−1', '0']],
+    ['Ionising', ['Strongly ionising', 'Moderately ionising', 'Weakly ionising']],
+    ['Stopped by', ['A sheet of paper (or a few cm of air)', 'A few mm of aluminium', 'Never fully stopped; reduced by thick lead']]];
+  const order = COLS.map(() => [0, 1, 2].sort(() => Math.random() - 0.5));
+  $('#sort2').innerHTML = `<tr><th></th>${COLS.map(c => `<th>${c[0]}</th>`).join('')}</tr>` + ['Alpha, α', 'Beta, β', 'Gamma, γ'].map((r, i) =>
+    `<tr><th>${r}</th>${COLS.map((c, j) => `<td><select data-r="${i}" data-c="${j}" aria-label="${r}: ${c[0]}"><option value="">Choose…</option>${order[j].map(k => `<option value="${k}">${c[1][k]}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+  $('#chk2').onclick = () => {
+    let ok = 0, blank = 0; const ss = $$('#sort2 select');
+    ss.forEach(s => { s.className = ''; if (!s.value) { blank++; return; } if (+s.value === +s.dataset.r) { ok++; s.className = 'good'; } else s.className = 'nope'; });
+    const fb = $('#sfb2');
+    if (ok === ss.length) { fb.className = 'fb ok'; fb.textContent = 'All 12 correct.'; star('abg'); }
+    else { fb.className = 'fb bad'; fb.textContent = blank ? `${ok} correct so far. Fill in the rest.` : `${ok} of 12 correct. Change the red ones.`; }
+  };
+  // mystery
+  const MYS = SRC.filter(s => s.mys);
+  $('#mys2').innerHTML = MYS.map(s => `<div class="mcard" id="mc2-${s.id}"><div class="row" style="margin:0;justify-content:space-between"><b>${s.name}</b><button class="btn" data-put="${s.id}">Put on bench</button></div>
+    <div class="picks">${[['a', 'Alpha'], ['b', 'Beta'], ['g', 'Gamma']].map(([k, l]) => `<label class="pick"><input type="checkbox" data-id="${s.id}" data-k="${k}">${l}</label>`).join('')}<button class="btn primary" data-chk="${s.id}">Check</button></div><p class="fb" id="mf2-${s.id}"></p></div>`).join('');
+  $('#mys2').addEventListener('click', e => {
+    const put = e.target.closest('[data-put]');
+    if (put) { sel.value = put.dataset.put; src = SRC.find(s => s.id === put.dataset.put); setup(); cv.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const c = e.target.closest('[data-chk]'); if (!c) return;
+    const id = c.dataset.chk, s = SRC.find(x => x.id === id), p = {}, f = $('#mf2-' + id);
+    $$(`input[data-id="${id}"]`).forEach(i => p[i.dataset.k] = i.checked);
+    const t = { a: s.a > 0, b: s.b > 0, g: s.g > 0 };
+    let msg = '';
+    if (!p.a && !p.b && !p.g) msg = 'Tick at least one type first.';
+    else if (t.a !== !!p.a) msg = 'Look again at what one sheet of paper does. Alpha would give a big drop.';
+    else if (t.b !== !!p.b) msg = 'Compare paper with 5 mm of aluminium. Beta would give a clear further drop.';
+    else if (t.g !== !!p.g) msg = 'With 5 mm of aluminium in place, is the corrected count rate still well above zero?';
+    solved[id] = !msg; $('#mc2-' + id).classList.toggle('right', !msg);
+    f.className = msg ? 'fb bad' : 'fb ok'; f.textContent = msg || 'Correct!';
+  });
+  setup();
+  const SPEED = { a: 7, b: 16, g: 26 };
+  return { id: 'abg', name: 'Alpha, beta, gamma', tick(dt) {
+    const { ctx, w, h } = prep(cv);
+    const x0 = Math.max(90, w * 0.1), x20 = w - 150, k = (x20 - x0) / 20, X = cm => x0 + cm * k, yc = h * 0.46, rH = 22;
+    // counting
+    if (counting) {
+      const simDt = dt * 4, r = sourceRate(src, d, mat, tNow()) + BACKGROUND, n = poisson(r * Math.min(simDt, 10 - cT));
+      cN += n; cT += simDt; if (n) led = 1;
+      if (cT >= 10) {
+        counting = false; $('#count2').disabled = false;
+        rows.push({ s: src.name.replace(/ \(.*\)/, ''), d, ab: absText(), n: cN }); if (rows.length > 14) rows.shift(); tableRows();
+        $('#rt2').textContent = (cN / 10).toFixed(1) + ' /s'; $('#cr2').textContent = (cN / 10 - BACKGROUND).toFixed(1) + ' /s';
+      }
+      $('#dig2').textContent = cN; $('#tm2').textContent = Math.min(10, Math.floor(cT)) + ' / 10 s';
+    }
+    // spawn particles
+    const absX = 0.4, absW = mat === 'none' ? 0 : Math.max(MATS[mat].cm(tNow()), 0.05);
+    for (const ty of ['a', 'b', 'g']) {
+      const rate = src[ty] ? 16 * Math.sqrt(src[ty] / 600) : 0;
+      spawn[ty] += rate * dt;
+      while (spawn[ty] >= 1) {
+        spawn[ty]--;
+        const ang = rnd(-0.34, 0.34); let stop = 40;
+        if (ty === 'a') stop = mat !== 'none' ? absX : rnd(3.7, 4.6);
+        else if (mat !== 'none' && Math.random() > transmission(ty, mat, tNow())) stop = absX + Math.random() * absW;
+        const yAtD = Math.tan(ang) * d * k;
+        if (Math.abs(yAtD) < rH && stop * Math.cos(ang) > d) stop = d / Math.cos(ang);
+        parts.push({ ty, ang, s: 0, stop, fade: 1, ph: Math.random() * 6 });
+      }
+    }
+    // bench
+    ctx.fillStyle = '#f7f9fd'; rr(ctx, 4, 4, w - 8, h - 8, 14); ctx.fill();
+    const ry = h * 0.78;
+    ctx.fillStyle = '#ffd166'; rr(ctx, x0 - 6, ry, X(20) - x0 + 12, 22, 4); ctx.fill();
+    ctx.strokeStyle = '#3d2f00'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 20; i++) { const x = X(i); line(ctx, x, ry, x, ry + (i % 5 ? 6 : 11)); if (i % 5 === 0) txt(ctx, String(i), x, ry + 20, { al: 'center', size: 11, w: 700, col: '#3d2f00' }); }
+    txt(ctx, 'cm', X(20) + 12, ry + 16, { size: 11, w: 700, col: '#3d2f00' });
+    // absorber
+    if (mat !== 'none') {
+      const ax = X(absX), aw = Math.max(3, absW * k);
+      ctx.fillStyle = mat === 'paper' ? '#ffffff' : mat === 'al' ? '#b8c1cc' : '#4b5563'; ctx.strokeStyle = '#6c7888'; ctx.lineWidth = 1;
+      rr(ctx, ax, yc - 70, aw, 140, 2); ctx.fill(); ctx.stroke();
+      txt(ctx, absText(), ax, yc - 80, { w: 800, size: 12 });
+    }
+    // particles
+    for (const q of parts) {
+      if (q.s < q.stop) q.s = Math.min(q.stop, q.s + SPEED[q.ty] * dt); else q.fade -= dt * 3;
+      const x = X(0) + Math.cos(q.ang) * q.s * k, y = yc + Math.sin(q.ang) * q.s * k;
+      if (x > w || q.fade <= 0) { q.dead = 1; continue; }
+      ctx.globalAlpha = Math.max(0, q.fade);
+      if (q.ty === 'a') { ctx.fillStyle = '#d9480f'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, TAU); ctx.fill(); }
+      else if (q.ty === 'b') { ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fill(); }
+      else { ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 2; ctx.beginPath(); for (let j = 0; j <= 12; j++) { const u = j - 12, xx = x + Math.cos(q.ang) * u * 1.2, yy = y + Math.sin(q.ang) * u * 1.2 + Math.sin(u * 0.9 + q.ph) * 3; if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); } ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+    parts = parts.filter(q => !q.dead);
+    // source
+    ctx.fillStyle = '#39415f'; rr(ctx, X(0) - 74, yc - 34, 74, 68, 8); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(X(0) - 37, yc, 18, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1b2340';
+    for (const a of [-90, 30, 150]) { const q = a * Math.PI / 180; ctx.beginPath(); ctx.moveTo(X(0) - 37 + 5 * Math.cos(q - 0.52), yc + 5 * Math.sin(q - 0.52)); ctx.arc(X(0) - 37, yc, 15, q - 0.52, q + 0.52); ctx.arc(X(0) - 37, yc, 5, q + 0.52, q - 0.52, true); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(X(0) - 37, yc, 3, 0, TAU); ctx.fill();
+    txt(ctx, src.id === 'none' ? 'no source' : src.mys ? src.name.replace('Mystery source', 'source') : src.name.split(' ')[0] + ' source', X(0) - 37, yc + 52, { al: 'center', w: 700, size: 12 });
+    // GM tube
+    const gx = X(d);
+    ctx.fillStyle = '#aeb8c4'; ctx.strokeStyle = '#6c7888'; ctx.lineWidth = 1.5; rr(ctx, gx, yc - rH, 120, rH * 2, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; rr(ctx, gx, yc - rH, 7, rH * 2, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = led > 0 ? '#ffc83d' : '#6c7888'; ctx.beginPath(); ctx.arc(gx + 100, yc, 6, 0, TAU); ctx.fill(); led = Math.max(0, led - dt * 12);
+    ctx.fillStyle = '#6c7888'; ctx.fillRect(gx + 52, yc + rH, 10, ry - yc - rH);
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(gx, ry); ctx.lineTo(gx - 6, ry - 9); ctx.lineTo(gx + 6, ry - 9); ctx.fill();
+    txt(ctx, 'GM tube', gx + 60, yc - rH - 8, { al: 'center', w: 700, size: 12 });
+    txt(ctx, d.toFixed(1) + ' cm', (X(0) + gx) / 2, ry - 8, { al: 'center', w: 800, size: 13 });
+    // key
+    const ky = h - 14; let kx = 14;
+    for (const [ty, lab] of [['a', 'alpha'], ['b', 'beta'], ['g', 'gamma']]) {
+      if (ty === 'a') { ctx.fillStyle = '#d9480f'; ctx.beginPath(); ctx.arc(kx + 5, ky - 4, 4.5, 0, TAU); ctx.fill(); }
+      else if (ty === 'b') { ctx.fillStyle = C.blue; ctx.beginPath(); ctx.arc(kx + 5, ky - 4, 2.6, 0, TAU); ctx.fill(); }
+      else { ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 2; ctx.beginPath(); for (let j = 0; j <= 10; j++) { const xx = kx + j, yy = ky - 4 + Math.sin(j * 0.9) * 3; if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); } ctx.stroke(); }
+      txt(ctx, lab, kx + 16, ky, { size: 12, w: 600, col: '#4a5272' }); kx += 72;
+    }
+  } };
+})());
+
+/* ---------- 3 Decay equations ---------- */
+stages.push((() => {
+  let lv = 1, cur = null, score = 0, hintN = 0, over = false;
+  const el = { q: $('#eqq'), row: $('#eqrow'), bal: $('#bal3'), fb: $('#eqfb'), sol: $('#eqsol'), sc: $('#eqscore'), ck: $('#eqck'), hint: $('#eqhint') };
+  const ptxt = t => nuc(PART[t][0], zTxt(PART[t][1]), PART[t][2]);
+  const pname = { a: 'an alpha particle', b: 'a beta-minus particle (an electron)', p: 'a beta-plus particle (a positron)', g: 'a gamma ray' };
+  const what = { a: 'The nucleus lost 2 protons and 2 neutrons.', b: 'A neutron turned into a proton (and an electron was given out).', p: 'A proton turned into a neutron (and a positron was given out).', g: 'The nucleus got rid of extra energy. The numbers did not change.' };
+  function make() {
+    const t = lv === 1 ? 'a' : lv === 2 ? 'b' : pick(['a', 'a', 'b', 'b', 'p', 'g']);
+    const [A, Z] = pick(PAR[t]), [dA, dZ] = daughter(t, A, Z), m = t === 'g' ? 'm' : '';
+    cur = { t, A, Z, dA, dZ, m }; hintN = 0; over = false;
+    el.fb.textContent = ''; el.fb.className = 'fb'; el.sol.hidden = true; el.ck.disabled = false; el.hint.disabled = false; el.hint.textContent = 'Hint';
+    const parent = nuc(A + m, Z, sym(Z));
+    if (lv < 4) {
+      el.q.innerHTML = `${ENAME[Z]}-${A}${m} decays by <b>${DNAME[t]}</b> emission${t === 'g' ? ' (the m means the nucleus has extra energy)' : ''}. Fill in the new nucleus to complete the equation.`;
+      const opts = []; for (let z = Math.max(1, dZ - 3); z <= dZ + 3; z++) opts.push(z);
+      el.row.innerHTML = `${parent}<span class="op">→</span><span class="nuc"><span class="az"><input id="inA" inputmode="numeric" aria-label="Nucleon number of the new nucleus" placeholder="A"><input id="inZ" inputmode="numeric" aria-label="Proton number of the new nucleus" placeholder="Z"></span><select id="inS" aria-label="Element symbol"><option value="">?</option>${opts.map(z => `<option value="${z}">${sym(z)}</option>`).join('')}</select></span><span class="op">+</span>${ptxt(t)}`;
+      ['inA', 'inZ'].forEach(id => { $('#' + id).oninput = balance; $('#' + id).onkeydown = e => { if (e.key === 'Enter') check(); }; });
+      balance();
+    } else {
+      el.q.innerHTML = `What type of decay is this?`;
+      el.row.innerHTML = `${parent}<span class="op">→</span>${nuc(dA, dZ, sym(dZ))}<span class="op">+</span><span class="qbox">?</span>`;
+      el.bal.innerHTML = `<div class="row" id="types">${['a', 'b', 'p', 'g'].map(k => `<button class="btn" data-t="${k}">${{ a: 'Alpha, α', b: 'Beta-minus, β<sup>−</sup>', p: 'Beta-plus, β<sup>+</sup>', g: 'Gamma, γ' }[k]}</button>`).join('')}</div>`;
+      el.ck.disabled = true;
+      $$('#types .btn').forEach(b => b.onclick = () => {
+        if (over) return;
+        if (b.dataset.t === t) { b.classList.add('good'); win(); }
+        else { b.classList.add('nope'); b.disabled = true; el.fb.className = 'fb bad'; el.fb.innerHTML = hintFor(); }
+      });
+    }
+  }
+  function hintFor() {
+    const c = cur, dAn = c.dA - c.A, dZn = c.dZ - c.Z;
+    return `Compare the numbers. The nucleon number changed by ${dAn ? '−' + (-dAn) : '0'} and the proton number changed by ${dZn > 0 ? '+' + dZn : dZn < 0 ? '−' + (-dZn) : '0'}. Which particle would do that?`;
+  }
+  function balance() {
+    const c = cur, a = parseNum($('#inA').value), z = parseNum($('#inZ').value), [pA, pZ] = PART[c.t];
+    const row = (lab, left, v, p) => { const ok = isFinite(v) && v + p === left; return `<div>${lab}: ${left} <b>${isFinite(v) ? '=' : '→'}</b> ${isFinite(v) ? v : '?'} + ${p < 0 ? '(−' + (-p) + ')' : p} ${isFinite(v) ? `= ${v + p} <span class="${ok ? 'okk' : 'nok'}">${ok ? '✓ balanced' : '✗ not balanced'}</span>` : ''}</div>`; };
+    el.bal.innerHTML = row('Top numbers (nucleons)', c.A, a, pA) + row('Bottom numbers (protons)', c.Z, z, pZ);
+  }
+  function win() {
+    over = true; score++; el.ck.disabled = true; el.hint.disabled = true;
+    const c = cur;
+    el.fb.className = 'fb ok'; el.fb.textContent = pick(['Correct!', 'Spot on.', 'Balanced!']);
+    el.sol.hidden = false;
+    el.sol.innerHTML = `${nuc(c.A + c.m, c.Z, sym(c.Z), 'sm')} → ${nuc(c.dA, c.dZ, sym(c.dZ), 'sm')} + ${nuc(PART[c.t][0], zTxt(PART[c.t][1]), PART[c.t][2], 'sm')} &nbsp; (${pname[c.t]})<br>
+      Top: ${c.A} = ${c.dA} + ${PART[c.t][0]} ✓ &nbsp;&nbsp; Bottom: ${c.Z} = ${c.dZ} + ${plusZ(PART[c.t][1])} ✓<br>
+      Protons: ${c.Z} → ${c.dZ} &nbsp;·&nbsp; Neutrons: ${c.A - c.Z} → ${c.dA - c.dZ}. ${what[c.t]}`;
+    el.sc.textContent = `${score} correct`;
+    if (score >= 5) star('equations');
+  }
+  function check() {
+    if (over || lv === 4) return;
+    const c = cur, a = parseNum($('#inA').value), z = parseNum($('#inZ').value), s = +$('#inS').value;
+    if (!isFinite(a) || !isFinite(z)) { el.fb.className = 'fb bad'; el.fb.textContent = 'Fill in both numbers first.'; return; }
+    let msg = '';
+    if (a !== c.dA) msg = { a: `An alpha particle carries away 4 nucleons, so the top number goes down by 4: ${c.A} − 4.`, b: 'An electron has nucleon number 0, so the top number does not change.', p: 'A positron has nucleon number 0, so the top number does not change.', g: 'A gamma ray has no mass, so the top number does not change.' }[c.t];
+    else if (z !== c.dZ) msg = { a: `An alpha particle has 2 protons, so the bottom number goes down by 2: ${c.Z} − 2.`, b: `In beta-minus decay a neutron turns into a proton, so the bottom number goes up by 1: ${c.Z} + 1. Check: ${c.Z} = ${c.Z + 1} + (−1).`, p: `In beta-plus decay a proton turns into a neutron, so the bottom number goes down by 1: ${c.Z} − 1.`, g: 'A gamma ray has no charge, so the bottom number does not change.' }[c.t];
+    else if (!s) msg = `Now choose the element symbol. The proton number decides the element: which element has Z = ${c.dZ}?`;
+    else if (s !== c.dZ) msg = `The proton number decides the element. Z = ${c.dZ}, so it must be the element with proton number ${c.dZ}.`;
+    if (msg) { el.fb.className = 'fb bad'; el.fb.innerHTML = msg; } else win();
+  }
+  el.ck.onclick = check;
+  el.hint.onclick = () => {
+    if (over) return;
+    const c = cur;
+    const H = lv === 4 ? [hintFor(), 'Alpha: A − 4, Z − 2. Beta-minus: Z + 1. Beta-plus: Z − 1. Gamma: no change.']
+      : [`The particle given out is ${pname[c.t]}: ${nuc(PART[c.t][0], zTxt(PART[c.t][1]), PART[c.t][2], 'sm')}.`, `Top numbers: ${c.A} = A + ${PART[c.t][0]}. Bottom numbers: ${c.Z} = Z + ${plusZ(PART[c.t][1])}.`, `So A = ${c.dA} and Z = ${c.dZ}. The element with Z = ${c.dZ} is ${sym(c.dZ)}.`];
+    el.fb.className = 'fb'; el.fb.innerHTML = H[Math.min(hintN, H.length - 1)]; hintN++;
+  };
+  $('#eqnext').onclick = make;
+  seg($('#lv3'), l => { lv = +l; make(); });
+  make();
+  return { id: 'equations', name: 'Decay equations' };
+})());
+
+/* ---------- 4 Half-life ---------- */
+stages.push((() => {
+  const cv = $('#cv4'), isoSel = $('#iso4'), tr = $('#t4');
+  let S = ISO[0], N0 = 8e12, plot = 'N', tc = 0, playing = false, secret = false, lv = 1, started = false, L = null;
+  const dots = Array.from({ length: 400 }, () => ({ r: Math.random(), jx: rnd(-0.25, 0.25), jy: rnd(-0.25, 0.25) }));
+  isoSel.innerHTML = ISO.map(I => `<option value="${I.id}">${I.name} (T½ = ${I.T} ${UW[I.u][1]})</option>`).join('') + '<option value="mystery">Mystery sample</option>';
+  const lam = () => 0.693 / (S.T * SEC[S.u]);
+  const tMax = () => 5 * S.T;
+  const Nt = t => N0 * Math.pow(0.5, t / S.T);
+  const tStep = () => niceStep(tMax() / 250);
+  const tFmt = t => `${+t.toFixed(Math.max(0, -Math.floor(Math.log10(tStep()))))} ${S.u}`;
+  function setT(v) { tc = clamp(Math.round(v / tStep()) * tStep(), 0, tMax()); tr.value = Math.round(tc / tMax() * 1000); chips(); }
+  function mystery() { S = { id: 'mystery', name: 'Mystery sample', T: pick([2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8]), u: 'h' }; isoSel.value = 'mystery'; secret = true; }
+  function chips() {
+    const N = Nt(tc), A = lam() * N;
+    $('#r4t').textContent = tFmt(tc);
+    $('#r4n').innerHTML = sf(N); $('#r4a').innerHTML = sf(A) + ' Bq';
+    $('#r4h').textContent = secret ? '?' : fx(tc / S.T, 2);
+    $('#r4T').textContent = secret ? '?' : `${S.T} ${UW[S.u][1]}`;
+    $('#hl4').disabled = secret; $('#math4').disabled = secret;
+    const m = $('#m4'); m.hidden = !$('#math4').checked || secret;
+    if (!m.hidden) {
+      const Ts = S.T * SEC[S.u], l = lam(), ts = tc * SEC[S.u];
+      m.innerHTML = `T<sub>½</sub> = ${S.T} ${UW[S.u][1]} = ${S.T} × ${SECT[S.u]} = ${sf(Ts)} s<br>
+        λ = ${frac('0.693', 'T<sub>½</sub>')} = ${frac('0.693', sf(Ts))} = ${sf(l)} s<sup>−1</sup><br>
+        At t = ${tFmt(tc)} = ${sf(ts)} s: &nbsp; N = N<sub>0</sub>e<sup>−λt</sup> = ${sf(N0, 2)} × e<sup>−${fx(l * ts, 3)}</sup> = ${sf(N)}<br>
+        A = λN = ${sf(l)} × ${sf(N)} = <b>${sf(l * N)} Bq</b>`;
+    }
+  }
+  isoSel.onchange = () => { if (isoSel.value === 'mystery') mystery(); else { S = ISO.find(I => I.id === isoSel.value); secret = false; } playing = false; setT(0); };
+  seg($('#n04'), v => { N0 = +v; chips(); });
+  seg($('#pl4'), v => { plot = v; });
+  tr.oninput = () => { playing = false; setT(tr.value / 1000 * tMax()); };
+  $('#play4').onclick = () => { if (tc >= tMax() - 1e-9) setT(0); playing = !playing; $('#play4').textContent = playing ? 'Pause' : 'Play'; };
+  $('#hl4').onchange = chips; $('#math4').onchange = chips;
+  drag(cv, (q) => { if (!L || q.x < L.x0 - 10) return false; playing = false; $('#play4').textContent = 'Play'; setT((q.x - L.x0) / (L.x1 - L.x0) * tMax()); });
+  const root = $('#q4'); root.innerHTML = quizHTML('New question');
+  function make() {
+    if (lv === 1) {
+      mystery(); plot = 'N'; $$('#pl4 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === 'N')); setT(0);
+      const half = N0 / 2;
+      return { html: 'A mystery sample has been loaded. Use the graph to find its half-life.', pre: 'T<sub>½</sub> =', unit: 'hours', answer: S.T, tol: 0.03,
+        hints: [`At the start, N<sub>0</sub> = ${sf(N0, 2)}. Half of that is ${sf(half, 2)}.`, `Drag the time cursor along the graph until N reads ${sf(half, 2)}.`, 'Read the time at that point. That time is the half-life.'],
+        wrong: [[v => near(v, 2 * S.T, 0.03), 'That is when N has fallen to a quarter. The half-life is when N has halved once.']],
+        solution: `N<sub>0</sub> = ${sf(N0, 2)}, so half is ${sf(half, 2)}. The graph reaches ${sf(half, 2)} at t = <b>${S.T} hours</b>.<br>Check: in another ${S.T} hours it halves again, to ${sf(N0 / 4, 2)}. Every halving takes the same time.` };
+    }
+    return [null, null, G.lamT, G.act, G.decay][lv]();
+  }
+  const quiz = new Quiz(root, { make, onDone(q, ok) { if (lv === 1) { secret = false; chips(); } if (ok) star('halflife'); } });
+  seg($('#lv4'), l => { lv = +l; if (lv !== 1 && secret) { secret = false; S = ISO[0]; isoSel.value = 'tc'; setT(0); } quiz.next(); });
+  setT(0);
+  return { id: 'halflife', name: 'Half-life', tick(dt) {
+    if (playing) { setT(tc + tMax() / 8 * dt + tStep() * 0.5); if (tc >= tMax()) { playing = false; $('#play4').textContent = 'Play'; } }
+    const { ctx, w, h } = prep(cv);
+    const Sz = Math.min(h - 46, w * 0.3), gx = 14, gy = 30, frac0 = Nt(tc) / N0;
+    txt(ctx, secret ? 'Mystery sample' : S.name, gx, 20, { w: 800, size: 14 });
+    ctx.fillStyle = '#f7f9fd'; rr(ctx, gx, gy, Sz, Sz, 12); ctx.fill();
+    const c = Sz / 20;
+    dots.forEach((dd, i) => {
+      const x = gx + ((i % 20) + 0.5 + dd.jx) * c, y = gy + (Math.floor(i / 20) + 0.5 + dd.jy) * c;
+      ctx.fillStyle = dd.r < frac0 ? C.orange : '#cfd5e3'; ctx.beginPath(); ctx.arc(x, y, c * (dd.r < frac0 ? 0.34 : 0.2), 0, TAU); ctx.fill();
+    });
+    txt(ctx, `${pct(frac0)}% still radioactive`, gx, gy + Sz + 18, { size: 12, w: 600, col: '#4a5272' });
+    const g = { x0: gx + Sz + 84, x1: w - 18, y0: 34, y1: h - 48 };
+    L = g; if (g.x1 - g.x0 < 140) return;
+    const isN = plot === 'N', Ymax = isN ? N0 : lam() * N0, e = Math.floor(Math.log10(Ymax)), scl = 10 ** e;
+    const yStep = niceStep(Ymax / scl / 4) * scl;
+    const { X, Y } = axes(ctx, g, { xMax: tMax(), yMax: Math.ceil(Ymax / yStep - 1e-9) * yStep, xStep: niceStep(tMax() / 6), yStep, xLab: `time / ${UW[S.u][1]}`, yLab: isN ? `nuclei left, N / 10${supU(e)}` : `activity, A / 10${supU(e)} Bq`, yFmt: v => String(+(v / scl).toFixed(2)) });
+    const f = t => isN ? Nt(t) : lam() * Nt(t);
+    if ($('#hl4').checked && !secret) {
+      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      for (let n = 1; n <= 4; n++) {
+        const xx = X(n * S.T), yy = Y(f(n * S.T)); ctx.strokeStyle = 'rgba(201,71,29,.7)';
+        line(ctx, g.x0, yy, xx, yy); line(ctx, xx, yy, xx, g.y1);
+        txt(ctx, n === 1 ? 'T½' : n + 'T½', xx, g.y1 - 6, { al: 'center', size: 12, w: 800, col: '#b43d15' });
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 200; i++) { const t = tMax() * i / 200; if (i) ctx.lineTo(X(t), Y(f(t))); else ctx.moveTo(X(t), Y(f(t))); } ctx.stroke();
+    const xc = X(tc), yv = f(tc), yc = Y(yv);
+    ctx.strokeStyle = C.orange; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); line(ctx, xc, g.y0, xc, g.y1); line(ctx, g.x0, yc, xc, yc); ctx.setLineDash([]);
+    ctx.fillStyle = C.orange; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(xc, yc, 7, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(xc, g.y1, 9, 0, TAU); ctx.fill(); ctx.stroke();
+    pill(ctx, `◀  t = ${tFmt(tc)}   ${isN ? 'N' : 'A'} = ${sfU(yv)}${isN ? '' : ' Bq'}  ▶`, xc, g.y0 - 8, g.x0 - 60, w - 4);
+  } };
+})());
+
+/* ---------- 5 Effective half-life ---------- */
+stages.push((() => {
+  const cv = $('#cv5'), tr = $('#t5');
+  let Tp = 6, Tb = 24, tc = 0, playing = false, L = null;
+  const Te = () => 1 / (1 / Tp + 1 / Tb);
+  const tMax = () => Math.max(6, Math.ceil(2.5 * Math.max(Tp, Tb) / 6) * 6);
+  const dots = Array.from({ length: 220 }, () => { const a = Math.random() * TAU, r = Math.sqrt(Math.random()); return { tD: -Math.log2(Math.random() || 1e-9), tB: -Math.log2(Math.random() || 1e-9), u: Math.cos(a) * r, v: Math.sin(a) * r, bx: Math.random(), by: Math.random() }; });
+  const flow = new StepFlow($('#steps5'), { id: 'ef', onChange: chips, onAll: () => star('effective'),
+    given: () => `<table class="given" style="max-width:30rem"><tr><th>Given data</th><th></th></tr><tr><th>Physical half-life, T<sub>p</sub></th><td>${Tp} hours</td></tr><tr><th>Biological half-life, T<sub>b</sub></th><td>${Tb} hours</td></tr></table>`,
+    steps: () => {
+      const a = 1 / Tp, b = 1 / Tb, s = a + b, te = 1 / s, sr = Number(fx(a, 3)) + Number(fx(b, 3));
+      return [
+        { k: 'a', t: 'Work out 1 ÷ T<sub>p</sub>', sum: `${fx(a, 3)} h<sup>−1</sup>`, eq: `${frac('1', 'T<sub>p</sub>')} = 1 ÷ ${Tp}`, note: 'This is how much of the tracer decays each hour, as a rate.',
+          work: `1 ÷ ${Tp} = <span class="ans">${fx(a, 3)} h<sup>−1</sup></span>`, pre: '1/T<sub>p</sub> =', unit: 'h<sup>−1</sup>', ok: x => near(x, a, 0.012), bad: x => near(x, Tp) ? 'Work out 1 ÷ T<sub>p</sub>, not T<sub>p</sub> itself.' : null },
+        { k: 'b', t: 'Work out 1 ÷ T<sub>b</sub>', sum: `${fx(b, 3)} h<sup>−1</sup>`, eq: `${frac('1', 'T<sub>b</sub>')} = 1 ÷ ${Tb}`, note: 'This is the rate at which the body removes the tracer.',
+          work: `1 ÷ ${Tb} = <span class="ans">${fx(b, 3)} h<sup>−1</sup></span>`, pre: '1/T<sub>b</sub> =', unit: 'h<sup>−1</sup>', ok: x => near(x, b, 0.012), bad: x => near(x, Tb) ? 'Work out 1 ÷ T<sub>b</sub>, not T<sub>b</sub> itself.' : null },
+        { k: 's', t: 'Add them to get 1 ÷ T<sub>e</sub>', sum: `${fx(s, 3)} h<sup>−1</sup>`,
+          intro: '<div class="explain"><p><b>Why add?</b> The tracer is being lost in two ways at the same time, so the two rates of loss add together.</p></div>',
+          eq: `${frac('1', 'T<sub>e</sub>')} = ${frac('1', 'T<sub>p</sub>')} + ${frac('1', 'T<sub>b</sub>')}`, note: 'Use your answers from steps 1 and 2.',
+          work: `${frac('1', 'T<sub>e</sub>')} = ${fx(a, 3)} + ${fx(b, 3)} = <span class="ans">${fx(s, 3)} h<sup>−1</sup></span>`, pre: '1/T<sub>e</sub> =', unit: 'h<sup>−1</sup>',
+          ok: x => near(x, s, 0.015) || near(x, sr, 0.015), bad: x => near(x, Tp + Tb, 0.01) ? 'Add the 1 ÷ T values from steps 1 and 2, not the half-lives themselves.' : near(x, te, 0.02) ? 'That is T<sub>e</sub> itself, well done, but this step wants 1/T<sub>e</sub>. Type the sum first.' : null },
+        { k: 'e', t: 'Flip it to find T<sub>e</sub>', sum: `T<sub>e</sub> = ${fx(te, 3)} h`, eq: `T<sub>e</sub> = 1 ÷ ${frac('1', 'T<sub>e</sub>')}`, note: 'Do not stop at 1/T<sub>e</sub>. This last step is the one most people forget.',
+          work: `T<sub>e</sub> = 1 ÷ ${fx(s, 3)} = <span class="ans">T<sub>e</sub> = ${fx(te, 3)} hours</span><br>Check: ${fx(te, 3)} h is shorter than both T<sub>p</sub> = ${Tp} h and T<sub>b</sub> = ${Tb} h ✓`,
+          pre: 'T<sub>e</sub> =', unit: 'hours', ok: x => near(x, te, 0.02) || near(x, 1 / sr, 0.02),
+          bad: x => near(x, s, 0.02) ? 'That is 1/T<sub>e</sub>. Now do 1 ÷ that number.' : near(x, Tp + Tb, 0.01) ? 'Half-lives do not add. Use your answer to step 3.' : x > Math.min(Tp, Tb) ? 'T<sub>e</sub> must be shorter than both T<sub>p</sub> and T<sub>b</sub>. Check your working.' : null }
+      ];
+    } });
+  function setT(v) { tc = clamp(v, 0, tMax()); tr.value = Math.round(tc / tMax() * 1000); chips(); }
+  function chips() {
+    $('#tp5o').textContent = Tp.toFixed(1) + ' h'; $('#tb5o').textContent = Tb.toFixed(1) + ' h';
+    $('#r5t').textContent = fx(tc, 3) === '0' ? '0 h' : fx(tc, 3) + ' h';
+    $('#r5l').textContent = pct(Math.pow(0.5, tc / Te())) + '%';
+    $('#r5e').innerHTML = flow.known('e') ? fx(Te(), 3) + ' h' : '? (work it out below)';
+  }
+  function changed() { playing = false; $('#play5').textContent = 'Play'; setT(0); flow.reset(); chips(); }
+  $('#tp5').oninput = e => { Tp = +e.target.value; changed(); };
+  $('#tb5').oninput = e => { Tb = +e.target.value; changed(); };
+  $('#rnd5').onclick = () => { Tp = pick([2, 3, 4, 6, 8, 12, 24]); Tb = pick([3, 4, 6, 8, 12, 18, 24, 36, 48].filter(x => x !== Tp)); $('#tp5').value = Tp; $('#tb5').value = Tb; changed(); };
+  tr.oninput = () => { playing = false; $('#play5').textContent = 'Play'; setT(tr.value / 1000 * tMax()); };
+  $('#play5').onclick = () => { if (tc >= tMax() - 1e-9) setT(0); playing = !playing; $('#play5').textContent = playing ? 'Pause' : 'Play'; };
+  seg($('#mode5'), m => { flow.setMode(m); chips(); });
+  drag(cv, (q) => { if (!L || q.x < L.x0 - 10) return false; playing = false; $('#play5').textContent = 'Play'; setT((q.x - L.x0) / (L.x1 - L.x0) * tMax()); });
+  flow.reset(); chips();
+  MCQ($('#mcq5'), [
+    { q: 'Why is the effective half-life always shorter than both the physical and the biological half-life?', opts: ['Because the tracer is being lost in two ways at the same time', 'Because the body speeds up radioactive decay', 'Because the half-lives are added together'], a: 0, why: 'Decay and removal by the body both happen at once, so the tracer disappears faster than either would on its own.' },
+    { q: 'A tracer has T<sub>p</sub> = 6 hours and T<sub>b</sub> = 6 hours. What is its effective half-life?', opts: ['12 hours', '6 hours', '3 hours'], a: 2, why: '1/T<sub>e</sub> = 1/6 + 1/6 = 2/6, so T<sub>e</sub> = 3 hours.' },
+    { q: 'Which half-life depends on how quickly the patient\'s body gets rid of the substance?', opts: ['Physical half-life', 'Biological half-life', 'Effective half-life'], a: 1, why: 'The biological half-life is the time for the body to remove half of the substance, for example in urine.' }
+  ]);
+  return { id: 'effective', name: 'Effective half-life', tick(dt) {
+    if (playing) { setT(tc + tMax() / 9 * dt); if (tc >= tMax()) { playing = false; $('#play5').textContent = 'Play'; } }
+    const { ctx, w, h } = prep(cv);
+    const P = Math.min(w * 0.32, h * 0.8), cx = 14 + P / 2;
+    // patient
+    ctx.fillStyle = '#f9d5c7'; ctx.strokeStyle = '#d9a597'; ctx.lineWidth = 2;
+    const bx = cx, by = h * 0.45, brx = P * 0.3, bry = h * 0.24, hr = h * 0.075;
+    ctx.beginPath(); ctx.arc(cx, by - bry - hr * 0.75, hr, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(bx, by, brx, bry, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    const kx = cx - P * 0.22, ky = h * 0.74, kw = P * 0.44, kh = h * 0.18;
+    ctx.fillStyle = '#eef3ff'; ctx.strokeStyle = '#8aa0d6'; rr(ctx, kx, ky, kw, kh, 8); ctx.fill(); ctx.stroke();
+    txt(ctx, 'removed by the body', cx, ky + kh + 16, { al: 'center', size: 12, w: 600, col: '#1f4fd1' });
+    ctx.strokeStyle = '#8aa0d6'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); line(ctx, cx, by + bry, cx, ky); ctx.setLineDash([]);
+    const sT = tc / Tp, sB = tc / Tb; let inBody = 0, dec = 0, rem = 0;
+    for (const d of dots) {
+      if (d.tB * Tb <= tc && d.tB * Tb < d.tD * Tp) { rem++; ctx.fillStyle = 'rgba(47,107,255,.7)'; ctx.beginPath(); ctx.arc(kx + 6 + d.bx * (kw - 12), ky + 6 + d.by * (kh - 12), 2.6, 0, TAU); ctx.fill(); continue; }
+      const x = bx + d.u * brx * 0.9, y = by + d.v * bry * 0.9;
+      if (d.tD * Tp <= tc) { dec++; ctx.fillStyle = '#b9b0aa'; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU); ctx.fill(); }
+      else { inBody++; ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(x, y, 3.4, 0, TAU); ctx.fill(); }
+    }
+    txt(ctx, 'orange = radioactive tracer still in the body', 14, h - 22 > ky + kh + 30 ? h - 8 : h - 4, { size: 11, w: 500, col: '#4a5272' });
+    txt(ctx, 'grey = decayed (no longer radioactive)', 14, 18, { size: 11, w: 600, col: '#7a6f69' });
+    // graph
+    const g = { x0: 14 + P + 76, x1: w - 18, y0: 34, y1: h - 48 };
+    L = g; if (g.x1 - g.x0 < 140) return;
+    const tm = tMax(), { X, Y } = axes(ctx, g, { xMax: tm, yMax: 100, xStep: niceStep(tm / 6), yStep: 25, xLab: 'time / hours', yLab: 'tracer left / %' });
+    ctx.strokeStyle = 'rgba(27,35,64,.25)'; ctx.setLineDash([3, 4]); line(ctx, g.x0, Y(50), g.x1, Y(50)); ctx.setLineDash([]);
+    txt(ctx, 'half', g.x1 - 4, Y(50) - 5, { al: 'right', size: 11, w: 700, col: '#4a5272' });
+    const curve = (T, col, lw, dash) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); for (let i = 0; i <= 200; i++) { const t = tm * i / 200, y = Y(100 * Math.pow(0.5, t / T)); if (i) ctx.lineTo(X(t), y); else ctx.moveTo(X(t), y); } ctx.stroke(); ctx.setLineDash([]); };
+    curve(Tp, '#c9471d', 2.5, [8, 5]); curve(Tb, '#1f4fd1', 2.5, [3, 4]); curve(Te(), C.ink, 3.5);
+    const lg = [['#c9471d', [8, 5], 'decay only (physical)'], ['#1f4fd1', [3, 4], 'body removal only (biological)'], [C.ink, [], 'both together (effective)']];
+    lg.forEach(([col, dash, lab], i) => { const yy = g.y0 + 14 + i * 18, xx = g.x1 - 230; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash(dash); line(ctx, xx, yy - 4, xx + 26, yy - 4); ctx.setLineDash([]); txt(ctx, lab, xx + 32, yy, { size: 12, w: 600, col }); });
+    const xc = X(tc), yv = 100 * Math.pow(0.5, tc / Te()), yc = Y(yv);
+    ctx.strokeStyle = C.orange; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); line(ctx, xc, g.y0, xc, g.y1); ctx.setLineDash([]);
+    ctx.fillStyle = C.orange; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(xc, yc, 7, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(xc, g.y1, 9, 0, TAU); ctx.fill(); ctx.stroke();
+    pill(ctx, `◀  t = ${fx(tc, 3) === '0' ? '0' : fx(tc, 3)} h   ${pct(yv / 100)}% left  ▶`, xc, g.y0 - 8, g.x0 - 60, w - 4);
+  } };
+})());
+
+/* ---------- 6 Exam practice ---------- */
+stages.push((() => {
+  const TOP = { All: Object.keys(G), Equations: ['eqn'], Activity: ['act'], 'Half-life': ['lamT', 'halves'], 'Decay e<sup>−λt</sup>': ['decay'], Effective: ['eff', 'effB'] };
+  let topic = 'All', last = null, score = 0, streak = 0, started = false;
+  const tr = $('#top6'); tr.innerHTML = Object.keys(TOP).map((t, i) => `<button data-l="${t}" aria-pressed="${i === 0}">${t}</button>`).join('');
+  const root = $('#q6'); root.innerHTML = quizHTML('Next question');
+  function make() { const list = TOP[topic], opts = list.length > 1 ? list.filter(k => k !== last) : list; last = pick(opts); return G[last](); }
+  const quiz = new Quiz(root, { make, onDone(q, ok) { if (ok) { score++; streak++; } else streak = 0; $('#sc6').textContent = score; $('#st6').textContent = streak; if (score >= 5) star('practice'); } });
+  seg(tr, t => { topic = t; quiz.next(); });
+  return { id: 'practice', name: 'Exam practice', enter() { if (!started) { started = true; quiz.next(); } } };
+})());
+
+
+/* ---------- navigation and main loop ---------- */
+const nav = $('#nav');
+let active = -1;
+function paintNav() {
+  const GRP = { 0: 'Lesson 1', 3: 'Lesson 2', 5: 'Practice' };
+  nav.innerHTML = stages.map((s, i) => `${GRP[i] ? `<span class="grp">${GRP[i]}</span>` : ''}<button data-i="${i}" aria-current="${i === active}"><i>${i + 1}</i>${s.name}${prog[s.id] ? '<span class="st" aria-label="star earned">★</span>' : ''}</button>`).join('');
+  $$('button', nav).forEach(b => b.onclick = () => show(+b.dataset.i));
+  $('#starCount').textContent = `★ ${stages.filter(s => prog[s.id]).length} / ${stages.length}`;
+}
+function show(i) {
+  active = i;
+  document.body.dataset.stage = stages[i].id;
+  $$('.stage').forEach((el, k) => { el.hidden = k !== i; });
+  paintNav();
+  if (stages[i].enter) stages[i].enter();
+  try { history.replaceState(null, '', '#' + stages[i].id); } catch (e) {}
+  const cur = $('button[aria-current="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+$('#resetAll').onclick = () => { prog = {}; save(); paintNav(); };
+let lastT = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const s = stages[active], cvs = $$('.stage')[active] && $('canvas', $$('.stage')[active]);
+  if (s && s.tick && cvs && cvs.clientWidth > 120 && cvs.clientHeight > 80) s.tick(dt);
+  requestAnimationFrame(loop);
+}
+const start = Math.max(0, stages.findIndex(s => '#' + s.id === location.hash));
+show(start);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha, Beta or Gamma Lab – Simboo</title>
+<meta name="description" content="IGCSE Physics practical simulation: use a Geiger–Müller tube, distances and absorbers to identify alpha, beta and gamma sources.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+/* Layout idea: a lab bench on top (apparatus, then counter + controls), the task sheet beside it,
+   and the lab book (results table + graph) underneath. The dark counter with amber digits is the one loud element. */
+:root{
+  --bg:#f4f6fb; --panel:#FFFFFF; --ink:#1b2340; --ink-2:#4a5272; --line:#dfe4f1; --soft:#f7f9fd;
+  --accent:#ff7a45; --accent-ink:#1b2340;
+  --action:#1b2340; --action-ink:#FFFFFF; --action-soft:#eef1f9;
+  --good:#0f7a55; --good-soft:#dff5ea; --bad:#b3261e; --bad-soft:#fde7e5;
+  --instrument:#0e1530; --digits:#7df9c1; --instrument-ink:#c9d0e6;
+  --metal:#aeb8c4; --metal-dark:#6c7888; --lead:#4b5563; --paper:#FFFFFF;
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --r:16px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 48px;display:flex;flex-direction:column;gap:18px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.eyebrow{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:22px;height:8px;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--accent) 0 5px,var(--ink) 5px 10px)}
+h1{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.01em;margin-top:4px}
+.lede{color:var(--ink-2);max-width:62ch;margin-top:6px}
+.top-tools{display:flex;gap:8px;align-items:center}
+
+/* generic pieces */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.2}
+.btn:hover{border-color:var(--action)}
+.btn.primary{background:var(--action);color:var(--action-ink);border-color:var(--action)}
+.btn.small{padding:5px 9px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.label{font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+
+/* main grid */
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.data{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1020px){.main,.data{grid-template-columns:minmax(0,1fr)}}
+
+/* bench */
+.lab{padding:16px;display:flex;flex-direction:column;gap:14px}
+.bench-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 6px 0;overflow-x:auto}
+#bench{display:block;width:100%;min-width:600px;height:auto}
+#bench text{font-family:var(--font-body);fill:var(--ink-2);font-size:13px}
+#bench .dim line{stroke:var(--ink-2);stroke-width:1.2}
+#bench .dim .ext{stroke-dasharray:3 3;opacity:.7}
+#bench #dimText{fill:var(--ink);font-weight:700;font-size:15px}
+#bench .ruler{fill:var(--accent);opacity:.9}
+#bench .tick{stroke:var(--accent-ink);stroke-width:1}
+#bench .ticknum{fill:var(--accent-ink);font-size:11px;font-weight:700}
+#bench .benchline{stroke:var(--line);stroke-width:2}
+#bench .shield{fill:var(--lead)}
+#bench .aperture{fill:var(--instrument)}
+#bench .stand{fill:var(--metal-dark)}
+#bench .tre-bg{fill:var(--accent)}
+#bench .tre{fill:#1A1400}
+#bench .empty{fill:none;stroke:var(--metal-dark);stroke-width:2;stroke-dasharray:6 5}
+#bench .tube{fill:var(--metal);stroke:var(--metal-dark);stroke-width:1.5}
+#bench .window{fill:var(--panel);stroke:var(--metal-dark);stroke-width:1.5}
+#bench .cable{fill:none;stroke:var(--metal-dark);stroke-width:4;stroke-linecap:round}
+#bench .pointer{fill:var(--ink)}
+#bench #led{fill:var(--metal-dark)}
+#bench #led.on{fill:var(--digits)}
+#bench .abs-paper{fill:var(--paper);stroke:var(--metal-dark);stroke-width:.8}
+#bench .abs-al{fill:var(--metal);stroke:var(--metal-dark);stroke-width:1}
+#bench .abs-lead{fill:var(--lead);stroke:var(--ink);stroke-width:1}
+#bench #absLabel{fill:var(--ink);font-weight:700}
+
+.rig{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:720px){.rig{grid-template-columns:minmax(0,1fr)}}
+
+/* counter instrument */
+.counter{background:var(--instrument);color:var(--instrument-ink);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--instrument)}
+.counter .label{color:var(--instrument-ink)}
+.screen{background:#05080C;border-radius:8px;padding:8px 12px 10px;border:1px solid #2A3545}
+.digits{font-family:var(--font-mono);font-weight:600;font-size:46px;line-height:1.05;color:var(--digits);text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.screen-row{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono);font-size:13px;color:var(--instrument-ink)}
+.screen-row b{color:var(--digits);font-weight:600}
+.bar{height:4px;background:#2A3545;border-radius:2px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--digits)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1 1 auto;min-width:0;border:0;background:transparent;padding:7px 5px;cursor:pointer;font-weight:700;font-size:13.5px;white-space:nowrap;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--action);color:var(--action-ink)}
+.counter .seg{border-color:#2A3545;background:transparent}
+.counter .seg button{color:var(--instrument-ink);border-left-color:#2A3545}
+.counter .seg button[aria-pressed="true"]{background:var(--instrument-ink);color:var(--instrument)}
+.start{border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-family:var(--font-display);font-weight:800;font-size:18px;padding:12px;cursor:pointer;letter-spacing:.02em}
+.start:hover{filter:brightness(1.07)}
+.start[disabled]{opacity:.65;cursor:progress}
+
+/* controls */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.controls{display:flex;flex-direction:column;gap:14px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl-val{font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.2;text-align:left}
+.chip small{display:block;font-weight:400;font-size:12px;color:var(--ink-2)}
+.chip:hover{border-color:var(--action)}
+.chip[aria-pressed="true"]{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.chip.letter{min-width:40px;text-align:center}
+.src-groups{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.src-groups .glabel{font-size:13px;color:var(--ink-2)}
+@media (max-width:460px){.src-groups{grid-template-columns:1fr}}
+.slider-row{display:flex;align-items:center;gap:8px}
+.slider-row input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--action);height:28px}
+.step{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:18px;line-height:1}
+.step:hover{border-color:var(--action)}
+.note{font-size:13px;color:var(--ink-2);min-height:1.2em}
+fieldset[disabled] .chip,fieldset[disabled] .seg button,fieldset[disabled] .step{cursor:not-allowed;opacity:.6}
+
+/* task sheet */
+.tasks{display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:1 0 auto;border:0;background:transparent;padding:12px 5px 10px;cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:13.5px;color:var(--ink-2);border-bottom:3px solid transparent;white-space:nowrap}
+.tab .n{display:inline-block;font-family:var(--font-mono);font-size:12px;margin-right:4px;opacity:.8}
+.rules{list-style:none;padding:0!important;gap:8px!important}
+.rules li{border-left:4px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 12px}
+.rules b{display:block}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel{padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel[hidden]{display:none}
+.panel h2{font-size:20px}
+.panel ol,.panel ul{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+.status{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:14px;align-self:flex-start}
+.status .dot{width:9px;height:9px;border-radius:50%;background:var(--metal-dark)}
+.status.done{background:var(--good-soft);border-color:transparent}
+.status.done .dot{background:var(--good)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--soft)}
+summary{cursor:pointer;font-weight:700}
+details ol{margin-top:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--font-display);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);font-weight:700;white-space:nowrap}
+td.r,th.r{text-align:right}
+.scroll td{white-space:nowrap}
+.scroll th{white-space:normal;line-height:1.25;vertical-align:bottom}
+select{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 6px;max-width:100%;font-size:14px}
+select.right{border-color:var(--good);background:var(--good-soft)}
+select.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{font-size:14px;min-height:1.3em}
+.fb.ok{color:var(--good);font-weight:700}
+.fb.no{color:var(--bad)}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* mystery cards */
+.mys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.mcard.right{border-color:var(--good);background:var(--good-soft)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mhead h3{font-size:16px}
+.picks{display:flex;gap:6px;flex-wrap:wrap}
+.pick{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px;background:var(--panel)}
+.mfb{min-height:0}
+.mfb:empty{display:none}
+.picks .btn{margin-left:auto}
+.pick input{accent-color:var(--action);width:16px;height:16px;margin:0}
+
+/* questions */
+.q{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:0}
+.q p{font-weight:700}
+.q label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:3px 0}
+.q input{accent-color:var(--action);margin-top:4px}
+
+/* lab book */
+.book{padding:16px;display:flex;flex-direction:column;gap:12px}
+.book-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.book-head h2{font-size:20px}
+#plotSeg{flex:1 1 300px;max-width:380px}
+.scroll{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.scroll table th{position:sticky;top:0;background:var(--soft);z-index:1}
+.empty-row td{color:var(--ink-2);padding:22px 12px;text-align:center}
+.x{border:0;background:transparent;cursor:pointer;color:var(--ink-2);font-size:16px;line-height:1;padding:4px 6px;border-radius:6px}
+.x:hover{color:var(--bad);background:var(--bad-soft)}
+.chart-box{position:relative}
+#chart{display:block;width:100%;height:auto}
+#chart text{font-family:var(--font-body);fill:var(--ink-2);font-size:12px}
+#chart .grid{stroke:var(--ink-2);stroke-width:.8;opacity:.4}
+#chart .minor{stroke:var(--ink-2);stroke-width:.5;opacity:.2}
+#chart .axis{stroke:var(--ink-2);stroke-width:1}
+#chart .pt{fill:var(--action);stroke:var(--panel);stroke-width:2}
+#chart .hit{fill:transparent;cursor:pointer}
+#chart .bgline{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:5 4}
+#chart .axt{fill:var(--ink);font-size:13px}
+#chart .msg{fill:var(--ink-2);font-size:14px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:5px 8px;border-radius:6px;transform:translate(-50%,-130%);white-space:nowrap;z-index:2}
+.tip[hidden]{display:none}
+.cap{font-size:14px;color:var(--ink-2)}
+
+/* Simboo house style */
+.sbar{display:flex;align-items:center;gap:.9rem;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.sbar .brand{display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.2rem}
+.sbar .brand b{color:#c9471d}
+.sbar .boo{width:40px;height:40px}
+.sbar .sbar-t{font-weight:700;font-size:1.2rem;flex:1}
+.sbar .sbar-tag{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#eef1f9;border-radius:999px;padding:.25rem .7rem}
+.eyebrow::before{background:repeating-linear-gradient(-45deg,var(--accent) 0 5px,var(--ink) 5px 10px)}
+.card{border-radius:18px;box-shadow:0 1px 2px rgba(27,35,64,.07)}
+.btn,.chip,.step{border:2px solid var(--ink);border-radius:12px;min-height:40px}
+.btn:hover,.chip:hover,.step:hover{border-color:var(--ink);background:#eef1f9}
+.btn.primary{background:#c9471d;border-color:#c9471d;color:#fff}
+.btn.primary:hover{background:#a93a16}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{border:2px solid var(--ink);border-radius:12px}
+.seg button{border-left:2px solid var(--ink);min-height:40px}
+.counter .seg{border-color:#39415f}.counter .seg button{border-left-color:#39415f}
+.start{background:#c9471d;color:#fff;border-radius:12px}
+.tab[aria-selected="true"]{border-bottom-color:#c9471d}
+#bench .ruler{fill:#ffd166}
+#bench .tick{stroke:#3d2f00}#bench .ticknum{fill:#3d2f00}
+#bench .tre-bg{fill:#ffd166}
+#bench #led.on{fill:#ffc83d}
+#chart .pt{fill:#c9471d}
+select{border:2px solid var(--ink);border-radius:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="boo" viewBox="0 0 240 240">
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#ff7a45" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(-22)"/>
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#2f6bff" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(22)"/>
+<path d="M60 120 C60 62 92 36 120 36 C148 36 180 62 180 120 L180 196 Q170 212 160 196 Q150 180 140 196 Q130 212 120 196 Q110 180 100 196 Q90 212 80 196 Q70 180 60 196 Z" fill="#fff" stroke="#1b2340" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="102" cy="104" rx="10" ry="13" fill="#1b2340"/><ellipse cx="138" cy="104" rx="10" ry="13" fill="#1b2340"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#ff7a45" stroke-width="8" transform="translate(120 128) rotate(-22)"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#2f6bff" stroke-width="8" transform="translate(120 128) rotate(22)"/>
+<circle cx="20" cy="168" r="14" fill="#ff7a45" stroke="#1b2340" stroke-width="5"/><circle cx="220" cy="168" r="14" fill="#2f6bff" stroke="#1b2340" stroke-width="5"/>
+</symbol>
+</svg>
+<header class="sbar"><a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a><span class="sbar-t">Alpha, Beta or Gamma Lab</span><span class="sbar-tag">IGCSE Physics</span></header>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Radioactivity practical</div>
+      <h1>Alpha, beta or gamma?</h1>
+      <p class="lede">Use the Geiger–Müller tube and counter to find out what each source emits. Change the distance, add absorbers, and see what happens to the count rate.</p>
+    </div>
+    <div class="top-tools">
+      <button class="btn" id="soundBtn" type="button" aria-pressed="false">Clicks: off</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- ================= LAB ================= -->
+    <section class="card lab" aria-label="Lab bench">
+      <div class="bench-box">
+        <svg id="bench" viewBox="0 0 880 240" role="img" aria-labelledby="benchDesc">
+          <desc id="benchDesc">Apparatus</desc>
+          <g class="dim">
+            <line class="ext" x1="120" y1="24" x2="120" y2="82"/>
+            <line class="ext" id="dimExt" x1="210" y1="24" x2="210" y2="98"/>
+            <line id="dimLine" x1="120" y1="32" x2="210" y2="32"/>
+            <text id="dimText" x="165" y="22" text-anchor="middle">3.0 cm</text>
+          </g>
+          <rect class="ruler" x="112" y="180" width="616" height="24" rx="3"/>
+          <g id="ticks"></g>
+          <line class="benchline" x1="0" y1="205" x2="880" y2="205"/>
+          <g id="srcG">
+            <rect class="stand" x="68" y="156" width="16" height="24"/>
+            <g id="srcFull">
+              <rect class="shield" x="32" y="84" width="88" height="72" rx="6"/>
+              <rect class="aperture" x="110" y="110" width="10" height="20"/>
+              <circle class="tre-bg" cx="72" cy="120" r="22"/>
+              <g id="trefoil" transform="translate(72,120)"></g>
+            </g>
+            <rect id="srcEmpty" class="empty" x="33" y="85" width="86" height="70" rx="6"/>
+          </g>
+          <text id="srcLabel" x="76" y="227" text-anchor="middle">Source</text>
+          <g id="absG"></g>
+          <text id="absLabel" x="150" y="58" text-anchor="start"></text>
+          <g id="detG" transform="translate(210,0)">
+            <path class="cable" d="M120 120 C150 120 146 205 176 205"/>
+            <rect class="stand" x="54" y="140" width="10" height="34"/>
+            <rect class="stand" x="-2" y="172" width="84" height="9" rx="3"/>
+            <rect class="tube" x="0" y="100" width="120" height="40" rx="8"/>
+            <rect class="window" x="0" y="100" width="8" height="40" rx="3"/>
+            <circle id="led" cx="102" cy="120" r="5"/>
+            <path class="pointer" d="M0 181 l-6 -9 h12 z"/>
+            <text x="60" y="227" text-anchor="middle">GM tube</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="rig">
+        <div class="counter" aria-label="Counter">
+          <div class="label">Counter</div>
+          <div class="screen">
+            <div class="digits" id="digits" aria-live="off">0</div>
+            <div class="bar"><i id="bar"></i></div>
+          </div>
+          <div class="screen-row"><span>Time</span><b id="timeOut">0 / 30 s</b></div>
+          <div class="screen-row"><span>Count rate</span><b id="rateOut">–</b></div>
+          <div class="seg" id="timeSeg" role="group" aria-label="Counting time">
+            <button type="button" data-t="10" id="t10">10 s</button>
+            <button type="button" data-t="30" id="t30">30 s</button>
+            <button type="button" data-t="60" id="t60">60 s</button>
+            <button type="button" data-t="100" id="t100">100 s</button>
+          </div>
+          <button class="start" id="startBtn" type="button">Start count</button>
+        </div>
+
+        <fieldset class="controls" id="controls">
+          <div class="ctl">
+            <div class="label">Source</div>
+            <div class="src-groups" id="srcGroups"></div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head"><label class="label" for="dist">Distance from source to GM tube</label><span class="ctl-val" id="distVal">3.0 cm</span></div>
+            <div class="slider-row">
+              <button type="button" class="step" id="distDown" aria-label="Move the GM tube 0.5 cm closer">−</button>
+              <input type="range" id="dist" min="0" max="20" step="0.5" value="3">
+              <button type="button" class="step" id="distUp" aria-label="Move the GM tube 0.5 cm further away">+</button>
+            </div>
+            <div class="note" id="distNote"></div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head"><span class="label">Absorber</span><span class="ctl-val" id="absVal">Air, 3.0 cm</span></div>
+            <div class="seg" id="matSeg" role="group" aria-label="Absorber material">
+              <button type="button" data-m="none" id="m-none">Air</button>
+              <button type="button" data-m="paper" id="m-paper">Paper</button>
+              <button type="button" data-m="al" id="m-al">Aluminium</button>
+              <button type="button" data-m="lead" id="m-lead">Lead</button>
+            </div>
+            <div class="slider-row" id="thickRow">
+              <button type="button" class="step" id="thickDown" aria-label="Less absorber">−</button>
+              <input type="range" id="thick" min="1" max="10" step="1" value="1" aria-label="Absorber thickness">
+              <button type="button" class="step" id="thickUp" aria-label="More absorber">+</button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- ================= TASKS ================= -->
+    <section class="card tasks" aria-label="Tasks">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-safe" aria-controls="p-safe" aria-selected="true"><span class="n">1</span>Safety</button>
+        <button class="tab" role="tab" id="tab-bg" aria-controls="p-bg" aria-selected="false"><span class="n">2</span>Background</button>
+        <button class="tab" role="tab" id="tab-known" aria-controls="p-known" aria-selected="false"><span class="n">3</span>Known</button>
+        <button class="tab" role="tab" id="tab-mys" aria-controls="p-mys" aria-selected="false"><span class="n">4</span>Mystery</button>
+        <button class="tab" role="tab" id="tab-q" aria-controls="p-q" aria-selected="false"><span class="n">5</span>Questions</button>
+      </div>
+
+      <div class="panel" id="p-safe" role="tabpanel" aria-labelledby="tab-safe">
+        <h2>Working safely with sources</h2>
+        <p>Alpha, beta and gamma are <b>ionising radiation</b>. They can damage living cells and the DNA inside them. Damaged DNA can cause mutations, which may lead to cancer. In a real lab these rules keep the dose you receive as small as possible.</p>
+        <ul class="rules">
+          <li><b>Keep your distance.</b> Handle sources with long tongs, never with fingers. Hold them at arm's length and point them away from people.</li>
+          <li><b>Keep the time short.</b> Take the source out only when you are ready to count, and put it away as soon as you finish.</li>
+          <li><b>Use shielding.</b> Store sources in a lead-lined box, and keep them there whenever they are not in use.</li>
+          <li><b>Avoid contamination.</b> No eating or drinking in the lab, and wash your hands afterwards.</li>
+        </ul>
+        <p>Distance, time and shielding are what you are about to measure. As you work, notice how quickly the count rate falls as the GM tube moves away, and which absorbers cut it down.</p>
+        <p class="cap">In school, your teacher handles the sources. You can use this simulation freely because nothing here is radioactive.</p>
+      </div>
+
+      <div class="panel" id="p-bg" role="tabpanel" aria-labelledby="tab-bg" hidden>
+        <h2>Measure the background</h2>
+        <p>There is always a little radiation around us, from rocks, the air and space. The counter picks this up even with no source on the bench, so measure it first.</p>
+        <ol>
+          <li>Choose <b>No source</b>.</li>
+          <li>Set the counting time to <b>60 s</b> and press <b>Start count</b>.</li>
+          <li>Repeat until you have three background counts.</li>
+        </ol>
+        <div class="status" id="bgStatus"><span class="dot"></span><span id="bgText">Background not measured yet</span></div>
+        <p>Once you have a background count, the lab book works out a <b>corrected count rate</b> for every reading:</p>
+        <p><b>corrected count rate = count rate − background count rate</b></p>
+        <p class="cap">The simulation runs faster than real life. A 60 s count takes about 4 seconds and a 100 s count about 5.</p>
+      </div>
+
+      <div class="panel" id="p-known" role="tabpanel" aria-labelledby="tab-known" hidden>
+        <h2>Test the known sources</h2>
+        <p>Find out how alpha, beta and gamma radiation each behave. Do both tests for all three labelled sources.</p>
+        <ol>
+          <li><b>Range in air.</b> Set the absorber to Air. Record the count rate at 0, 1, 2, 3, 4, 5, 6, 8, 10, 15 and 20 cm.</li>
+          <li><b>Absorbers.</b> Put the GM tube at 3 cm. Record the count rate with air only, then with paper, then aluminium, then lead. Try a few thicknesses of each.</li>
+        </ol>
+        <p>The graph under the bench follows the test you are doing. Then complete this summary.</p>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Radiation</th><th>Range in air</th><th>Stopped by</th></tr></thead>
+            <tbody id="sumBody"></tbody>
+          </table>
+        </div>
+        <div class="row-actions"><button class="btn primary" id="sumCheck" type="button">Check summary</button><span class="fb" id="sumFb" role="status"></span></div>
+      </div>
+
+      <div class="panel" id="p-mys" role="tabpanel" aria-labelledby="tab-mys" hidden>
+        <h2>Identify the mystery sources</h2>
+        <p>Sources A to F are unlabelled. Each one emits <b>one or two</b> types of radiation. Use the bench to decide which, then tick your answer and check it.</p>
+        <details>
+          <summary>Need a method?</summary>
+          <ol>
+            <li>Put the GM tube at 3 cm with the absorber set to Air and record the count rate.</li>
+            <li>Add one sheet of paper. A big drop means alpha was reaching the tube.</li>
+            <li>Swap the paper for 5 mm of aluminium. A further drop means beta was getting through the paper.</li>
+            <li>If the count rate is still above background, gamma is getting through. Swap to lead to check that it falls.</li>
+          </ol>
+        </details>
+        <div class="status" id="mysStatus"><span class="dot"></span><span id="mysText">0 of 6 identified</span></div>
+        <div class="mys" id="mysCards"></div>
+      </div>
+
+      <div class="panel" id="p-q" role="tabpanel" aria-labelledby="tab-q" hidden>
+        <h2>Check your understanding</h2>
+        <div id="qList"></div>
+        <div class="row-actions"><button class="btn primary" id="qCheck" type="button">Check answers</button><span class="fb" id="qFb" role="status"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= LAB BOOK ================= -->
+  <div class="data">
+    <section class="card book" aria-label="Results table">
+      <div class="book-head">
+        <h2>Lab book</h2>
+        <div class="row-actions">
+          <span class="fb" id="copyFb" role="status"></span>
+          <button class="btn small" id="copyBtn" type="button">Copy table</button>
+          <span id="clearWrap"><button class="btn small" id="clearBtn" type="button">Clear all</button></span>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th>Source</th><th class="r">Distance<br>(cm)</th><th>Absorber</th><th class="r">Time<br>(s)</th><th class="r">Count</th><th class="r">Count rate<br>(counts/s)</th><th class="r">Corrected<br>(counts/s)</th><th><span class="sr" hidden>Remove</span></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="cap">Newest reading first. A corrected count rate close to zero, even slightly below it, means nothing from the source is reaching the GM tube.</p>
+    </section>
+
+    <section class="card book" aria-label="Graph">
+      <div class="book-head">
+        <h2>Graph</h2>
+        <div class="seg" id="plotSeg" role="group" aria-label="What to plot">
+          <button type="button" data-p="dist" id="pl-dist">Air</button>
+          <button type="button" data-p="paper" id="pl-paper">Paper</button>
+          <button type="button" data-p="al" id="pl-al">Aluminium</button>
+          <button type="button" data-p="lead" id="pl-lead">Lead</button>
+        </div>
+      </div>
+      <p class="cap" id="chartCap"></p>
+      <div class="chart-box">
+        <svg id="chart" viewBox="0 0 520 320" role="img" aria-label="Graph of count rate"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/*MODEL-START*/
+// Count-rate model. Distances in cm. Thickness: paper in sheets, aluminium and lead in mm.
+const BACKGROUND = 0.4;          // counts per second
+const WINDOW_R = 1.2;            // GM tube window radius, cm
+const SOURCES = [
+  {id:'none',  name:'No source',    group:'bg',      a:0,   b:0,   g:0},
+  {id:'alpha', name:'Alpha source', sub:'americium-241', group:'known', a:600, b:0,   g:0},
+  {id:'beta',  name:'Beta source',  sub:'strontium-90',  group:'known', a:0,   b:600, g:0},
+  {id:'gamma', name:'Gamma source', sub:'cobalt-60',     group:'known', a:0,   b:0,   g:300},
+  {id:'A', name:'Source A', group:'mystery', a:0,   b:450, g:260},
+  {id:'B', name:'Source B', group:'mystery', a:520, b:0,   g:0},
+  {id:'C', name:'Source C', group:'mystery', a:600, b:0,   g:300},
+  {id:'D', name:'Source D', group:'mystery', a:0,   b:0,   g:380},
+  {id:'E', name:'Source E', group:'mystery', a:500, b:500, g:0},
+  {id:'F', name:'Source F', group:'mystery', a:0,   b:700, g:0}
+];
+// Fraction of the source's emissions that enter the tube window (solid angle of a disc).
+function geometry(d){ return 0.5*(1 - d/Math.sqrt(d*d + WINDOW_R*WINDOW_R)); }
+// Fraction of each radiation type that gets through an absorber.
+function transmission(type, mat, t){
+  if(mat==='none') return 1;
+  if(type==='a') return 0;                                   // any solid absorber stops alpha
+  if(type==='b'){
+    if(mat==='paper') return Math.pow(0.966, t);              // a few % lost per sheet
+    if(mat==='al') return t>=4 ? 0 : Math.exp(-Math.LN2*t/0.6)*(1-Math.pow(t/4,4)); // gone by about 3 to 4 mm
+    return 0;                                                 // 2 mm or more of lead
+  }
+  if(mat==='paper') return 1;
+  if(mat==='al') return Math.exp(-0.015*t);                   // cobalt-60 gamma: about 7% lost in 5 mm
+  return Math.exp(-0.065*t);                                  // lead half-thickness about 11 mm
+}
+// Count rate due to the source alone (counts per second), before background is added.
+function sourceRate(s, d, mat, t){
+  const airAlpha = 1/(1+Math.exp((d-4.2)/0.25));              // alpha range in air about 4 cm
+  const airBeta  = Math.exp(-d/100);
+  return geometry(d)*( s.a*airAlpha*transmission('a',mat,t)
+                     + s.b*airBeta *transmission('b',mat,t)
+                     + s.g*          transmission('g',mat,t) );
+}
+function poisson(l){
+  if(l<=0) return 0;
+  if(l<30){ const L=Math.exp(-l); let k=0,p=1; do{k++; p*=Math.random();}while(p>L); return k-1; }
+  const u=1-Math.random(), v=Math.random();
+  return Math.max(0, Math.round(l + Math.sqrt(l)*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)));
+}
+/*MODEL-END*/
+
+const MATS = {
+  paper:{name:'Paper',     min:1,   max:10, step:1,   def:1,  cm:t=>t*0.01, txt:t=>t+(t===1?' sheet':' sheets'), axis:'Paper (number of sheets)', ticks:[0,2,4,6,8,10], minor:1},
+  al:   {name:'Aluminium', min:0.5, max:10, step:0.5, def:2,  cm:t=>t/10,   txt:t=>t+' mm', axis:'Aluminium thickness (mm)', ticks:[0,2,4,6,8,10], minor:1},
+  lead: {name:'Lead',      min:2,   max:24, step:2,   def:10, cm:t=>t/10,   txt:t=>t+' mm', axis:'Lead thickness (mm)', ticks:[0,6,12,18,24], minor:2}
+};
+const $ = id => document.getElementById(id);
+const srcById = id => SOURCES.find(s=>s.id===id);
+const fmtRate = r => (Math.abs(r)<10 ? r.toFixed(2) : r.toFixed(1));
+const absText = (m,t,d) => m==='none' ? (d>0 ? 'Air, '+d.toFixed(1)+' cm' : 'None (0 cm)') : MATS[m].name+', '+MATS[m].txt(t);
+
+const state = {src:'alpha', d:3, mat:'none', thick:{paper:1,al:2,lead:10}, T:30, plot:'dist', rows:[], nextId:1, picks:{}, solved:{}, tab:'safe', sound:false};
+let running = false, audio = null;
+const STORE = 'abg-lab-v1';
+
+function persistable(){ return {rows:state.rows, nextId:state.nextId, picks:state.picks, solved:state.solved, tab:state.tab}; }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(persistable())); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE)||'{}')||{}; }catch(e){ return {}; } }
+
+/* ---------- background ---------- */
+function background(){
+  let n=0,T=0,k=0;
+  for(const r of state.rows) if(r.src==='none'){ n+=r.n; T+=r.T; k++; }
+  return k ? {rate:n/T, k} : null;
+}
+
+/* ---------- bench drawing ---------- */
+const X0=120, PX=30;
+function drawStatic(){
+  let s='';
+  for(let i=0;i<=20;i++){
+    const x=X0+i*PX, long=i%5===0;
+    s+=`<line class="tick" x1="${x}" y1="180" x2="${x}" y2="${long?190:186}"/>`;
+    if(long) s+=`<text class="ticknum" x="${x}" y="201" text-anchor="middle">${i}</text>`;
+  }
+  $('ticks').innerHTML=s;
+  let t='';
+  for(const a of [-90,30,150]){
+    const p=(ang,r)=>{const q=ang*Math.PI/180; return (r*Math.cos(q)).toFixed(2)+' '+(r*Math.sin(q)).toFixed(2);};
+    t+=`<path class="tre" d="M${p(a-30,6)} L${p(a-30,17)} A17 17 0 0 1 ${p(a+30,17)} L${p(a+30,6)} A6 6 0 0 0 ${p(a-30,6)} Z"/>`;
+  }
+  t+='<circle class="tre" r="3.6"/>';
+  $('trefoil').innerHTML=t;
+}
+function thickNow(){ return state.mat==='none' ? 0 : state.thick[state.mat]; }
+function minDist(){
+  if(state.mat==='none') return 0;
+  return Math.max(1, Math.ceil((MATS[state.mat].cm(thickNow())+0.5)*2-1e-9)/2);
+}
+function drawBench(){
+  const s=srcById(state.src), xw=X0+state.d*PX;
+  $('detG').setAttribute('transform',`translate(${xw},0)`);
+  $('dimLine').setAttribute('x2',xw); $('dimExt').setAttribute('x1',xw); $('dimExt').setAttribute('x2',xw);
+  const dt=$('dimText'); dt.setAttribute('x',Math.max((X0+xw)/2,X0+26)); dt.textContent=state.d.toFixed(1)+' cm';
+  $('srcFull').style.display = s.id==='none' ? 'none' : '';
+  $('srcEmpty').style.display = s.id==='none' ? '' : 'none';
+  $('srcLabel').textContent = s.name;
+  let a='', label='';
+  if(state.mat!=='none'){
+    const t=thickNow(), x=X0+7;
+    if(state.mat==='paper'){
+      for(let i=0;i<t;i++) a+=`<rect class="abs-paper" x="${x+i*2.2}" y="66" width="1.6" height="114"/>`;
+    }else{
+      a=`<rect class="abs-${state.mat}" x="${x}" y="66" width="${Math.max(2,t*3)}" height="114" rx="1.5"/>`;
+    }
+    label=absText(state.mat,t);
+  }
+  $('absG').innerHTML=a;
+  const al=$('absLabel'); al.textContent=label; al.setAttribute('x',X0+4);
+  $('benchDesc').textContent = `${s.name}. GM tube ${state.d.toFixed(1)} cm from the source. Absorber: ${absText(state.mat,thickNow(),state.d)}.`;
+}
+
+/* ---------- controls ---------- */
+function buildSources(){
+  const groups=[['bg','Background'],['known','Known'],['mystery','Mystery']];
+  $('srcGroups').innerHTML = groups.map(([g,label])=>
+    `<span class="glabel">${label}</span><div class="chips">`+
+    SOURCES.filter(s=>s.group===g).map(s=>
+      `<button type="button" class="chip${g==='mystery'?' letter':''}" id="src-${s.id}" data-src="${s.id}" aria-pressed="false"${g==='mystery'?` aria-label="${s.name}"`:''}>${g==='mystery'?s.id:s.name}${s.sub?`<small>${s.sub}</small>`:''}</button>`
+    ).join('')+'</div>').join('');
+}
+function renderControls(){
+  document.querySelectorAll('[data-src]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.src===state.src));
+  document.querySelectorAll('#matSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.m===state.mat));
+  document.querySelectorAll('#timeSeg button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.t===state.T));
+  document.querySelectorAll('#plotSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.p===state.plot));
+  const md=minDist();
+  $('dist').min=md; $('dist').value=state.d; $('distVal').textContent=state.d.toFixed(1)+' cm';
+  $('distNote').textContent = md>0 ? `This absorber needs at least ${md.toFixed(1)} cm between the source and the GM tube.` : '';
+  const row=$('thickRow'), th=$('thick');
+  if(state.mat==='none'){ th.min=0; th.max=20; th.step=0.5; th.value=state.d; }   // thickness of air = distance
+  else{ const m=MATS[state.mat]; th.min=m.min; th.max=m.max; th.step=m.step; th.value=state.thick[state.mat]; }
+  $('absVal').textContent=absText(state.mat,thickNow(),state.d);
+}
+function changed(){            // any change to the set-up
+  const md=minDist(); if(state.d<md) state.d=md;
+  resetCounter(); renderControls(); drawBench(); drawChart();
+}
+function setDist(v){ state.d=Math.min(20,Math.max(minDist(),Math.round(v*2)/2)); changed(); }
+function setThick(v){ const m=MATS[state.mat]; if(!m) return setDist(v); state.thick[state.mat]=Math.min(m.max,Math.max(m.min,Math.round(v/m.step)*m.step)); changed(); }
+function setMat(m){ state.mat=m; state.plot = m==='none' ? 'dist' : m; changed(); }
+function setSrc(id){ state.src=id; changed(); }
+
+/* ---------- counter ---------- */
+function resetCounter(){
+  $('digits').textContent='0'; $('bar').style.width='0'; $('rateOut').textContent='–';
+  $('timeOut').textContent='0 / '+state.T+' s';
+}
+function click(k){
+  const led=$('led'); led.classList.add('on'); setTimeout(()=>led.classList.remove('on'),60);
+  if(!state.sound||!audio) return;
+  try{
+    const n=Math.min(k,4), now=audio.currentTime;
+    for(let i=0;i<n;i++){
+      const o=audio.createOscillator(), g=audio.createGain(), t=now+i*0.012+Math.random()*0.008;
+      o.type='square'; o.frequency.value=1700; g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.012);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+0.02);
+    }
+  }catch(e){}
+}
+function startCount(){
+  if(running) return;
+  const s=srcById(state.src), T=state.T, mat=state.mat, t=thickNow(), d=state.d;
+  const rate=sourceRate(s,d,mat,t)+BACKGROUND;
+  const realMs = T===10 ? 1500 : T===30 ? 2600 : T===60 ? 4000 : 5000;
+  running=true; $('controls').disabled=true; $('startBtn').disabled=true; $('startBtn').textContent='Counting…';
+  document.querySelectorAll('#timeSeg button').forEach(b=>b.disabled=true);
+  $('rateOut').textContent='–';
+  let n=0, sim=0; const t0=performance.now();
+  function frame(now){
+    const target=Math.min(T,(now-t0)/realMs*T), dt=target-sim;
+    if(dt>0){ const k=poisson(rate*dt); n+=k; sim=target; if(k) click(k); }
+    $('digits').textContent=n; $('bar').style.width=(sim/T*100)+'%';
+    $('timeOut').textContent=Math.floor(sim)+' / '+T+' s';
+    if(sim<T) requestAnimationFrame(frame); else finish();
+  }
+  function finish(){
+    running=false; $('controls').disabled=false; $('startBtn').disabled=false; $('startBtn').textContent='Start count';
+    document.querySelectorAll('#timeSeg button').forEach(b=>b.disabled=false);
+    $('timeOut').textContent=T+' / '+T+' s'; $('rateOut').textContent=fmtRate(n/T)+' counts/s';
+    state.rows.push({id:state.nextId++, src:s.id, d, mat, t, T, n});
+    save(); renderRows(); renderBg(); drawChart();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- lab book ---------- */
+function renderRows(){
+  const bg=background(), tb=$('rows');
+  if(!state.rows.length){ tb.innerHTML='<tr class="empty-row"><td colspan="8">No readings yet. Set up the bench and press Start count.</td></tr>'; return; }
+  tb.innerHTML=state.rows.slice().reverse().map(r=>{
+    const rate=r.n/r.T, corr = (bg && r.src!=='none') ? fmtRate(rate-bg.rate) : '–';
+    return `<tr><td>${srcById(r.src).name}</td><td class="r num">${r.d.toFixed(1)}</td><td>${absText(r.mat,r.t,r.d)}</td><td class="r num">${r.T}</td><td class="r num">${r.n}</td><td class="r num">${fmtRate(rate)}</td><td class="r num">${corr}</td><td><button type="button" class="x" data-del="${r.id}" aria-label="Remove this reading">×</button></td></tr>`;
+  }).join('');
+}
+function renderBg(){
+  const bg=background(), el=$('bgStatus');
+  el.classList.toggle('done',!!bg);
+  $('bgText').textContent = bg ? `Background: ${bg.rate.toFixed(2)} counts/s (mean of ${bg.k} count${bg.k===1?'':'s'})` : 'Background not measured yet';
+}
+function tableTSV(){
+  const bg=background();
+  const head=['Source','Distance (cm)','Absorber','Time (s)','Count','Count rate (counts/s)','Corrected (counts/s)'];
+  const lines=state.rows.map(r=>{ const rate=r.n/r.T;
+    return [srcById(r.src).name, r.d.toFixed(1), absText(r.mat,r.t,r.d), r.T, r.n, fmtRate(rate), (bg&&r.src!=='none')?fmtRate(rate-bg.rate):''].join('\t'); });
+  return [head.join('\t')].concat(lines).join('\n');
+}
+
+/* ---------- graph ---------- */
+function niceStep(v){ const p=Math.pow(10,Math.floor(Math.log10(v))); for(const m of [1,2,5,10]) if(m*p>=v) return m*p; return 10*p; }
+function drawChart(){
+  const s=srcById(state.src), mode=state.plot, bg=background();
+  let pts, xmax, xticks, xminor, xlabel, cap;
+  if(mode==='dist'){
+    pts=state.rows.filter(r=>r.src===s.id&&r.mat==='none').map(r=>({x:r.d,y:r.n/r.T,l:`${r.d.toFixed(1)} cm: ${fmtRate(r.n/r.T)} counts/s`}));
+    xmax=20; xticks=[0,5,10,15,20]; xminor=1; xlabel='Distance through air (cm)'; cap=`${s.name}, air only`;
+  }else{
+    const m=MATS[mode];
+    pts=state.rows.filter(r=>r.src===s.id&&r.d===state.d&&(r.mat===mode||r.mat==='none'))
+      .map(r=>{const x=r.mat==='none'?0:r.t; return {x,y:r.n/r.T,l:`${r.mat==='none'?'Air only':m.txt(r.t)}: ${fmtRate(r.n/r.T)} counts/s`};});
+    xmax=m.max; xticks=m.ticks; xminor=m.minor; xlabel=m.axis; cap=`${s.name}, GM tube at ${state.d.toFixed(1)} cm`;
+  }
+  $('chartCap').textContent=cap+(bg?'. The dashed line is your background count rate.':'');
+  const W=520,H=320,L=56,R=16,T=16,B=48, pw=W-L-R, ph=H-T-B;
+  const ymaxData=Math.max(4, ...pts.map(p=>p.y), bg?bg.rate:0);
+  const step=niceStep(ymaxData*1.05/4), ymax=step*4;
+  const X=x=>L+x/xmax*pw, Y=y=>T+ph-y/ymax*ph;
+  let g='';
+  for(let i=1;i<20;i++){ if(i%5===0) continue; const y=Y(i*step/5); g+=`<line class="minor" x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/>`; }
+  for(let v=xminor; v<xmax+1e-9; v+=xminor){ if(xticks.includes(+v.toFixed(3))) continue; const x=X(v); g+=`<line class="minor" x1="${x}" y1="${T}" x2="${x}" y2="${T+ph}"/>`; }
+  for(const t of xticks){ if(t===0) continue; const x=X(t); g+=`<line class="grid" x1="${x}" y1="${T}" x2="${x}" y2="${T+ph}"/>`; }
+  g+=`<line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${T+ph}"/>`;
+  for(let i=0;i<=4;i++){ const y=Y(i*step); g+=`<line class="grid" x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${+(i*step).toFixed(2)}</text>`; }
+  for(const t of xticks){ const x=X(t); g+=`<line class="axis" x1="${x}" y1="${T+ph}" x2="${x}" y2="${T+ph+5}"/><text x="${x}" y="${T+ph+19}" text-anchor="middle">${t}</text>`; }
+  g+=`<line class="axis" x1="${L}" y1="${T+ph}" x2="${W-R}" y2="${T+ph}"/>`;
+  g+=`<text class="axt" x="${L+pw/2}" y="${H-8}" text-anchor="middle">${xlabel}</text>`;
+  g+=`<text class="axt" transform="translate(14,${T+ph/2}) rotate(-90)" text-anchor="middle">Count rate (counts/s)</text>`;
+  if(bg){ const y=Y(bg.rate); g+=`<line class="bgline" x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/>`; }
+  if(!pts.length) g+=`<text class="msg" x="${L+pw/2}" y="${T+ph/2-8}" text-anchor="middle">No readings for this test yet.</text>`;
+  pts.forEach((p,i)=>{ g+=`<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="5"/><circle class="hit" cx="${X(p.x)}" cy="${Y(p.y)}" r="13" data-i="${i}"><title>${p.l}</title></circle>`; });
+  const svg=$('chart'); svg.innerHTML=g;
+  svg.setAttribute('aria-label',`Graph of count rate against ${xlabel.toLowerCase()} for ${cap}. ${pts.length} reading${pts.length===1?'':'s'}.`);
+  const tip=$('tip'); tip.hidden=true;
+  svg.querySelectorAll('.hit').forEach(c=>{
+    const p=pts[+c.dataset.i];
+    c.addEventListener('pointerenter',()=>{ tip.textContent=p.l; tip.style.left=(X(p.x)/W*100)+'%'; tip.style.top=(Y(p.y)/H*100)+'%'; tip.hidden=false; });
+    c.addEventListener('pointerleave',()=>{ tip.hidden=true; });
+  });
+}
+
+/* ---------- tasks ---------- */
+const TABS=['safe','bg','known','mys','q'];
+function showTab(k){
+  state.tab=k;
+  for(const t of TABS){ $('tab-'+t).setAttribute('aria-selected', t===k); $('p-'+t).hidden = t!==k; }
+}
+const RANGE_OPTS=[['short','About 4 or 5 cm'],['long','More than 20 cm']];
+const STOP_OPTS=[['paper','One sheet of paper'],['al','A few millimetres of aluminium'],['lead','Never fully stopped, only reduced by thick lead']];
+const SUMMARY=[['alpha','Alpha','short','paper'],['beta','Beta','long','al'],['gamma','Gamma','long','lead']];
+function buildSummary(){
+  const opt=o=>'<option value="">Choose…</option>'+o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('sumBody').innerHTML=SUMMARY.map(([id,name])=>
+    `<tr><td><b>${name}</b></td><td><select id="sum-${id}-range" aria-label="${name}: range in air">${opt(RANGE_OPTS)}</select></td><td><select id="sum-${id}-stop" aria-label="${name}: stopped by">${opt(STOP_OPTS)}</select></td></tr>`).join('');
+}
+function checkSummary(){
+  let right=0, blank=0;
+  for(const [id,,rng,stop] of SUMMARY){
+    for(const [key,ans] of [['range',rng],['stop',stop]]){
+      const el=$(`sum-${id}-${key}`); el.classList.remove('right','wrong');
+      if(!el.value){ blank++; continue; }
+      if(el.value===ans){ right++; el.classList.add('right'); } else el.classList.add('wrong');
+    }
+  }
+  const fb=$('sumFb');
+  if(right===6){ fb.className='fb ok'; fb.textContent='All six correct.'; }
+  else{ fb.className='fb no'; fb.textContent = blank ? `${right} of 6 correct so far. Fill in the rest.` : `${right} of 6 correct. Re-test the ones outlined in red.`; }
+}
+const MYSTERY=SOURCES.filter(s=>s.group==='mystery');
+function buildMystery(){
+  $('mysCards').innerHTML=MYSTERY.map(s=>
+    `<div class="mcard" id="mc-${s.id}"><div class="mhead"><h3>${s.name}</h3><button type="button" class="btn small" data-test="${s.id}" id="mt-${s.id}">Put on bench</button></div>
+     <div class="picks">${[['a','Alpha'],['b','Beta'],['g','Gamma']].map(([k,l])=>`<label class="pick"><input type="checkbox" id="mp-${s.id}-${k}" data-pick="${s.id}" data-k="${k}">${l}</label>`).join('')}<button type="button" class="btn small primary" data-check="${s.id}" id="mk-${s.id}">Check</button></div>
+     <span class="fb mfb" id="mf-${s.id}" role="status"></span></div>`).join('');
+}
+function renderMystery(){
+  let done=0;
+  for(const s of MYSTERY){
+    const p=state.picks[s.id]||{};
+    for(const k of ['a','b','g']) $(`mp-${s.id}-${k}`).checked=!!p[k];
+    const ok=!!state.solved[s.id]; if(ok) done++;
+    $('mc-'+s.id).classList.toggle('right',ok);
+    if(ok){ const f=$('mf-'+s.id); f.className='fb mfb ok'; f.textContent='Correct'; }
+  }
+  $('mysText').textContent=`${done} of ${MYSTERY.length} identified`;
+  $('mysStatus').classList.toggle('done',done===MYSTERY.length);
+}
+function checkMystery(id){
+  const s=srcById(id), p=state.picks[id]||{}, t={a:s.a>0,b:s.b>0,g:s.g>0}, f=$('mf-'+id);
+  let msg='';
+  if(!p.a&&!p.b&&!p.g) msg='Tick at least one type first.';
+  else if(t.a&&!p.a) msg='Compare air only with one sheet of paper. What does a big drop tell you?';
+  else if(!t.a&&p.a) msg='Look again at one sheet of paper. Alpha would give a big drop.';
+  else if(t.b&&!p.b) msg='Compare paper with 5 mm of aluminium. Is there a further drop?';
+  else if(!t.b&&p.b) msg='Compare paper with 5 mm of aluminium. Beta would give a clear drop.';
+  else if(t.g&&!p.g) msg='With 5 mm of aluminium in place, is the count rate still well above background?';
+  else if(!t.g&&p.g) msg='With 5 mm of aluminium in place, compare the count rate with background.';
+  state.solved[id] = !msg;
+  if(msg){ f.className='fb mfb no'; f.textContent=msg; }
+  save(); renderMystery();
+}
+const QUESTIONS=[
+  {q:'Why are radioactive sources handled with long tongs?', o:['The sources are too hot to touch','Extra distance greatly reduces the radiation reaching your hand','Tongs absorb gamma radiation'], a:1, why:'The count rate falls quickly with distance, so even a few extra centimetres cuts the dose a lot.'},
+  {q:'Why do you measure the background count rate before testing a source?', o:['So it can be subtracted from every reading','To give the GM tube time to warm up','To check that the source is radioactive'], a:0, why:'Background radiation adds to every count, so you take it away.'},
+  {q:'The count rate from a source falls to background when one sheet of paper is added. What does the source emit?', o:['Beta only','Alpha only','Alpha and gamma'], a:1, why:'Paper stops alpha. Nothing else is getting through, so there is no beta or gamma.'},
+  {q:'Paper makes almost no difference to a source. With 5 mm of aluminium the count rate falls to background. What does the source emit?', o:['Gamma only','Beta and gamma','Beta only'], a:2, why:'Beta passes through paper but not through a few millimetres of aluminium.'},
+  {q:'One sheet of paper cuts the count rate by about two thirds. Aluminium makes little further difference. Thick lead cuts it a lot more. What does the source emit?', o:['Alpha and gamma','Alpha and beta','Beta and gamma'], a:0, why:'The drop with paper shows alpha. What is left gets through aluminium, so it is gamma.'},
+  {q:'Two 10 s counts with nothing changed give 96 and 108. Why are they different?', o:['The source is running out','Radioactive decay is random','The GM tube is faulty'], a:1, why:'Decay is random, so repeat counts vary. Counting for longer, or taking a mean, gives a more reliable count rate.'}
+];
+function buildQuestions(){
+  $('qList').innerHTML=QUESTIONS.map((q,i)=>
+    `<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" id="q${i}-${j}" value="${j}"><span>${o}</span></label>`).join('')}<div class="fb" id="qf${i}"></div></div>`).join('');
+}
+function checkQuestions(){
+  let right=0;
+  QUESTIONS.forEach((q,i)=>{
+    const sel=document.querySelector(`input[name=q${i}]:checked`), f=$('qf'+i);
+    if(!sel){ f.className='fb no'; f.textContent='Not answered yet.'; return; }
+    if(+sel.value===q.a){ right++; f.className='fb ok'; f.textContent='Correct. '+q.why; }
+    else{ f.className='fb no'; f.textContent='Not quite. Have another go.'; }
+  });
+  const fb=$('qFb'); fb.className = right===QUESTIONS.length ? 'fb ok' : 'fb'; fb.textContent=`${right} of ${QUESTIONS.length} correct`;
+}
+
+/* ---------- events ---------- */
+function wire(){
+  $('srcGroups').addEventListener('click',e=>{ const b=e.target.closest('[data-src]'); if(b&&!running) setSrc(b.dataset.src); });
+  $('matSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(b&&!running) setMat(b.dataset.m); });
+  $('timeSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(b&&!running){ state.T=+b.dataset.t; resetCounter(); renderControls(); } });
+  $('plotSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(b){ state.plot=b.dataset.p; renderControls(); drawChart(); } });
+  $('dist').addEventListener('input',e=>setDist(+e.target.value));
+  $('distDown').addEventListener('click',()=>setDist(state.d-0.5));
+  $('distUp').addEventListener('click',()=>setDist(state.d+0.5));
+  $('thick').addEventListener('input',e=>setThick(+e.target.value));
+  $('thickDown').addEventListener('click',()=>state.mat==='none' ? setDist(state.d-0.5) : setThick(thickNow()-MATS[state.mat].step));
+  $('thickUp').addEventListener('click',()=>state.mat==='none' ? setDist(state.d+0.5) : setThick(thickNow()+MATS[state.mat].step));
+  $('startBtn').addEventListener('click',startCount);
+  $('soundBtn').addEventListener('click',()=>{
+    state.sound=!state.sound;
+    if(state.sound&&!audio){ try{ audio=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ state.sound=false; } }
+    if(state.sound&&audio&&audio.state==='suspended'){ audio.resume().catch(()=>{}); }
+    $('soundBtn').setAttribute('aria-pressed',state.sound); $('soundBtn').textContent='Clicks: '+(state.sound?'on':'off');
+  });
+  for(const t of TABS) $('tab-'+t).addEventListener('click',()=>{ showTab(t); save(); });
+  $('rows').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return;
+    state.rows=state.rows.filter(r=>r.id!==+b.dataset.del); save(); renderRows(); renderBg(); drawChart(); });
+  $('copyBtn').addEventListener('click',()=>{
+    const fb=$('copyFb'), fail=()=>{ fb.className='fb no'; fb.textContent='Copy is blocked here. Select the table and copy it by hand.'; };
+    if(!state.rows.length){ fb.className='fb'; fb.textContent='Nothing to copy yet.'; return; }
+    try{ navigator.clipboard.writeText(tableTSV()).then(()=>{ fb.className='fb ok'; fb.textContent='Copied. Paste into a spreadsheet.'; setTimeout(()=>fb.textContent='',4000); },fail); }catch(e){ fail(); }
+  });
+  $('clearWrap').addEventListener('click',e=>{
+    const w=$('clearWrap'), id=e.target.id;
+    const back=()=>{ w.innerHTML='<button class="btn small" id="clearBtn" type="button">Clear all</button>'; };
+    if(id==='clearBtn'){ if(!state.rows.length) return; w.innerHTML='<span class="cap">Delete every reading? </span><button class="btn small" id="clearYes" type="button">Yes, delete</button> <button class="btn small" id="clearNo" type="button">Keep</button>'; }
+    else if(id==='clearYes'){ state.rows=[]; save(); renderRows(); renderBg(); drawChart(); back(); }
+    else if(id==='clearNo'){ back(); }
+  });
+  $('sumCheck').addEventListener('click',checkSummary);
+  $('mysCards').addEventListener('click',e=>{
+    const t=e.target.closest('[data-test]'); if(t&&!running){ setSrc(t.dataset.test); document.querySelector('.lab').scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
+    const c=e.target.closest('[data-check]'); if(c) checkMystery(c.dataset.check);
+  });
+  $('mysCards').addEventListener('change',e=>{
+    const i=e.target.closest('[data-pick]'); if(!i) return; const id=i.dataset.pick;
+    state.picks[id]=state.picks[id]||{}; state.picks[id][i.dataset.k]=i.checked; state.solved[id]=false;
+    const f=$('mf-'+id); f.className='fb mfb'; f.textContent=''; save(); renderMystery();
+  });
+  $('qCheck').addEventListener('click',checkQuestions);
+}
+
+/* ---------- start ---------- */
+function start(data){
+  const saved = (data && data.rows) ? data : load();
+  if(Array.isArray(saved.rows)) state.rows=saved.rows.filter(r=>srcById(r.src)&&typeof r.n==='number');
+  if(saved.nextId) state.nextId=saved.nextId;
+  state.nextId=Math.max(state.nextId, 1+Math.max(0,...state.rows.map(r=>r.id||0)));
+  if(saved.picks) state.picks=saved.picks;
+  if(saved.solved) state.solved=saved.solved;
+  if(TABS.includes(saved.tab)) state.tab=saved.tab;
+  drawStatic(); buildSources(); buildSummary(); buildMystery(); buildQuestions(); wire();
+  showTab(state.tab); resetCounter(); renderControls(); drawBench(); renderRows(); renderBg(); renderMystery(); drawChart();
+}
+if(typeof document!=='undefined'){
+  try{ window.claude?.hot?.snapshot?.(()=>persistable()); }catch(e){}
+  if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
