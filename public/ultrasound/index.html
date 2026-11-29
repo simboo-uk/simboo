@@ -146,6 +146,17 @@ table.given{margin:.2rem 0 .8rem}
 .gauge{max-width:34rem}.gends{max-width:35rem}
 #exam3 .quiz.card{box-shadow:none;padding:0;margin:.4rem 0 0}
 @media (max-width:640px){.acc-body{padding-left:1rem}.field select{min-width:9rem}}
+.acc-body p{margin:.55rem 0;line-height:1.6}
+.acc-body .eqline{margin:.75rem 0;line-height:1.5}
+.acc-body .why{margin:.4rem 0 .6rem}
+.acc-body .fr{margin:.2em .15em}
+.acc-body .work{margin-top:.9rem}
+.acc-body .work>div{margin:.45rem 0}
+.acc-body .ans{line-height:1.5;padding:.25rem .7rem}
+.acc-body .fb{margin:.6rem 0 0}
+.explain{background:#eef3ff;border-radius:12px;padding:.3rem 1rem;margin:.6rem 0 .9rem}
+.explain .eqline{margin:.5rem 0}
+.acc-body .gauge{margin-top:2.6rem}
 footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
 @media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
 </style>
@@ -886,7 +897,9 @@ stages.push((() => {
     return [
       zStep('z1', 1, A, z1), zStep('z2', 2, B, z2),
       { k: 'al', t: 'Find α, the fraction that is reflected', sum: `α = ${alS(v.al)}`,
-        intro: `<p class="why" style="color:var(--ink)"><b>What is α?</b> α (alpha) is the <b>intensity reflection coefficient</b>. It is the fraction of the incoming intensity that is reflected at the boundary: α = ${frac('I<sub>r</sub>', 'I<sub>0</sub>')}. It has no unit and is always between 0 and 1.</p><p class="why" style="color:var(--ink)">You can work it out from the two Z values:</p>`,
+        intro: `<div class="explain"><p><b>What is α?</b> α (alpha) is the <b>intensity reflection coefficient</b>. It is the fraction of the incoming intensity that is reflected at the boundary.</p>
+          <p class="eqline">α = ${frac('I<sub>r</sub>', 'I<sub>0</sub>')} = ${frac('reflected intensity', 'incident intensity')}</p>
+          <p>It has no unit and is always between 0 and 1.</p></div><p>You can work α out from the two Z values:</p>`,
         eq: `α = ${big('(')}${frac('Z<sub>2</sub> − Z<sub>1</sub>', 'Z<sub>2</sub> + Z<sub>1</sub>')}${big(')')}<sup>2</sup>`,
         note: same6 ? 'Use your Z values from steps 1 and 2. Both have × 10<sup>6</sup>, which cancels, so you can use just the front numbers. Work out the fraction first, then square it.'
           : 'Use your Z values from steps 1 and 2. Here the powers of ten are different, so keep them in. Work out the fraction first, then square it.',
@@ -942,7 +955,7 @@ stages.push((() => {
         <div class="acc-body" ${isOpen ? '' : 'hidden'}>${s.intro || ''}<p class="eqline">${s.eq}</p><p class="why">${s.note}</p>
           ${state === 'now' ? `<div class="row tryrow"><label class="q-lab"><span>${s.pre}</span> <input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer for step ${i + 1}"> <span>${s.unit}</span></label>
             <button class="btn primary ck">Check</button><button class="btn sh">Show me</button></div><p class="fb" role="status"></p>`
-          : `${msgs[s.k] ? `<p class="fb ${st[s.k] === 'done' ? 'ok' : ''}">${msgs[s.k]}</p>` : ''}<div class="eqline work">${s.work}</div>${tryM && !last ? '<button class="btn primary nx">Next step</button>' : ''}`}
+          : `${msgs[s.k] ? `<p class="fb ${st[s.k] === 'done' ? 'ok' : ''}">${msgs[s.k]}</p>` : ''}<div class="eqline work">${s.work.split('<br>').map(x => `<div>${x}</div>`).join('')}</div>${tryM && !last ? '<button class="btn primary nx">Next step</button>' : ''}`}
         </div></div>`;
     }).join('') + (tryM ? '<p class="fb" id="prog3" role="status"></p>' : '');
     $$('.acc', root).forEach(el => {
@@ -1192,10 +1205,22 @@ stages.push((() => {
     circle: (x, y) => ell(x, y, 0.5, 0.5, 0.21, 0.2),
     two: (x, y) => ell(x, y, 0.3, 0.38, 0.14, 0.13) || ell(x, y, 0.68, 0.64, 0.17, 0.15),
     bean: (x, y) => ell(x, y, 0.5, 0.48, 0.33, 0.2) && !ell(x, y, 0.5, 0.75, 0.16, 0.15),
-    slope: (x, y) => y > 0.28 + 0.35 * x && y < 0.4 + 0.35 * x,
+    baby: (x, y) => {
+      const X = x * 340, Y = y * 510;   // drawn in pixels of a typical panel so the head looks round
+      const e = (cx, cy, rx, ry, a = 0) => { const dx = X - cx, dy = Y - cy, c = Math.cos(a), s = Math.sin(a), u = dx * c + dy * s, v = -dx * s + dy * c; return (u / rx) ** 2 + (v / ry) ** 2 < 1; };
+      const sac = e(172, 268, 152, 190);
+      const head = e(110, 198, 50, 50);
+      const nose = e(64, 214, 11, 9);
+      const torso = e(188, 272, 80, 46, 0.72);
+      const bum = e(238, 326, 38, 38);
+      const thigh = e(196, 356, 50, 19, -0.12);
+      const foot = e(146, 350, 15, 11);
+      const arm = e(150, 270, 34, 11, 0.5);
+      return sac !== (head || nose || torso || bum || thigh || foot || arm);
+    },
     ghost: (x, y) => { const dx = x - 0.5; if (Math.abs(dx) >= 0.24) return false; if (ell(x, y, 0.41, 0.4, 0.04, 0.05) || ell(x, y, 0.59, 0.4, 0.04, 0.05)) return false; if (y < 0.42) return (dx / 0.24) ** 2 + ((y - 0.42) / 0.24) ** 2 < 1; return y < 0.8 + 0.035 * Math.cos(dx * Math.PI * 12.5); }
   };
-  const NAMES = { circle: 'One round lump', two: 'Two separate lumps', bean: 'A bean shape, like a kidney', slope: 'A slanted layer', ghost: 'A ghost' };
+  const NAMES = { circle: 'One round lump', two: 'Two separate lumps', bean: 'A bean shape, like a kidney', baby: 'A baby in the womb', ghost: 'A ghost' };
   let obj = 'circle', px = 0.05, scanned = new Array(N).fill(null), reveal = false, sweeping = false, L = null;
   function echoes(xn) {
     const f = OBJ[obj], out = []; let prev = false;
