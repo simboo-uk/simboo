@@ -157,6 +157,9 @@ table.given{margin:.2rem 0 .8rem}
 .explain{background:#eef3ff;border-radius:12px;padding:.3rem 1rem;margin:.6rem 0 .9rem}
 .explain .eqline{margin:.5rem 0}
 .acc-body .gauge{margin-top:2.6rem}
+.speed{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--mut)}
+.speed .seg button{padding:.2rem .6rem;min-height:32px;font-size:.85rem}
+@media (max-width:640px){.speed{font-size:0}.speed .seg button{padding:.15rem .45rem}}
 footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
 @media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
 </style>
@@ -177,6 +180,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
 <header class="top">
   <a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a>
   <h1>Ultrasound Lab</h1>
+  <div class="speed">Speed <div class="seg" id="speed" role="group" aria-label="Animation speed"><button data-l="1" aria-pressed="true">1×</button><button data-l="0.5" aria-pressed="false">½×</button></div></div>
   <span class="stars" id="starCount" aria-live="polite"></span>
 </header>
 <nav class="steps" id="nav" aria-label="Steps"></nav>
@@ -1376,9 +1380,12 @@ function show(i) {
   const cur = $('button[aria-current="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 $('#resetAll').onclick = () => { prog = {}; save(); paintNav(); };
-let lastT = 0;
+let lastT = 0, SPEED = 1;
+try { SPEED = +localStorage.getItem('simboo-speed') || 1; } catch (e) {}
+$$('#speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === SPEED)));
+seg($('#speed'), v => { SPEED = +v; try { localStorage.setItem('simboo-speed', v); } catch (e) {} });
 function loop(ts) {
-  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const dt = SPEED * Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
   const s = stages[active], cvs = $$('.stage')[active] && $('canvas', $$('.stage')[active]);
   if (s && s.tick && cvs && cvs.clientWidth > 120 && cvs.clientHeight > 80) s.tick(dt);
   requestAnimationFrame(loop);

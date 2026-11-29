@@ -201,6 +201,11 @@ select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{bord
 .pt .el.par{background:#eef1f9;border-color:#8b93ad}
 .pt .el.sel{border-color:var(--or);background:#fff1e9;box-shadow:0 0 0 2px var(--or2)}
 @media (max-width:640px){.pt .el{width:4.3rem}}
+.key8 .chip{min-width:0}
+.sw{display:inline-block;width:.95rem;height:.95rem;border-radius:4px;vertical-align:-2px;margin-right:.35rem;position:relative}
+.sw-x::after{content:'×';position:absolute;inset:0;font:800 .8rem/0.95rem sans-serif;color:#3b3f4a;text-align:center;font-style:normal}
+.speed{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--mut)}
+.speed .seg button{padding:.2rem .6rem;min-height:32px;font-size:.85rem}
 .caps{margin:.6rem 0 1rem;padding-left:1.6rem;font-size:1.05rem}
 .caps li{margin:.3rem 0;color:#8b93ad}
 .caps li.done{color:var(--mut)}
@@ -214,6 +219,7 @@ select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{bord
 .jobrow p{flex:1 1 18rem;font-size:1.08rem;margin:0}
 table.cand select{min-height:40px;font:inherit;font-size:.9rem;max-width:22rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
 table.cand td,table.cand th{vertical-align:middle}
+@media (max-width:640px){.speed{font-size:0}.speed .seg button{padding:.15rem .45rem}}
 footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
 @media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
 </style>
@@ -235,6 +241,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
 <header class="top">
   <a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a>
   <h1>Radioactivity Lab</h1>
+  <div class="speed">Speed <div class="seg" id="speed" role="group" aria-label="Animation speed"><button data-l="1" aria-pressed="true">1×</button><button data-l="0.5" aria-pressed="false">½×</button></div></div>
   <span class="stars" id="starCount" aria-live="polite"></span>
 </header>
 <nav class="steps" id="nav" aria-label="Steps"></nav>
@@ -437,16 +444,17 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
 <!-- 7 -->
 <section class="stage" id="st-contam" hidden>
   <h2>Irradiation or contamination?</h2>
-  <p class="idea"><b>Irradiation</b> means being exposed to ionising radiation. <b>Contamination</b> means unwanted radioactive material is on or inside something. Glove A has been next to a sealed source. Glove B also had radioactive liquid spilled on it. Move them both away from the source.</p>
-  <canvas class="cv mid" id="cv7" aria-label="A sealed radioactive source, glove A (irradiated) and glove B (contaminated with radioactive droplets), each with a radiation meter."></canvas>
+  <p class="idea"><b>Irradiation</b> means being exposed to ionising radiation. <b>Contamination</b> means unwanted radioactive material is on or inside something. Glove A has been next to a sealed source. Glove B also had radioactive liquid spilled on it. Both gloves are being irradiated. Move them away, then put the source away and compare the gloves.</p>
+  <canvas class="cv mid" id="cv7" aria-label="A sealed radioactive source, glove A and glove B (contaminated with radioactive droplets), each with a radiation meter."></canvas>
   <div class="row">
     <label class="sl">Move the gloves away <input type="range" id="r7" min="0.3" max="5" step="0.1" value="0.4" style="width:min(18rem,55vw)"><output id="r7o">0.4 m</output></label>
     <label class="ck"><input type="checkbox" id="sh7"> Put a lead shield in front of the source</label>
+    <button class="btn primary" id="src7">Put the source away</button>
     <button class="btn" id="wash7">Clean up glove B</button>
   </div>
   <div class="chips">
-    <div class="chip"><span>Glove A (irradiated)</span><b id="ra7"></b></div>
-    <div class="chip"><span>Glove B (contaminated)</span><b id="rb7"></b></div>
+    <div class="chip"><span>Glove A</span><b id="ra7"></b></div>
+    <div class="chip"><span>Glove B</span><b id="rb7"></b></div>
     <div class="chip"><span>Background</span><b>0.5 counts/s</b></div>
   </div>
   <p class="fb" id="fb7" role="status"></p>
@@ -481,12 +489,14 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
       <label class="sl">Dose <input type="range" id="dose8" min="0" max="4" step="1" value="1"><output id="dose8o">Low</output></label>
       <button class="btn primary" id="go8">Expose the tissue</button>
     </div>
-    <canvas class="cv short" id="cv8b" aria-label="A grid of cells after exposure. Blue cells were repaired, grey cells died and purple cells carry a mutation."></canvas>
-    <div class="chips">
-      <div class="chip"><span>Not hit or repaired</span><b id="ok8">–</b></div>
-      <div class="chip"><span>Cell died</span><b id="die8">–</b></div>
-      <div class="chip"><span>Mutation</span><b id="mut8">–</b></div>
+    <div class="chips key8">
+      <div class="chip"><span><i class="sw" style="background:#f9d5c7"></i>Not hit</span><b id="nh8">–</b></div>
+      <div class="chip"><span><i class="sw" style="background:#ffd166"></i>Hit by radiation</span><b style="font-size:.95rem;font-weight:600">flashes yellow</b></div>
+      <div class="chip"><span><i class="sw" style="background:#bcd3ff"></i>Hit, then repaired</span><b id="ok8">–</b></div>
+      <div class="chip"><span><i class="sw sw-x" style="background:#8e929c"></i>Killed</span><b id="die8">–</b></div>
+      <div class="chip"><span><i class="sw" style="background:#9b5cd6"></i>Mutated (survived with changed DNA)</span><b id="mut8">–</b></div>
     </div>
+    <canvas class="cv short" id="cv8b" aria-label="A grid of cells after exposure. Pink cells were not hit, blue cells were repaired, grey crossed cells were killed and purple cells survived with a mutation."></canvas>
     <p class="fb" id="tfb8" role="status"></p>
   </div>
   <div class="card">
@@ -1581,22 +1591,26 @@ function Sorter(root, fb, items, opts, onAll) {
 /* ---------- 7 Irradiation or contamination ---------- */
 stages.push((() => {
   const cv = $('#cv7');
-  let r = 0.4, shield = false, washed = false, rays = [], drops = [], acc = 0, accB = 0, tShow = 1, shown = { a: 0, b: 0 }, time = 0;
+  let r = 0.4, shield = false, washed = false, src = true, rays = [], drops = [], acc = 0, accB = 0, tShow = 1, shown = { a: 0, b: 0 }, time = 0;
   const BG = 0.5, CONT = 45;
-  const irr = () => 60 * (0.3 / r) ** 2 * (shield ? 0.05 : 1);
+  const irr = () => src ? 60 * (0.3 / r) ** 2 * (shield ? 0.05 : 1) : 0;
   const rateA = () => BG + irr(), rateB = () => BG + irr() + (washed ? 0 : CONT);
   function feedback() {
     $('#r7o').textContent = r.toFixed(1) + ' m';
     $('#wash7').textContent = washed ? 'Spill on glove B again' : 'Clean up glove B';
+    $('#src7').textContent = src ? 'Put the source away' : 'Take the source out';
     const f = $('#fb7'); f.className = 'fb';
-    if (washed) f.innerHTML = 'Glove B has been cleaned up. The radioactive material has gone, so glove B no longer carries a source. In a real lab, contaminated gloves are removed and disposed of safely.';
-    else if (r >= 2.5) { f.className = 'fb ok'; f.innerHTML = 'Far from the source, glove A reads only background. It was <b>irradiated</b>, but no radioactive material was transferred to it, so it does not carry a source. Glove B still reads high. It is <b>contaminated</b>, so it carries the source with it.'; star('contam'); }
-    else if (shield) f.innerHTML = 'The shield cuts the radiation reaching glove A. It does not help glove B, because the radioactive material is on the glove itself.';
-    else f.innerHTML = 'Close to the source, both gloves are being irradiated. Now move them away from the source.';
+    if (!src && !washed) { f.className = 'fb ok'; f.innerHTML = 'The source is locked away, so nothing is irradiating glove A any more: it reads background. It was irradiated, but it did not become radioactive. Glove B still reads high. The radioactive droplets on it are still emitting radiation, so it is <b>contaminated</b> and is <b>still being irradiated</b>. Contamination goes wherever the material goes.'; star('contam'); }
+    else if (!src) f.innerHTML = 'Source away and glove B cleaned up: both gloves read background. Neither is being irradiated, and neither carries any radioactive material.';
+    else if (washed) f.innerHTML = 'Glove B has been cleaned up, so now both gloves are only <b>irradiated</b>, by the source. In a real lab, contaminated gloves are removed and disposed of safely. Spill on glove B again, then put the source away.';
+    else if (shield) f.innerHTML = 'The shield cuts the radiation from the source reaching both gloves. It does not help with glove B\'s droplets, because the radioactive material is on the glove itself.';
+    else if (r >= 2.5) f.innerHTML = 'Further away, less radiation from the source reaches the gloves, so both are irradiated less. Glove B still reads much higher, because it carries its own radioactive droplets. Now put the source away.';
+    else f.innerHTML = 'Both gloves are being <b>irradiated</b> by the source. Glove B is also <b>contaminated</b>. Move the gloves away from the source, then put the source away.';
   }
   $('#r7').oninput = e => { r = +e.target.value; tShow = 1; feedback(); };
   $('#sh7').onchange = e => { shield = e.target.checked; tShow = 1; feedback(); };
   $('#wash7').onclick = () => { washed = !washed; tShow = 1; feedback(); };
+  $('#src7').onclick = () => { src = !src; tShow = 1; feedback(); };
   feedback();
   Sorter($('#sortA7'), $('#sfbA7'), [
     ['A glove held near a sealed source', 'irr', 'Correct. Radiation reached it, but no radioactive material was transferred.'],
@@ -1620,7 +1634,7 @@ stages.push((() => {
     rr(ctx, cx - s * 0.42, cy - s * 0.1, s * 0.84, s * 0.75, s * 0.18); ctx.fill(); ctx.stroke();
     for (let i = 0; i < 4; i++) { rr(ctx, cx - s * 0.4 + i * s * 0.21, cy - s * 0.55, s * 0.17, s * 0.55, s * 0.08); ctx.fill(); ctx.stroke(); }
     ctx.save(); ctx.translate(cx - s * 0.42, cy + s * 0.15); ctx.rotate(-0.7); rr(ctx, -s * 0.36, -s * 0.08, s * 0.4, s * 0.17, s * 0.08); ctx.fill(); ctx.stroke(); ctx.restore();
-    txt(ctx, label, cx, cy + s * 0.9, { al: 'center', w: 800, size: 13 });
+    if (label) txt(ctx, label, cx, cy + s * 0.9, { al: 'center', w: 800, size: 13 });
   }
   function meter(ctx, x, y, v) {
     ctx.fillStyle = '#0e1530'; rr(ctx, x, y - 22, 118, 44, 10); ctx.fill();
@@ -1640,6 +1654,7 @@ stages.push((() => {
     txt(ctx, 'distance from the source', X(0.3), ry - 10, { size: 11, w: 600, col: '#4a5272' });
     // rays from the sealed source
     acc += dt * 26;
+    if (!src) acc = 0;
     while (acc > 1) { acc--; const a = rnd(-0.45, 0.45); rays.push({ x: x0 + 30, y: yc, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 1, stop: shield && Math.random() > 0.05 ? x0 + 66 : 1e9, ph: Math.random() * 6 }); }
     if (!washed) { accB += dt * 14; while (accB > 1) { accB--; const a = Math.random() * TAU; drops.push({ x: gx + rnd(-s * 0.3, s * 0.3), y: yB + rnd(-s * 0.2, s * 0.3), vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 1 }); } }
     ctx.lineWidth = 2;
@@ -1653,22 +1668,37 @@ stages.push((() => {
     ctx.globalAlpha = 1;
     rays = rays.filter(q => q.life > 0); drops = drops.filter(q => q.life > 0);
     // source in its holder
-    ctx.fillStyle = '#39415f'; rr(ctx, x0 - 40, yc - 36, 72, 72, 10); ctx.fill();
-    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x0 - 4, yc, 20, 0, TAU); ctx.fill();
-    ctx.fillStyle = C.ink;
-    for (const a of [-90, 30, 150]) { const q = a * Math.PI / 180; ctx.beginPath(); ctx.arc(x0 - 4, yc, 17, q - 0.52, q + 0.52); ctx.arc(x0 - 4, yc, 5, q + 0.52, q - 0.52, true); ctx.fill(); }
-    txt(ctx, 'sealed source', x0 - 4, yc + 54, { al: 'center', w: 700, size: 12 });
+    if (src) {
+      ctx.fillStyle = '#39415f'; rr(ctx, x0 - 40, yc - 36, 72, 72, 10); ctx.fill();
+      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x0 - 4, yc, 20, 0, TAU); ctx.fill();
+      ctx.fillStyle = C.ink;
+      for (const a of [-90, 30, 150]) { const q = a * Math.PI / 180; ctx.beginPath(); ctx.arc(x0 - 4, yc, 17, q - 0.52, q + 0.52); ctx.arc(x0 - 4, yc, 5, q + 0.52, q - 0.52, true); ctx.fill(); }
+      txt(ctx, 'sealed source', x0 - 4, yc + 54, { al: 'center', w: 700, size: 12 });
+    } else {
+      ctx.fillStyle = '#4b5563'; rr(ctx, x0 - 44, yc - 30, 80, 66, 8); ctx.fill(); rr(ctx, x0 - 50, yc - 42, 92, 14, 5); ctx.fill();
+      txt(ctx, 'Pb', x0 - 4, yc + 10, { al: 'center', w: 800, size: 16, col: '#e5e7eb' });
+      txt(ctx, 'source locked away', x0 - 4, yc + 54, { al: 'center', w: 700, size: 12 });
+      txt(ctx, 'in a lead pot', x0 - 4, yc + 70, { al: 'center', w: 600, size: 12, col: '#4a5272' });
+    }
     if (shield) { ctx.fillStyle = '#4b5563'; rr(ctx, x0 + 60, yc - 80, 14, 160, 3); ctx.fill(); txt(ctx, 'lead', x0 + 67, yc - 88, { al: 'center', w: 700, size: 12 }); }
     // gloves
-    glove(ctx, gx, yA, s, 'Glove A');
-    glove(ctx, gx, yB, s, 'Glove B');
+    glove(ctx, gx, yA, s, '');
+    glove(ctx, gx, yB, s, '');
     if (!washed) for (const [dx, dy, rad] of [[-0.2, 0.05, 0.09], [0.12, 0.2, 0.07], [0.02, -0.25, 0.06], [-0.05, 0.38, 0.08], [0.25, -0.05, 0.06]]) {
       ctx.fillStyle = 'rgba(160,230,90,.35)'; ctx.beginPath(); ctx.arc(gx + dx * s, yB + dy * s, rad * s * 2.2, 0, TAU); ctx.fill();
       ctx.fillStyle = '#7ccf3a'; ctx.strokeStyle = '#3f7a15'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(gx + dx * s, yB + dy * s, rad * s, 0, TAU); ctx.fill(); ctx.stroke();
     }
     meter(ctx, gx + s * 0.75, yA, shown.a); meter(ctx, gx + s * 0.75, yB, shown.b);
-    txt(ctx, 'irradiated', gx + s * 0.75 + 59, yA + 36, { al: 'center', size: 11, w: 700, col: '#4a5272' });
-    txt(ctx, washed ? 'cleaned' : 'contaminated', gx + s * 0.75 + 59, yB + 36, { al: 'center', size: 11, w: 700, col: washed ? '#4a5272' : '#3f7a15' });
+    const tags = (x, y, list) => { ctx.font = `800 11px ${FONT}`; let yy = y; for (const [t, col] of list) { const tw = ctx.measureText(t).width + 12; x = Math.min(x, w - tw / 2 - 6); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 1.5; rr(ctx, x - tw / 2, yy - 12, tw, 17, 6); ctx.fill(); ctx.stroke(); txt(ctx, t, x, yy, { al: 'center', size: 11, w: 800, col }); yy += 21; } };
+    const PUR = '#6b2fa8', GRN = '#3f7a15', GRY = '#6b7280', mx = gx + s * 0.75 + 59;
+    const lab = (x, y, t) => { ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(t).width + 12; ctx.fillStyle = 'rgba(255,255,255,.9)'; rr(ctx, x - tw / 2, y - 14, tw, 19, 6); ctx.fill(); txt(ctx, t, x, y, { al: 'center', w: 800, size: 13 }); };
+    lab(gx, yA - s * 0.68, 'Glove A'); lab(gx, yB - s * 0.68, 'Glove B');
+    tags(mx, yA + 38, src ? [['irradiated by the source', PUR]] : [['not irradiated: background only', GRY]]);
+    const tb = [];
+    if (src) tb.push(['irradiated by the source', PUR]);
+    if (!washed) tb.push(['contaminated: its droplets irradiate it', GRN]);
+    if (!tb.length) tb.push(['not irradiated: background only', GRY]);
+    tags(mx, yB + 38, tb);
   } };
 })());
 
@@ -1694,12 +1724,20 @@ stages.push((() => {
     'Some cells die and a few carry mutations.',
     'Many cells die. If enough cells die, the <b>tissue is damaged</b>, for example a skin injury.',
     'Most cells are damaged and die. A large dose to much of the body in a short time can cause <b>radiation sickness</b> and may be fatal.'];
-  let cells = [], lvl = 1, reveal = 0;
+  let cells = [], order = [], lvl = 1, te = 0, done = true;
+  const RATE = 30, FLASH = 0.6;   // cells revealed per second, flash time (s)
   function expose() {
     cells = Array.from({ length: 24 * 6 }, () => { if (Math.random() > HIT[lvl]) return 0; const r = Math.random(); return r < DIE[lvl] ? 2 : r < DIE[lvl] + MUT[lvl] ? 3 : 1; });
-    reveal = 0;
-    $('#ok8').textContent = cells.filter(c => c < 2).length; $('#die8').textContent = cells.filter(c => c === 2).length; $('#mut8').textContent = cells.filter(c => c === 3).length;
-    $('#tfb8').innerHTML = MSG[lvl] + ' <span class="why">(A teaching model, not real data.)</span>';
+    order = Array(cells.length); cells.map((c, i) => i).sort(() => Math.random() - 0.5).forEach((ci, k) => order[ci] = k / RATE);
+    te = 0; done = false;
+    ['#nh8', '#ok8', '#die8', '#mut8'].forEach(q => $(q).textContent = '0');
+    $('#tfb8').innerHTML = 'Exposing…';
+  }
+  function counts(final) {
+    const seen = cells.map((c, i) => te >= order[i] + (c ? FLASH : 0) ? c : -1);
+    $('#nh8').textContent = seen.filter(c => c === 0).length; $('#ok8').textContent = seen.filter(c => c === 1).length;
+    $('#die8').textContent = seen.filter(c => c === 2).length; $('#mut8').textContent = seen.filter(c => c === 3).length;
+    if (final) $('#tfb8').innerHTML = MSG[lvl] + ' <span class="why">(A teaching model, not real data.)</span>';
   }
   $('#dose8').oninput = e => { lvl = +e.target.value; $('#dose8o').textContent = LV[lvl]; };
   $('#go8').onclick = expose;
@@ -1775,16 +1813,19 @@ stages.push((() => {
     // tissue grid
     ({ ctx, w, h } = prep(cvb));
     if (cvb.clientWidth < 50) return;
-    reveal = Math.min(cells.length, reveal + dt * 180);
-    const cols = 24, rows = 6, cw = (w - 16) / cols, ch = (h - 16) / rows, COL = ['#f9d5c7', '#bcd3ff', '#b9bcc6', '#9b5cd6'];
+    if (cells.length && !done) { te += dt; const end = Math.max(...order) + FLASH; counts(te >= end); if (te >= end) done = true; }
+    const cols = 24, rows = 6, cw = (w - 16) / cols, ch = (h - 16) / rows, COL = ['#f9d5c7', '#bcd3ff', '#8e929c', '#9b5cd6'];
     for (let i = 0; i < cols * rows; i++) {
-      const c = i < reveal ? (cells[i] || 0) : 0, x = 8 + (i % cols) * cw, y = 8 + Math.floor(i / cols) * ch;
-      ctx.fillStyle = COL[c]; rr(ctx, x + 1.5, y + 1.5, cw - 3, ch - 3, 5); ctx.fill();
-      ctx.fillStyle = c === 2 ? '#8e929c' : 'rgba(27,35,64,.25)'; ctx.beginPath(); ctx.arc(x + cw / 2, y + ch / 2, Math.min(cw, ch) * 0.14, 0, TAU); ctx.fill();
+      const x = 8 + (i % cols) * cw, y = 8 + Math.floor(i / cols) * ch, c = cells.length ? cells[i] : 0, age = cells.length ? te - order[i] : -1;
+      let col = COL[0], st = 0;
+      if (age >= 0 && c) { if (age < FLASH) { col = '#ffd166'; st = -1; } else { col = COL[c]; st = c; } }
+      ctx.fillStyle = col; rr(ctx, x + 1.5, y + 1.5, cw - 3, ch - 3, 5); ctx.fill();
+      if (st === -1) { ctx.strokeStyle = '#e8a400'; ctx.lineWidth = 2; ctx.stroke(); }
+      const m = Math.min(cw, ch);
+      if (st === 2) { ctx.strokeStyle = '#3b3f4a'; ctx.lineWidth = 2; line(ctx, x + cw / 2 - m * 0.18, y + ch / 2 - m * 0.18, x + cw / 2 + m * 0.18, y + ch / 2 + m * 0.18); line(ctx, x + cw / 2 + m * 0.18, y + ch / 2 - m * 0.18, x + cw / 2 - m * 0.18, y + ch / 2 + m * 0.18); }
+      else { ctx.fillStyle = 'rgba(27,35,64,.3)'; ctx.beginPath(); ctx.arc(x + cw / 2, y + ch / 2, m * 0.14, 0, TAU); ctx.fill(); }
     }
     if (!cells.length) txt(ctx, 'Press “Expose the tissue”', w / 2, h / 2 + 5, { al: 'center', size: 15, w: 800, col: '#7a3d2f' });
-    let kx = 8; const ky = h - 2;
-    for (const [c, lab] of [[0, 'not hit'], [1, 'repaired'], [2, 'died'], [3, 'mutation']]) { ctx.fillStyle = COL[c]; rr(ctx, kx, ky - 10, 12, 10, 3); ctx.fill(); txt(ctx, lab, kx + 16, ky - 1, { size: 11, w: 600, col: '#4a5272' }); kx += 82; }
   } };
 })());
 
@@ -1928,9 +1969,12 @@ function show(i) {
   const cur = $('button[aria-current="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 $('#resetAll').onclick = () => { prog = {}; save(); paintNav(); };
-let lastT = 0;
+let lastT = 0, SPEED = 1;
+try { SPEED = +localStorage.getItem('simboo-speed') || 1; } catch (e) {}
+$$('#speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === SPEED)));
+seg($('#speed'), v => { SPEED = +v; try { localStorage.setItem('simboo-speed', v); } catch (e) {} });
 function loop(ts) {
-  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const dt = SPEED * Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
   const s = stages[active], cvs = $$('.stage')[active] && $('canvas', $$('.stage')[active]);
   if (s && s.tick && cvs && cvs.clientWidth > 120 && cvs.clientHeight > 80) s.tick(dt);
   requestAnimationFrame(loop);
