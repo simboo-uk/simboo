@@ -222,6 +222,9 @@ table.cand td,table.cand th{vertical-align:middle}
 @media (max-width:640px){.speed{font-size:0}.speed .seg button{padding:.15rem .45rem}}
 footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
 @media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
+.cvwrap{overflow-x:auto;border-radius:18px;padding-bottom:6px;margin-top:.6rem}
+.swipe{display:none;font-size:.85rem;color:var(--mut);margin:.2rem 0 0}
+@media (max-width:760px){.cvwrap canvas.cv{min-width:760px;touch-action:pan-x pan-y;aspect-ratio:16/7}.cvwrap canvas.cv.wide{aspect-ratio:2/1}.cvwrap canvas.cv.short{aspect-ratio:16/5}.swipe{display:block}}
 .twod{display:flex;flex-wrap:wrap;gap:2rem}
 .twod figure{margin:0;text-align:center}
 .twod figcaption{font-size:.95rem;color:var(--mut)}
@@ -303,9 +306,10 @@ footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-
     <label class="sl">Number of turns <input type="range" id="n3" min="1" max="14" step="1" value="12" style="width:min(14rem,50vw)"><output id="n3o">12</output></label>
     <button class="btn" id="rev3">Reverse the current</button>
     <label class="ck"><input type="checkbox" id="fe3"> Put an iron core inside</label>
+    <label class="ck"><input type="checkbox" id="hand3" checked> Show the right hand</label>
   </div>
-  <canvas class="cv short" id="cv3a" aria-label="A solenoid seen from the side, with arrows showing the current in the turns and the north and south poles."></canvas>
-  <canvas class="cv mid" id="cv3" style="margin-top:.8rem" aria-label="A slice through the solenoid showing the wires as dots and crosses and the magnetic field lines."></canvas>
+  <canvas class="cv short" id="cv3a" aria-label="A solenoid seen from the side: a coil of wire wound on a tube, with arrows showing the current in the front of each turn, a right hand gripping it, and the north and south poles."></canvas>
+  <canvas class="cv mid" id="cv3" aria-label="A slice through the solenoid showing the wires as dots and crosses and the magnetic field lines."></canvas>
   <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>The bottom picture is a slice through the middle of the solenoid. Each turn cuts the slice twice: once at the top and once at the bottom. <b>Drag the compass</b> inside and outside the coil.</p></div>
   <p class="fb" id="fb3" role="status"></p>
   <div class="card">
@@ -735,14 +739,118 @@ function arrowLine(ctx, x1, y1, x2, y2, col, lw = 4, hs = 12) {
   ctx.strokeStyle = col; ctx.lineWidth = lw; const a = Math.atan2(y2 - y1, x2 - x1);
   line(ctx, x1, y1, x2 - Math.cos(a) * hs * 0.6, y2 - Math.sin(a) * hs * 0.6); head(ctx, x2, y2, a, hs, col);
 }
-function fist(ctx, x, y, s, up) {        // a right hand gripping a vertical wire, thumb along the current
-  ctx.save(); ctx.translate(x, y); if (!up) ctx.rotate(Math.PI);
-  ctx.lineWidth = 2; ctx.strokeStyle = '#8a5a3c'; ctx.fillStyle = '#f4c7a1';
-  rr(ctx, s * 0.55, -s * 0.4, s * 1.7, s * 0.8, s * 0.28); ctx.fill(); ctx.stroke();
-  rr(ctx, s * 0.05, -s * 0.62, s * 0.9, s * 1.2, s * 0.32); ctx.fill(); ctx.stroke();
-  rr(ctx, -s * 0.36, -s * 1.3, s * 0.32, s * 0.9, s * 0.16); ctx.fill(); ctx.stroke();
-  for (let i = 0; i < 4; i++) { rr(ctx, -s * 0.6, -s * 0.5 + i * s * 0.27, s * 1.1, s * 0.25, s * 0.12); ctx.fill(); ctx.stroke(); }
+function tag(ctx, s, x, y, o = {}) {       // text on a white pill, so it never tangles with the drawing
+  const size = o.size || 14, al = o.al || 'left', pad = 8;
+  ctx.font = `${o.w || 800} ${size}px ${FONT}`;
+  const tw = ctx.measureText(s).width, bx = al === 'center' ? x - tw / 2 - pad : al === 'right' ? x - tw - pad : x - pad;
+  ctx.fillStyle = o.bg || 'rgba(255,255,255,.95)'; rr(ctx, bx, y - size - 3, tw + 2 * pad, size + 11, 8); ctx.fill();
+  if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 1.5; ctx.stroke(); }
+  txt(ctx, s, x, y, { al, w: o.w || 800, size, col: o.col });
+  return tw + 2 * pad;
+}
+function headO(ctx, x, y, a, s, col) {     // arrowhead with a white edge, for drawing on top of a wire
+  ctx.beginPath();
+  ctx.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s);
+  ctx.lineTo(x + Math.cos(a + 2.5) * s, y + Math.sin(a + 2.5) * s);
+  ctx.lineTo(x + Math.cos(a - 2.5) * s, y + Math.sin(a - 2.5) * s); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = col; ctx.fill();
+}
+function fieldSym(ctx, x, y, into, r = 7, col = FCOL) {
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  if (into) { const k = r * 0.6; line(ctx, x - k, y - k, x + k, y + k); line(ctx, x + k, y - k, x - k, y + k); }
+  else { ctx.beginPath(); ctx.arc(x, y, r * 0.32, 0, TAU); ctx.fill(); }
+}
+function pole(ctx, x, y, c, r = 18) {
+  ctx.fillStyle = c === 'N' ? '#d7263d' : '#2f6bff'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  txt(ctx, c, x, y + r * 0.38, { al: 'center', w: 800, size: r * 1.1, col: '#fff' });
+}
+
+/* A right hand gripping something of half-width g. Local frame: thumb points up, arm comes in from the right,
+   fingers wrap round the front from left to right. Draw 'back', then the object, then 'front'. Rotating keeps it a right hand. */
+const SKIN = '#f7d2ae', SKIN_D = '#7a4b2a';
+function limb(ctx, x1, y1, x2, y2, wd, lw, fill = SKIN) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = SKIN_D; ctx.lineWidth = wd + 2 * lw; line(ctx, x1, y1, x2, y2);
+  ctx.strokeStyle = fill; ctx.lineWidth = wd; line(ctx, x1, y1, x2, y2);
+  ctx.lineCap = 'butt';
+}
+function hand(ctx, x, y, s, g, rot, layer) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineJoin = 'round';
+  const lw = Math.max(1.5, s * 0.035);
+  if (layer === 'back') {
+    limb(ctx, g + 1.0 * s, 0.03 * s, g + 3.2 * s, 0.03 * s, 0.72 * s, lw);                         // forearm
+    ctx.fillStyle = '#2f3b63'; ctx.strokeStyle = '#1b2340'; ctx.lineWidth = lw; rr(ctx, g + 1.85 * s, -0.5 * s, 1.9 * s, 1.06 * s, 0.1 * s); ctx.fill(); ctx.stroke();   // sleeve
+    ctx.strokeStyle = '#4a5788'; ctx.lineWidth = lw; line(ctx, g + 2.05 * s, -0.5 * s, g + 2.05 * s, 0.56 * s);
+    limb(ctx, g + 0.62 * s, -0.36 * s, g + 0.2 * s, -1.42 * s, 0.34 * s, lw);                     // thumb, lying along the object
+    ctx.fillStyle = SKIN; ctx.strokeStyle = SKIN_D; ctx.lineWidth = lw;                            // palm
+    ctx.beginPath(); ctx.moveTo(-g, -0.66 * s); ctx.lineTo(g + 0.7 * s, -0.66 * s);
+    ctx.bezierCurveTo(g + 1.15 * s, -0.66 * s, g + 1.3 * s, -0.42 * s, g + 1.3 * s, -0.2 * s);
+    ctx.lineTo(g + 1.3 * s, 0.3 * s); ctx.bezierCurveTo(g + 1.3 * s, 0.56 * s, g + 1.05 * s, 0.7 * s, g + 0.7 * s, 0.7 * s);
+    ctx.lineTo(-g, 0.7 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#dba77b'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(g + 0.5 * s, -0.5 * s); ctx.quadraticCurveTo(g + 1.0 * s, -0.25 * s, g + 0.85 * s, 0.35 * s); ctx.stroke();   // palm crease
+    limb(ctx, g + 0.52 * s, -0.62 * s, g + 0.2 * s, -1.42 * s, 0.34 * s, 0);                      // blend the thumb into the palm
+    ctx.strokeStyle = '#dba77b'; ctx.lineWidth = lw * 0.8; line(ctx, g + 0.2 * s, -1.0 * s, g + 0.46 * s, -1.06 * s);
+  } else {
+    const tips = [0.44, 0.54, 0.49, 0.36];
+    for (let i = 0; i < 4; i++) {
+      const fy = (-0.45 + i * 0.3) * s, x2 = g + tips[i] * s;
+      limb(ctx, -g - 0.2 * s, fy, x2, fy, 0.27 * s, lw);
+      ctx.fillStyle = '#fdeee2'; ctx.strokeStyle = '#cfa283'; ctx.lineWidth = 1; rr(ctx, x2 - 0.1 * s, fy - 0.085 * s, 0.2 * s, 0.17 * s, 0.07 * s); ctx.fill(); ctx.stroke();   // fingernail
+      ctx.strokeStyle = '#dba77b'; ctx.lineWidth = 1.2; line(ctx, x2 - 0.34 * s, fy - 0.08 * s, x2 - 0.34 * s, fy + 0.08 * s);
+    }
+  }
   ctx.restore();
+}
+
+/* The back of a right hand laid on the front of a coil of radius R: fingers go up the front and over the top, thumb points left. */
+function handOver(ctx, x, y, s, R, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineJoin = 'round';
+  const lw = Math.max(1.5, s * 0.035);
+  limb(ctx, 0.04 * s, 1.2 * s, 0.04 * s, 4 * s, 0.7 * s, lw);                                     // forearm
+  ctx.fillStyle = '#2f3b63'; ctx.strokeStyle = '#1b2340'; ctx.lineWidth = lw; rr(ctx, -0.48 * s, 1.85 * s, 1.04 * s, 3 * s, 0.1 * s); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#4a5788'; line(ctx, -0.48 * s, 2.05 * s, 0.56 * s, 2.05 * s);
+  limb(ctx, -0.4 * s, 0.86 * s, -1.42 * s, 0.44 * s, 0.34 * s, lw);                               // thumb
+  ctx.save(); ctx.beginPath(); ctx.rect(-2 * s, -R - 1, 4 * s, 6 * s); ctx.clip();                // fingers, cut off where they go over the top
+  for (let i = 0; i < 4; i++) { const fx = (-0.45 + i * 0.3) * s; limb(ctx, fx, 0.3 * s, fx, -R - s, 0.27 * s, lw); }
+  ctx.restore();
+  for (let i = 0; i < 4; i++) {
+    const fx = (-0.45 + i * 0.3) * s;
+    ctx.strokeStyle = SKIN_D; ctx.lineWidth = lw; line(ctx, fx - 0.135 * s - lw, -R, fx + 0.135 * s + lw, -R);
+    ctx.strokeStyle = '#dba77b'; ctx.lineWidth = 1.3; line(ctx, fx - 0.08 * s, -R * 0.45, fx + 0.08 * s, -R * 0.45);
+  }
+  ctx.fillStyle = SKIN; ctx.strokeStyle = SKIN_D; ctx.lineWidth = lw;                              // back of the hand
+  ctx.beginPath(); ctx.moveTo(-0.6 * s, 0.14 * s); ctx.quadraticCurveTo(0, 0.02 * s, 0.6 * s, 0.14 * s);
+  ctx.bezierCurveTo(0.66 * s, 0.6 * s, 0.5 * s, 1.0 * s, 0.4 * s, 1.34 * s); ctx.lineTo(-0.32 * s, 1.34 * s);
+  ctx.bezierCurveTo(-0.5 * s, 1.1 * s, -0.7 * s, 0.7 * s, -0.6 * s, 0.14 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+  limb(ctx, -0.3 * s, 0.9 * s, -1.42 * s, 0.44 * s, 0.34 * s, 0);                                 // blend the thumb in
+  ctx.fillStyle = '#fdeee2'; ctx.strokeStyle = '#cfa283'; ctx.lineWidth = 1; ctx.save(); ctx.translate(-1.4 * s, 0.43 * s); ctx.rotate(0.4); rr(ctx, -0.1 * s, -0.09 * s, 0.22 * s, 0.18 * s, 0.07 * s); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = '#dba77b'; ctx.lineWidth = 1.4;
+  for (let i = 0; i < 4; i++) { const fx = (-0.45 + i * 0.3) * s; ctx.beginPath(); ctx.arc(fx, 0.25 * s, 0.09 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* A wound coil seen from the side. xs = centre of each turn, d = pitch, dir = +1 when the current goes up the front. */
+function drawCoil(ctx, xs, d, yc, R, dir, o = {}) {
+  const ww = o.ww || 6, xa = xs[0] - d / 4, xb = xs[xs.length - 1] + d * 0.75, fa = o.fa ?? xa - 28, fb = o.fb ?? xb + 28;
+  const Rf = R - ww / 2, ex = Rf * 0.2, leadY = o.leadY ?? yc + R + 44;
+  const wire = path => { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [c, k] of [['#7c2d12', ww + 2.4], ['#e0703a', ww], ['#ffc7a3', ww * 0.28]]) { ctx.strokeStyle = c; ctx.lineWidth = k; ctx.beginPath(); path(); ctx.stroke(); } ctx.lineCap = 'butt'; };
+  const lxa = o.leadXa ?? xa, lxb = o.leadXb ?? xb, ly = yc + R + 12;
+  if (!o.noLeads) wire(() => { ctx.moveTo(xb, yc + R - 8); ctx.lineTo(xb, ly); ctx.lineTo(lxb, ly); ctx.lineTo(lxb, leadY); });           // far lead comes from behind
+  const gr = ctx.createLinearGradient(0, yc - Rf, 0, yc + Rf);
+  if (o.iron) { gr.addColorStop(0, '#f1f2f5'); gr.addColorStop(0.45, '#cfd3db'); gr.addColorStop(1, '#9ea4b1'); }
+  else { gr.addColorStop(0, '#f3f7ff'); gr.addColorStop(0.45, '#dbe6ff'); gr.addColorStop(1, '#b4c5ec'); }
+  ctx.fillStyle = gr; ctx.strokeStyle = o.iron ? '#6b7280' : '#7f98cc'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(fa, yc - Rf); ctx.lineTo(fb, yc - Rf); ctx.ellipse(fb, yc, ex, Rf, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(fa, yc + Rf); ctx.ellipse(fa, yc, ex, Rf, 0, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = o.iron ? '#b3b8c4' : '#c3d2f2'; ctx.beginPath(); ctx.ellipse(fa, yc, ex, Rf, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  if (!o.iron) { ctx.fillStyle = '#8196c6'; ctx.beginPath(); ctx.ellipse(fa + 1, yc, ex * 0.68, Rf * 0.76, 0, 0, TAU); ctx.fill(); }
+  for (const x of xs) wire(() => { for (let j = 0; j <= 18; j++) { const th = Math.PI * j / 18, px = x + d * (th - Math.PI / 2) / TAU, py = yc + R * Math.cos(th); if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); } });
+  if (!o.noArrows) { const a = Math.atan2(-R, d / TAU) + (dir > 0 ? 0 : Math.PI); for (const x of xs) headO(ctx, x, yc, a, o.hs || 10, C.ink); }
+  if (!o.noLeads) {
+    wire(() => { ctx.moveTo(xa, yc + R); ctx.lineTo(xa, ly); ctx.lineTo(lxa, ly); ctx.lineTo(lxa, leadY); });
+    const my = (ly + leadY) / 2 + 2;
+    headO(ctx, lxa, my, dir > 0 ? -Math.PI / 2 : Math.PI / 2, 9, C.ink); headO(ctx, lxb, my, dir > 0 ? Math.PI / 2 : -Math.PI / 2, 9, C.ink);
+  }
+  return { xa: lxa, xb: lxb, fa, fb: fb + ex };
 }
 function flowChevrons(ctx, x1, y1, x2, y2, t, col = C.orange) {   // moving arrowheads show the current
   const L = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), gap = 46;
@@ -783,8 +891,9 @@ function Predict(root, make, need, id) {
   let got = 0;
   function render() {
     const q = make();
-    root.innerHTML = `<h3>Predict</h3><div class="pq"><div class="pic">${q.svg || ''}</div><div><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p></div></div><p class="why">Correct: <b>${got}</b> of ${need} for a star.</p>`;
+    root.innerHTML = `<h3>Predict</h3><div class="pq"><div class="pic">${q.svg || `<canvas width="${q.size[0] * 2}" height="${q.size[1] * 2}" style="width:${q.size[0]}px;height:${q.size[1]}px"></canvas>`}</div><div><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p></div></div><p class="why">Correct: <b>${got}</b> of ${need} for a star.</p>`;
     const fb = $('.fb', root);
+    if (q.draw) { const x = $('.pic canvas', root).getContext('2d'); x.scale(2, 2); q.draw(x); }
     $$('.opts .btn', root).forEach(b => b.onclick = () => {
       if (+b.dataset.k === q.a) {
         b.classList.add('good'); $$('.opts .btn', root).forEach(x => x.disabled = true); got++;
@@ -798,6 +907,10 @@ function Predict(root, make, need, id) {
 }
 
 const stages = [];
+$$('canvas.cv').forEach(c => {          // on narrow screens the pictures keep their size and scroll sideways
+  const d = document.createElement('div'); d.className = 'cvwrap'; c.before(d); d.appendChild(c);
+  const n = document.createElement('p'); n.className = 'swipe'; n.textContent = 'Swipe the picture sideways to see all of it.'; d.after(n);
+});
 
 /* ---------- 1 Field around a long wire ---------- */
 stages.push((() => {
@@ -830,40 +943,47 @@ stages.push((() => {
   const ring = []; for (const [r, n] of [[95, 8], [165, 12]]) for (let i = 0; i < n; i++) ring.push([r, i / n * TAU + 0.2]);
   return { id: 'wire', name: 'Field around a wire', tick(dt) {
     t += dt;
-    const { ctx, w, h } = prep(cv), I = up ? 1 : -1;
-    // left: 3D view
-    const xw = w * 0.25, yc = h * 0.66, RX = w * 0.2, RY = h * 0.12;
-    ctx.fillStyle = '#4a5272'; txt(ctx, '3D view', 16, 24, { w: 800, size: 14, col: '#4a5272' });
-    ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 8; ctx.lineCap = 'round'; line(ctx, xw, yc, xw, h - 14); ctx.lineCap = 'butt';
-    ctx.fillStyle = 'rgba(219,230,255,.85)'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(xw - RX * 1.3, yc + RY * 1.25); ctx.lineTo(xw - RX * 0.95, yc - RY * 1.25); ctx.lineTo(xw + RX * 1.3, yc - RY * 1.25); ctx.lineTo(xw + RX * 0.95, yc + RY * 1.25); ctx.closePath(); ctx.fill(); ctx.stroke();
-    for (const f of [0.28, 0.55, 0.9]) {
-      ctx.strokeStyle = FCOL; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(xw, yc, RX * f, RY * f, 0, 0, TAU); ctx.stroke();
-      for (const th of [Math.PI / 2, -Math.PI / 2, 0, Math.PI]) { const x = xw + RX * f * Math.cos(th), y = yc + RY * f * Math.sin(th), sgn = up ? -1 : 1; head(ctx, x, y, Math.atan2(sgn * RY * f * Math.cos(th), sgn * -RX * f * Math.sin(th)), 8); }
+    const { ctx, w, h } = prep(cv), I = up ? 1 : -1, half = w / 2, showH = $('#hand1').checked;
+    // ----- left: 3D view
+    txt(ctx, '3D view', 18, 28, { w: 800, size: 15, col: '#4a5272' });
+    const xw = half * 0.5, cyd = h * 0.71, RX = Math.min(half * 0.36, (xw - 18) / 1.28), RY = h * 0.1, hs = Math.min(58, h * 0.11), hy = h * 0.29, g = 5, rot = up ? 0 : Math.PI;
+    const wireSeg = (ya, yb) => { ctx.lineCap = 'round'; ctx.strokeStyle = '#2b3350'; ctx.lineWidth = 10; line(ctx, xw, ya, xw, yb); ctx.strokeStyle = '#8f98b3'; ctx.lineWidth = 6; line(ctx, xw, ya, xw, yb); ctx.lineCap = 'butt'; };
+    wireSeg(cyd, h - 16);
+    ctx.fillStyle = '#e4ecff'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(xw - RX * 1.28, cyd + RY * 1.35); ctx.lineTo(xw - RX * 0.98, cyd - RY * 1.35); ctx.lineTo(xw + RX * 1.28, cyd - RY * 1.35); ctx.lineTo(xw + RX * 0.98, cyd + RY * 1.35); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (const f of [0.3, 0.6, 0.94]) {
+      ctx.strokeStyle = FCOL; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(xw, cyd, RX * f, RY * f, 0, 0, TAU); ctx.stroke();
+      for (const th of [0.25, 0.75, 1.25, 1.75]) { const a = th * Math.PI, sg = up ? -1 : 1; head(ctx, xw + RX * f * Math.cos(a), cyd + RY * f * Math.sin(a), Math.atan2(sg * RY * f * Math.cos(a), sg * -RX * f * Math.sin(a)), 9); }
     }
-    ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 8; ctx.lineCap = 'round'; line(ctx, xw, 30, xw, yc); ctx.lineCap = 'butt';
-    flowChevrons(ctx, xw, up ? h - 14 : 30, xw, up ? 30 : h - 14, t);
-    txt(ctx, 'I', xw + 14, 50, { w: 800, size: 18, col: '#b43d15' });
-    if ($('#hand1').checked) {
-      const hy = h * 0.3, s = Math.min(46, h * 0.1);
-      fist(ctx, xw, hy, s, up);
-      txt(ctx, 'thumb: current', xw + (up ? -s * 0.6 : s * 0.6) + (up ? -8 : 8), hy + (up ? -s * 1.05 : s * 1.2), { al: up ? 'right' : 'left', w: 800, size: 13, col: '#b43d15' });
-      txt(ctx, 'fingers: field', xw + (up ? -s * 0.8 : s * 0.8), hy + (up ? s * 0.9 : -s * 0.75), { al: up ? 'right' : 'left', w: 800, size: 13, col: FCOL });
+    ctx.fillStyle = '#5d6f99'; ctx.beginPath(); ctx.ellipse(xw, cyd, 10, 4.5, 0, 0, TAU); ctx.fill();
+    if (showH) hand(ctx, xw, hy, hs, g, rot, 'back');
+    wireSeg(28, cyd);
+    for (let d0 = (t * 60) % 48; d0 < h; d0 += 48) {
+      const y = up ? h - 20 - d0 : 32 + d0;
+      if (y < 36 || y > h - 22 || (y > cyd - 8 && y < cyd + RY * 1.35 + 10) || (showH && Math.abs(y - hy) < hs * 0.72)) continue;
+      head(ctx, xw, y, up ? -Math.PI / 2 : Math.PI / 2, 7, C.orange);
     }
-    // right: view from above
-    ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, w * 0.5, 16, w * 0.5, h - 16);
-    const cx = w * 0.74, cy = h * 0.52;
-    txt(ctx, 'Looking down from above', w * 0.52, 24, { w: 800, size: 14, col: '#4a5272' });
-    ctx.save(); ctx.beginPath(); ctx.rect(w * 0.5 + 2, 34, w * 0.5 - 4, h - 36); ctx.clip();
-    for (let k = 0, r = 26; r < w * 0.3; k++, r *= 1.45) {
-      ctx.strokeStyle = FCOL; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
-      for (let j = 0; j < 4; j++) { const th = j * Math.PI / 2 + k * 0.5 + 0.3, x = cx + r * Math.cos(th), y = cy + r * Math.sin(th); head(ctx, x, y, th + (up ? -Math.PI / 2 : Math.PI / 2), 7); }
+    if (showH) {
+      hand(ctx, xw, hy, hs, g, rot, 'front');
+      const k = up ? 1 : -1;
+      tag(ctx, 'thumb = current', xw + k * (g + 0.85 * hs), hy - k * 1.25 * hs + 5, { al: up ? 'left' : 'right', col: '#b43d15', border: '#ffd9c7' });
+      tag(ctx, 'fingers = field', xw - k * (g + 0.5 * hs), hy + 5, { al: up ? 'right' : 'left', col: FCOL, border: '#bfe6d9' });
     }
-    if ($('#cmp1').checked) for (const [r, th] of ring) { const x = cx + r * Math.cos(th), y = cy + r * Math.sin(th), [bx, by] = Bat([{ x: cx, y: cy, I }], x, y); compass(ctx, x, y, 13, Math.atan2(by, bx)); }
-    ctx.restore();
-    wireDot(ctx, cx, cy, I, 15);
-    txt(ctx, up ? 'current out of the page ⊙' : 'current into the page ⊗', cx, h - 14, { al: 'center', w: 800, size: 14 });
-    txt(ctx, up ? 'field: anticlockwise' : 'field: clockwise', cx, 50, { al: 'center', w: 800, size: 14, col: FCOL });
+    tag(ctx, `current ${up ? 'up ↑' : 'down ↓'}`, xw + 18, h - 22, { col: '#b43d15' });
+    // ----- right: view from above
+    ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, half, 18, half, h - 18);
+    txt(ctx, 'Looking down from above', half + 20, 28, { w: 800, size: 15, col: '#4a5272' });
+    const cx = half * 1.5, top = 46, bot = h - 56, cy = (top + bot) / 2, showC = $('#cmp1').checked, Rm = Math.min(half / 2 - 30, (bot - top) / 2 - 16);
+    for (let k = 0; k < 5; k++) {
+      const r = Rm / 1.6 ** (4 - k), nC = k === 2 ? 6 : k === 4 ? 10 : 0;
+      ctx.strokeStyle = FCOL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+      if (nC && showC) for (let j = 0; j < nC; j++) { const th = j / nC * TAU + 0.3, x = cx + r * Math.cos(th), y = cy + r * Math.sin(th), [bx, by] = Bat([{ x: cx, y: cy, I }], x, y); compass(ctx, x, y, 13, Math.atan2(by, bx)); }
+      else for (let j = 0; j < 4; j++) { const th = j * Math.PI / 2 + k * 0.7 + 0.4; head(ctx, cx + r * Math.cos(th), cy + r * Math.sin(th), th + (up ? -Math.PI / 2 : Math.PI / 2), 8); }
+    }
+    wireDot(ctx, cx, cy, I, 14);
+    const s1 = up ? 'current out of the page ⊙' : 'current into the page ⊗', s2 = up ? 'field anticlockwise' : 'field clockwise';
+    ctx.font = `800 14px ${FONT}`; const w1 = ctx.measureText(s1).width, w2 = ctx.measureText(s2).width, x0 = cx - (w1 + w2 + 40) / 2;
+    tag(ctx, s1, x0, h - 22, { border: '#dfe4f1' }); tag(ctx, s2, x0 + w1 + 40, h - 22, { col: FCOL, border: '#bfe6d9' });
   } };
 })());
 
@@ -906,7 +1026,7 @@ stages.push((() => {
     for (let r = 14, j = 0; r < px * 1.2 && j < 60; r *= ratio, j++) { ctx.strokeStyle = 'rgba(19,138,108,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(wx, yc, r, 0, TAU); ctx.stroke(); }
     ctx.restore();
     wireDot(ctx, wx, yc, 1, 13);
-    txt(ctx, `I = ${I.toFixed(1)} A, out of the page`, 14, 22, { w: 700, size: 13, col: '#4a5272' });
+    tag(ctx, `Looking along the wire: I = ${I.toFixed(1)} A, out of the page`, 18, 28, { size: 14, col: '#4a5272' });
     // probe and ghost
     const pX = wx + a * k, gX = wx + 2 * a * k;
     ctx.strokeStyle = '#4a5272'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); line(ctx, wx, yc, pX, yc); ctx.setLineDash([]);
@@ -938,8 +1058,7 @@ stages.push((() => {
 /* ---------- 3 Solenoid field ---------- */
 stages.push((() => {
   const cv = $('#cv3'), cva = $('#cv3a');
-  let N = 12, s = 1, iron = false, key = '', M = null, Wn = [], cmp = null, t = 0, geo = null;
-  let ready = false;
+  let N = 12, s = 1, iron = false, key = '', M = null, Wn = [], cmp = null, ready = false;
   function feedback() {
     $('#n3o').textContent = N;
     const f = $('#fb3'); f.className = 'fb';
@@ -953,12 +1072,16 @@ stages.push((() => {
   $('#fe3').onchange = e => { iron = e.target.checked; feedback(); };
   feedback(); ready = true;
   drag(cv, p => { if (!cmp) return false; cmp.x = p.x; cmp.y = p.y; });
-  function turnsX(x1, x2, n) { return n === 1 ? [(x1 + x2) / 2] : Array.from({ length: n }, (_, i) => x1 + (x2 - x1) * i / (n - 1)); }
+  const turns = w => { const d = w * 0.56 / 13; return { d, xs: Array.from({ length: N }, (_, i) => w / 2 + (i - (N - 1) / 2) * d) }; };
+  const coilPic = d => x => {
+    drawCoil(x, Array.from({ length: 6 }, (_, i) => 100 + i * 34), 34, 62, 36, d, { leadY: 138 });
+    for (const px of [30, 348]) { x.fillStyle = '#e6e9f2'; x.beginPath(); x.arc(px, 62, 16, 0, TAU); x.fill(); txt(x, '?', px, 69, { al: 'center', w: 800, size: 20 }); }
+  };
   Predict($('#pr3'), () => {
     const d = pick([1, -1]), k = Math.random();
-    if (k < 0.6) return { svg: svgSolenoid(d), q: 'The arrows show the current in the front of each turn. Which end of the solenoid is the <b>north pole</b>?', opts: ['The left end', 'The right end'], a: d > 0 ? 0 : 1,
+    if (k < 0.6) return { size: [378, 150], draw: coilPic(d), q: 'The arrows show the current in the front of each turn. Which end of the solenoid is the <b>north pole</b>?', opts: ['The left end', 'The right end'], a: d > 0 ? 0 : 1,
       why: d > 0 ? 'Curl your right fingers the way the current goes (up the front): your thumb points left, so the left end is north.' : 'Curl your right fingers the way the current goes (down the front): your thumb points right, so the right end is north.', hint: 'Curl the fingers of your right hand the way the current goes round. Your thumb points to the north pole.' };
-    return { svg: svgSolenoid(d), q: 'Inside this solenoid, which way do the magnetic field lines point?', opts: ['To the left', 'To the right'], a: d > 0 ? 0 : 1,
+    return { size: [378, 150], draw: coilPic(d), q: 'Inside this solenoid, which way do the magnetic field lines point?', opts: ['To the left', 'To the right'], a: d > 0 ? 0 : 1,
       why: 'Inside a solenoid the field points towards the north pole, the way your right thumb points.', hint: 'Use the right-hand grip rule: fingers along the current, thumb along the field inside.' };
   }, 3, 'solenoid');
   MCQ($('#mcq3'), [
@@ -966,43 +1089,47 @@ stages.push((() => {
     { q: 'What is the effect of putting an iron core inside a solenoid?', opts: ['The field strength increases greatly', 'The field strength decreases', 'The field becomes zero inside'], a: 0, why: 'Iron has a much greater permeability than μ<sub>0</sub>, so the field can be hundreds or thousands of times stronger.' },
     { q: 'The current in a solenoid is reversed. What happens?', opts: ['The north and south poles swap ends', 'The field outside disappears', 'The field gets stronger'], a: 0, why: 'Reversing the current reverses the direction of the field, so the poles swap.' }
   ]);
-  return { id: 'solenoid', name: 'Field of a solenoid', tick(dt) {
-    t += dt;
-    // cross-section
-    let { ctx, w, h } = prep(cv);
-    const cx = w / 2, yc = h / 2, R = h * 0.2, x1 = w * 0.2, x2 = w * 0.8, k2 = `${w}x${h}|${N}|${s}|${iron}`;
+  return { id: 'solenoid', name: 'Field of a solenoid', tick() {
+    // ----- side view
+    let { ctx, w, h } = prep(cva);
+    {
+      const { d, xs } = turns(w), yc = h * 0.5, R = Math.min(56, h * 0.17), hs = R * 1.15, hx = w / 2 + 2.6 * d, showH = $('#hand3').checked;
+      const fa = Math.min(xs[0] - d / 4 - 30, w / 2 - 205), fb = Math.max(xs[N - 1] + d * 0.75 + 30, w / 2 + 205);
+      txt(ctx, 'Side view', 18, 28, { w: 800, size: 15, col: '#4a5272' });
+      const c = drawCoil(ctx, xs, d, yc, R, s, { fa, fb, iron, leadY: h - 20, leadXa: fa + 16, leadXb: fb - 16 });
+      if (iron) tag(ctx, 'iron core', fa + 34, yc + 5, { size: 13, col: '#4b5563', al: 'left' });
+      if (showH) {
+        const k = s > 0 ? 1 : -1;
+        handOver(ctx, hx, yc, hs, R, s > 0 ? 0 : Math.PI);
+        tag(ctx, 'thumb points to N', hx - k * 1.66 * hs, yc + k * 0.44 * hs + 5, { al: s > 0 ? 'right' : 'left', col: '#b43d15', border: '#ffd9c7' });
+        tag(ctx, 'fingers = current', hx, s > 0 ? yc - R - 16 : yc + R + 42, { al: 'center', col: C.ink, border: '#dfe4f1' });
+      }
+      pole(ctx, c.fa - 46, yc, s > 0 ? 'N' : 'S'); pole(ctx, c.fb + 40, yc, s > 0 ? 'S' : 'N');
+      tag(ctx, s > 0 ? 'current in' : 'current out', c.xa - 12, h - 26, { al: 'right', size: 13, w: 700, col: '#4a5272' });
+      tag(ctx, s > 0 ? 'current out' : 'current in', c.xb + 12, h - 26, { size: 13, w: 700, col: '#4a5272' });
+    }
+    // ----- slice through the middle
+    ({ ctx, w, h } = prep(cv));
+    const { d, xs } = turns(w), cx = w / 2, yc = h / 2, R = h * 0.2, k2 = `${w}x${h}|${N}|${s}|${iron}`;
     if (k2 !== key) {
       key = k2;
-      const mk = (n, m) => turnsX(x1, x2, n).flatMap(x => [{ x, y: yc - R, I: -s * m }, { x, y: yc + R, I: s * m }]);
-      const ref = mk(12, 1), delta = (psiAt(ref, cx, yc - 0.85 * R) - psiAt(ref, cx, yc + 0.85 * R)) / 9;
+      const mk = (n, m) => Array.from({ length: n }, (_, i) => cx + (i - (n - 1) / 2) * d).flatMap(x => [{ x, y: yc - R, I: -s * m }, { x, y: yc + R, I: s * m }]);
+      const flux = W => Math.abs(psiAt(W, cx, yc - 0.8 * R) - psiAt(W, cx, yc + 0.8 * R));
+      const W1 = mk(N, 1), few = N < 4, lines = Math.max(few ? 6 : 3, Math.round(9 * flux(W1) / flux(mk(12, 1)))), delta = flux(W1) / lines;
       Wn = mk(N, iron ? 2.6 : 1);
       const pa = psiAt(Wn, cx, yc - 0.8 * R), pb = psiAt(Wn, cx, yc + 0.8 * R);
-      const few = N < 9;
-      M = FieldMap({ x0: 0, y0: 0, w, h, g: 5, W: Wn, delta: Math.abs(delta) * (N < 12 ? Math.pow(N / 12, 0.55) : 1), base: psiAt(Wn, cx, yc), mask: few ? 18 : 12, arrowGap: 220, keep: few ? null : [Math.min(pa, pb), Math.max(pa, pb)] });
-      if (!cmp) cmp = { x: w * 0.88, y: h * 0.25 };
+      M = FieldMap({ x0: 0, y0: 0, w, h, g: 5, W: Wn, delta, base: psiAt(Wn, cx, yc), mask: few ? 18 : 12, arrowGap: 220, keep: few ? null : [Math.min(pa, pb) - 1e-6, Math.max(pa, pb) + 1e-6] });
+      if (!cmp) cmp = { x: w * 0.9, y: h * 0.24 };
     }
-    if (iron) { ctx.fillStyle = '#d9dbe1'; rr(ctx, x1 - 10, yc - R + 14, x2 - x1 + 20, 2 * R - 28, 8); ctx.fill(); txt(ctx, 'iron core', cx, yc + R - 22, { al: 'center', w: 800, size: 13, col: '#4b5563' }); }
+    if (iron) { ctx.fillStyle = '#dcdee4'; rr(ctx, xs[0] - d * 0.45, yc - R + 18, xs[N - 1] - xs[0] + d * 0.9, 2 * R - 36, 8); ctx.fill(); }
     drawField(ctx, M);
     for (const q of Wn) { ctx.strokeStyle = FCOL; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(q.x, q.y, 16, 0, TAU); ctx.stroke(); wireDot(ctx, q.x, q.y, q.I, 10); }
     const [bx] = Bat(Wn, cx, yc), nLeft = bx < 0;
-    for (const [x, c] of [[x1 - 46, nLeft ? 'N' : 'S'], [x2 + 46, nLeft ? 'S' : 'N']]) { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, yc, 19, 0, TAU); ctx.fill(); txt(ctx, c, x, yc + 10, { al: 'center', w: 800, size: 28, col: c === 'N' ? '#d7263d' : '#2f6bff' }); }
-    txt(ctx, 'slice through the solenoid', 14, 22, { w: 700, size: 13, col: '#4a5272' });
-    cmp.x = clamp(cmp.x, 16, w - 16); cmp.y = clamp(cmp.y, 16, h - 16);
-    const [cbx, cby] = Bat(Wn, cmp.x, cmp.y); compass(ctx, cmp.x, cmp.y, 15, Math.atan2(cby, cbx));
-    // 3D side view
-    ({ ctx, w, h } = prep(cva));
-    const a1 = w * 0.2, a2 = w * 0.8, ty = h * 0.18, by = h * 0.82, sl = (by - ty) * 0.12, xs = turnsX(a1, a2, N);
-    ctx.fillStyle = iron ? '#d9dbe1' : '#dbe6ff'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2; rr(ctx, a1 - 22, ty + 6, a2 - a1 + 44, by - ty - 12, 16); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#a9b8d8'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
-    for (let i = 0; i < xs.length; i++) { const nx = i < xs.length - 1 ? xs[i + 1] : xs[i] + 18; line(ctx, xs[i] + sl, ty, nx - sl * 0.2, by); }
-    ctx.setLineDash([]);
-    for (const x of xs) { ctx.strokeStyle = '#c9471d'; ctx.lineWidth = 4; line(ctx, x - sl * 0.2, by, x + sl, ty); }
-    for (const x of xs) { const mY = (ty + by) / 2 + (s > 0 ? 6 : -6); head(ctx, x + sl * 0.4, mY, s > 0 ? Math.atan2(ty - by, sl * 1.2) : Math.atan2(by - ty, -sl * 1.2), 10, '#c9471d'); }
-    ctx.strokeStyle = '#c9471d'; ctx.lineWidth = 3; line(ctx, xs[0] - sl * 0.2, by, xs[0] - sl * 0.2, h - 4); line(ctx, xs[xs.length - 1] + 18 - sl * 0.2, by, xs[xs.length - 1] + 18 - sl * 0.2, h - 4);
-    const nL = s > 0;
-    txt(ctx, nL ? 'N' : 'S', a1 - 50, h / 2 + 10, { al: 'center', w: 800, size: 28, col: nL ? '#d7263d' : '#2f6bff' });
-    txt(ctx, nL ? 'S' : 'N', a2 + 50, h / 2 + 10, { al: 'center', w: 800, size: 28, col: nL ? '#2f6bff' : '#d7263d' });
-    txt(ctx, 'side view: current arrows on the front of each turn', 14, 20, { w: 700, size: 13, col: '#4a5272' });
+    pole(ctx, Math.max(30, xs[0] - d / 4 - 62), yc, nLeft ? 'N' : 'S'); pole(ctx, Math.min(w - 30, xs[N - 1] + d / 4 + 62), yc, nLeft ? 'S' : 'N');
+    tag(ctx, 'Slice through the middle', 18, 28, { size: 15, col: '#4a5272' });
+    if (iron) tag(ctx, 'iron core', cx, yc + R - 26, { al: 'center', size: 13, col: '#4b5563' });
+    cmp.x = clamp(cmp.x, 18, w - 18); cmp.y = clamp(cmp.y, 18, h - 18);
+    const [cbx, cby] = Bat(Wn, cmp.x, cmp.y); compass(ctx, cmp.x, cmp.y, 16, Math.atan2(cby, cbx));
   } };
 })());
 
@@ -1034,7 +1161,7 @@ stages.push((() => {
   $('#rnd4').onclick = () => { N = pick([500, 1200, 2400, 3000, 5000, 8000, 12000, 26800]); Lc = pick([20, 25, 30, 40, 50, 60, 80, 144]); ImA = pick([200, 250, 356, 500, 750, 1200, 1500]); changed(); };
   seg($('#mode4'), m => flow.setMode(m));
   paint(); flow.reset();
-  drag(cv, p => { if (!geo) return false; pX = clamp((p.x - geo.mid) / geo.half, -1, 1) * 0.75; });
+  drag(cv, p => { if (!geo) return false; pX = clamp((p.x - geo.cxm) / geo.Lpx, -0.64, 0.64); });
   MCQ($('#mcq4'), [
     { q: 'A solenoid is stretched to twice its length. The number of turns and the current stay the same. What happens to B inside?', opts: ['It halves', 'It doubles', 'It stays the same'], a: 0, why: 'n = N ÷ L halves, so B = μ<sub>0</sub>nI halves.' },
     { q: 'Solenoid Y has the same n and I as solenoid X, but twice the radius. How does B inside Y compare?', opts: ['The same', 'Half', 'Four times'], a: 0, why: 'B = μ<sub>0</sub>nI does not depend on the radius of a long solenoid.' },
@@ -1042,33 +1169,41 @@ stages.push((() => {
   ]);
   return { id: 'solB', name: 'B in a solenoid', tick() {
     const { ctx, w, h } = prep(cv);
-    const mid = w / 2, half = (w - 120) / 2, X = p => mid + p / 0.75 * half, L = Lm(), xa = X(-L / 2), xb = X(L / 2), yc = h * 0.22, R = h * 0.12;
-    geo = { mid, half };
-    const loops = clamp(Math.round(n() / 600), 6, 60);
-    ctx.fillStyle = '#dbe6ff'; ctx.strokeStyle = '#8aa4d6'; ctx.lineWidth = 2; rr(ctx, xa, yc - R, xb - xa, 2 * R, 10); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#c9471d'; ctx.lineWidth = Math.max(1.2, 3.2 - loops / 25);
-    for (let i = 0; i <= loops; i++) { const x = xa + (xb - xa) * i / loops; line(ctx, x - 3, yc + R, x + 3, yc - R); }
-    txt(ctx, `${grp(N)} turns over ${L} m (not every turn drawn)`, mid, yc - R - 12, { al: 'center', w: 700, size: 13, col: '#4a5272' });
-    ctx.strokeStyle = '#4a5272'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; line(ctx, 30, yc, w - 30, yc); ctx.setLineDash([]);
-    // probe
-    const px = X(pX), bp = prof(pX);
-    ctx.fillStyle = '#39415f'; rr(ctx, px - 5, yc - 4, w - px, 8, 4); ctx.fill();
-    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; rr(ctx, px - 12, yc - 9, 24, 18, 5); ctx.fill(); ctx.stroke();
-    txt(ctx, 'Hall probe', px, yc + R + 22, { al: 'center', w: 800, size: 13, col: '#b43d15' });
-    ctx.fillStyle = C.screen; rr(ctx, 14, 14, 200, 52, 10); ctx.fill();
-    txt(ctx, 'B at the probe', 26, 32, { size: 12, w: 600, col: '#c9d0e6' });
-    txt(ctx, `${fx(bp * 1000, 3)} mT`, 202, 58, { al: 'right', size: 22, w: 800, col: C.trace });
-    // graph of B along the axis
-    const g0 = h * 0.47, g1 = h - 34, bc = B() * 1000, ys = niceStep(bc / 4), ym = Math.ceil(bc * 1.15 / ys) * ys, Y = v => g1 - v / ym * (g1 - g0);
+    const L = Lm(), zx0 = 30, zx1 = w - 215, cxm = (zx0 + zx1) / 2 - 30, Lpx = 0.58 * (zx1 - zx0) * (0.45 + 0.55 * (L - 0.1) / 1.9), xa = cxm - Lpx / 2, xb = cxm + Lpx / 2, yc = h * 0.2, R = Math.min(44, h * 0.1);
+    geo = { cxm, Lpx };
+    // coil: turn spacing on screen follows n
+    const loops = Math.max(3, Math.round(Lpx / clamp(12 * Math.pow(18611 / n(), 0.4), 6, 34))), d = Lpx / loops;
+    txt(ctx, `${grp(N)} turns over ${L} m, so n = ${fx(n(), 3)} turns per metre (not every turn drawn)`, 18, 28, { w: 700, size: 14, col: '#4a5272' });
+    drawCoil(ctx, Array.from({ length: loops }, (_, i) => xa + d / 4 + i * d), d, yc, R, 1, { ww: clamp(d * 0.42, 2.5, 5), fa: xa - 14, fb: xb + 14, noLeads: true, noArrows: true });
+    // viewing slot along the axis
+    ctx.fillStyle = '#f8faff'; ctx.strokeStyle = '#5d6f99'; ctx.lineWidth = 1.5; rr(ctx, xa - 4, yc - 12, Lpx + 8, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#9aa3b8'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2; line(ctx, xa - 40, yc, xb + 40, yc); ctx.setLineDash([]);
+    // Hall probe, cable and teslameter
+    const sx = cxm + pX * Lpx, bp = prof(pX * L), hx0 = Math.max(sx + 64, xb + 36), mx = w - 196, my = yc - 36;
+    ctx.strokeStyle = '#39415f'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(hx0 + 62, yc); ctx.bezierCurveTo(hx0 + 110, yc + 60, mx - 50, yc + 50, mx, yc + 12); ctx.stroke();
+    ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 4; ctx.lineCap = 'round'; line(ctx, sx, yc, hx0, yc); ctx.lineCap = 'butt';
+    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; rr(ctx, sx - 14, yc - 8, 28, 16, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(sx - 4, yc, 2.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#39415f'; rr(ctx, hx0, yc - 11, 64, 22, 9); ctx.fill();
+    ctx.strokeStyle = '#6b7594'; ctx.lineWidth = 2; for (let i = 0; i < 4; i++) line(ctx, hx0 + 18 + i * 9, yc - 6, hx0 + 18 + i * 9, yc + 6);
+    ctx.fillStyle = '#39415f'; rr(ctx, mx, my, 176, 72, 12); ctx.fill();
+    ctx.fillStyle = C.screen; rr(ctx, mx + 10, my + 10, 156, 40, 7); ctx.fill();
+    txt(ctx, `${fx(bp * 1000, 3)} mT`, mx + 156, my + 39, { al: 'right', size: 22, w: 800, col: C.trace });
+    txt(ctx, 'TESLAMETER', mx + 88, my + 65, { al: 'center', size: 10, w: 700, col: '#c9d0e6' });
+    // graph of B along the axis, lined up with the coil
+    const gx0 = 64, gx1 = w - 24, g0 = h * 0.5, g1 = h - 40, bc = B() * 1000, ys = niceStep(bc / 4), ym = Math.ceil(bc * 1.12 / ys) * ys, Y = v => g1 - v / ym * (g1 - g0), X = u => cxm + u * Lpx;
     ctx.lineWidth = 1;
-    for (let v = 0; v <= ym + 1e-9; v += ys) { ctx.strokeStyle = v ? '#e3e7f1' : C.ink; line(ctx, 60, Y(v), w - 30, Y(v)); txt(ctx, String(+v.toPrecision(3)), 54, Y(v) + 4, { al: 'right', size: 12, w: 500, col: '#4a5272' }); }
-    ctx.save(); ctx.translate(18, (g0 + g1) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, 'B / mT', 0, 0, { al: 'center', size: 13, w: 600 }); ctx.restore();
-    ctx.strokeStyle = '#c9d0e6'; ctx.setLineDash([4, 4]); line(ctx, xa, g0 - 6, xa, g1); line(ctx, xb, g0 - 6, xb, g1); ctx.setLineDash([]);
-    txt(ctx, 'end', xa, g1 + 18, { al: 'center', size: 12, w: 700, col: '#4a5272' }); txt(ctx, 'end', xb, g1 + 18, { al: 'center', size: 12, w: 700, col: '#4a5272' }); txt(ctx, 'centre', mid, g1 + 18, { al: 'center', size: 12, w: 700, col: '#4a5272' });
-    ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 3; ctx.beginPath();
-    for (let i = 0; i <= 300; i++) { const p = -0.75 + 1.5 * i / 300, x = X(p), y = Y(prof(p) * 1000); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
-    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, Y(bp * 1000), 7, 0, TAU); ctx.fill(); ctx.stroke();
-    txt(ctx, `μ₀nI = ${fx(bc, 3)} mT`, w - 34, Y(bc) - 10, { al: 'right', w: 800, size: 13, col: '#6b2fa8' });
+    for (let v = 0; v <= ym + 1e-9; v += ys) { ctx.strokeStyle = v ? '#e3e7f1' : C.ink; line(ctx, gx0, Y(v), gx1, Y(v)); txt(ctx, String(+v.toPrecision(3)), gx0 - 8, Y(v) + 4, { al: 'right', size: 12, w: 500, col: '#4a5272' }); }
+    ctx.save(); ctx.translate(20, (g0 + g1) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, 'B / mT', 0, 0, { al: 'center', size: 13, w: 700 }); ctx.restore();
+    ctx.strokeStyle = '#b8c1d9'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; line(ctx, xa, yc + R + 6, xa, g1); line(ctx, xb, yc + R + 6, xb, g1); ctx.setLineDash([]);
+    for (const [x, s] of [[xa, 'end of coil'], [cxm, 'centre'], [xb, 'end of coil']]) txt(ctx, s, x, g1 + 20, { al: 'center', size: 13, w: 700, col: '#4a5272' });
+    ctx.strokeStyle = '#c4a6f5'; ctx.setLineDash([7, 5]); ctx.lineWidth = 1.5; line(ctx, gx0, Y(bc), gx1, Y(bc)); ctx.setLineDash([]);
+    tag(ctx, `μ₀nI = ${fx(bc, 3)} mT`, gx1 - 6, Y(bc) - 10, { al: 'right', size: 14, col: '#6b2fa8' });
+    ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const u = -0.64 + 1.28 * i / 300, x = X(u), y = Y(prof(u * L) * 1000); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
+    ctx.strokeStyle = '#ffb38a'; ctx.lineWidth = 1.5; line(ctx, sx, yc + 10, sx, Y(bp * 1000));
+    tag(ctx, 'Hall probe', sx, yc + R + 26, { al: 'center', size: 13, col: '#b43d15', border: '#ffd9c7' });
+    ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, Y(bp * 1000), 7, 0, TAU); ctx.fill(); ctx.stroke();
   } };
 })());
 
@@ -1128,44 +1263,53 @@ stages.push((() => {
   return { id: 'force', name: 'Force between wires', tick(dt) {
     t += dt;
     const { ctx, w, h } = prep(cv);
-    const xL = 40, xR = w * 0.5, mid = (xL + xR) / 2, gap = 60 + ac * 16, y1 = h / 2 - gap / 2, y2 = h / 2 + gap / 2;
-    const target = (attract() ? 1 : -1) * clamp(6 + Math.log10(F() / 1e-6) * 5, 4, 22);
+    const split = w * 0.6, xL = 34, xR = split - 124, mid = (xL + xR) / 2, gap = 70 + ac * 15, y1 = h / 2 - gap / 2, y2 = h / 2 + gap / 2;
+    const target = (attract() ? 1 : -1) * clamp(5 + Math.log10(F() / 1e-6) * 4, 4, 16);
     sag += (target - sag) * Math.min(1, dt * 3);
-    txt(ctx, 'Side view', 16, 24, { w: 800, size: 14, col: '#4a5272' });
-    const wireAt = (y, dir, sg) => {
-      ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(xL, y); ctx.quadraticCurveTo(mid, y + sg * 2, xR, y); ctx.stroke();
-      flowChevrons(ctx, dir > 0 ? xL : xR, y, dir > 0 ? xR : xL, y, t);
-    };
-    wireAt(y1, d1, sag); wireAt(y2, d2, -sag);
-    txt(ctx, `wire 1: ${I1} A`, xL, y1 - 14, { w: 800, size: 14 }); txt(ctx, `wire 2: ${I2} A`, xL, y2 + 26, { w: 800, size: 14 });
-    ctx.strokeStyle = '#2f6bff'; ctx.lineWidth = 2; line(ctx, xR + 16, y1, xR + 16, y2); head(ctx, xR + 16, y1 + 1, -Math.PI / 2, 7, '#2f6bff'); head(ctx, xR + 16, y2 - 1, Math.PI / 2, 7, '#2f6bff');
-    txt(ctx, `a = ${ac} cm`, xR + 24, h / 2 + 5, { w: 700, size: 13, col: '#1f4fd1' });
-    const fl = Math.min(clamp(26 + Math.log10(F() / 1e-6) * 12, 22, 70), attract() ? (y2 - y1) / 2 - 2 * Math.abs(sag) - 10 : 70), fy1 = y1 + sag, fy2 = y2 - sag, sgn = attract() ? 1 : -1;
-    const mx = mid + 40;
-    if (show === 'f' || show === 'b2') arrowLine(ctx, mx, fy1, mx, fy1 + sgn * fl, '#d7263d', 5, 14);
-    if (show === 'f' || show === 'b1') arrowLine(ctx, mx, fy2, mx, fy2 - sgn * fl, '#d7263d', 5, 14);
-    if (show === 'f') { txt(ctx, 'F', mx + 12, fy1 + sgn * fl * 0.6, { w: 800, size: 16, col: '#d7263d' }); txt(ctx, 'F', mx + 12, fy2 - sgn * fl * 0.6 + 6, { w: 800, size: 16, col: '#d7263d' }); }
-    if (show !== 'f') {
-      const onW2 = show === 'b1', yy = onW2 ? y2 : y1, I = onW2 ? (d1 > 0 ? -1 : 1) : (d2 > 0 ? 1 : -1);
-      ctx.globalAlpha = 0.95;
-      for (let x = xL + 40; x < xR - 20; x += 56) { if (Math.abs(x - mx) < 30) continue; const u = (x - xL) / (xR - xL), yw = yy + (onW2 ? -sag : sag) * 4 * u * (1 - u) * 0.5; wireDot(ctx, x, yw, I, 10); }
+    txt(ctx, 'Side view', 18, 28, { w: 800, size: 15, col: '#4a5272' });
+    const yOn = (y, sg, x) => { const u = (x - xL) / (xR - xL); return y + sg * 4 * u * (1 - u); };
+    if (show !== 'f') {      // the field made by one wire: dots on one side, crosses on the other, fading with distance
+      const src = show === 'b1' ? y1 : y2, dir = show === 'b1' ? d1 : d2;
+      for (let row = -9; row <= 9; row++) {
+        const y = src + row * 32; if (!row || y < 50 || y > h - 16 || Math.abs(y - y1) < 20 || Math.abs(y - y2) < 20) continue;
+        ctx.globalAlpha = clamp(1.05 - Math.abs(row) * 0.13, 0.3, 0.9);
+        for (let x = xL + 26 + (row & 1) * 26; x < xR - 10; x += 52) { if (x < xL + 190 && (Math.abs(y - (y1 - 32)) < 22 || Math.abs(y - (y2 + 38)) < 22)) continue; fieldSym(ctx, x, y, (row > 0) === (dir > 0)); }
+      }
       ctx.globalAlpha = 1;
-      txt(ctx, onW2 ? 'field of wire 1 at wire 2' : 'field of wire 2 at wire 1', xR - 10, yy + (onW2 ? 46 : -34), { al: 'right', w: 800, size: 13, col: FCOL });
-      txt(ctx, 'F', mx + 12, onW2 ? fy2 - sgn * fl * 0.6 + 6 : fy1 + sgn * fl * 0.6, { w: 800, size: 16, col: '#d7263d' });
     }
-    // end view
-    ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, w * 0.62, 16, w * 0.62, h - 16);
-    const ex = w * 0.62, ew = w - ex, ecx = ex + ew / 2, k2 = `${w}x${h}|${d1}|${d2}|${I1}|${I2}|${ac}`;
+    const rod = (y, sg, dir) => {
+      ctx.lineCap = 'round';
+      for (const [c, k] of [['#2b3350', 10], ['#8f98b3', 6]]) { ctx.strokeStyle = c; ctx.lineWidth = k; ctx.beginPath(); ctx.moveTo(xL, y); ctx.quadraticCurveTo(mid, y + sg * 2, xR, y); ctx.stroke(); }
+      ctx.lineCap = 'butt';
+      for (let dd = (t * 60) % 54; dd < xR - xL; dd += 54) { const x = dir > 0 ? xL + dd : xR - dd; if (x < xL + 10 || x > xR - 10) continue; head(ctx, x, yOn(y, sg, x), dir > 0 ? 0 : Math.PI, 7, C.orange); }
+    };
+    rod(y1, sag, d1); rod(y2, -sag, d2);
+    tag(ctx, `wire 1:  I₁ = ${I1} A ${d1 > 0 ? '→' : '←'}`, xL + 6, y1 - 28, { size: 14 });
+    tag(ctx, `wire 2:  I₂ = ${I2} A ${d2 > 0 ? '→' : '←'}`, xL + 6, y2 + 42, { size: 14 });
+    const dxm = xR + 28; ctx.strokeStyle = '#2f6bff'; ctx.lineWidth = 2; line(ctx, dxm, y1 + 5, dxm, y2 - 5); line(ctx, dxm - 7, y1, dxm + 7, y1); line(ctx, dxm - 7, y2, dxm + 7, y2);
+    head(ctx, dxm, y1 + 2, -Math.PI / 2, 7, '#2f6bff'); head(ctx, dxm, y2 - 2, Math.PI / 2, 7, '#2f6bff');
+    txt(ctx, `a = ${ac} cm`, dxm + 12, h / 2 + 5, { w: 800, size: 14, col: '#1f4fd1' });
+    const sgn = attract() ? 1 : -1, as = Math.abs(sag), fy1 = y1 + sag, fy2 = y2 - sag;
+    const fl = Math.min(clamp(24 + Math.log10(F() / 1e-6) * 11, 22, 64), attract() ? gap / 2 - as - 8 : Math.min(y1 - as - 56, h - y2 - as - 16));
+    if (show !== 'b1') { arrowLine(ctx, mid, fy1, mid, fy1 + sgn * fl, '#d7263d', 5, 14); txt(ctx, 'F', mid + 14, fy1 + sgn * fl * 0.6 + 5, { w: 800, size: 17, col: '#d7263d' }); }
+    if (show !== 'b2') { arrowLine(ctx, mid, fy2, mid, fy2 - sgn * fl, '#d7263d', 5, 14); txt(ctx, 'F', mid + 14, fy2 - sgn * fl * 0.6 + 5, { w: 800, size: 17, col: '#d7263d' }); }
+    if (show !== 'f') tag(ctx, `Green symbols: the field made by wire ${show === 'b1' ? 1 : 2}.  ⊙ out of the page   ⊗ into the page`, xR + 96, 28, { al: 'right', size: 13, col: FCOL });
+    // ----- end view
+    ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, split, 18, split, h - 18);
+    const ex = split, ew = w - ex, ecx = ex + ew / 2, top = 46, bot = h - 56, k2 = `${w}x${h}|${d1}|${d2}|${I1}|${I2}|${ac}`;
     if (k2 !== key) {
       key = k2;
       W = [{ x: ecx, y: y1, I: d1 * I1 }, { x: ecx, y: y2, I: d2 * I2 }];
-      M = FieldMap({ x0: ex + 4, y0: 30, w: ew - 8, h: h - 34, g: 4, W, delta: 2.2, base: psiAt(W, ecx, h / 2) + 1.1, mask: 9, arrowGap: 400 });
+      const dl = 0.42 * Math.max(I1, I2);
+      M = FieldMap({ x0: ex + 12, y0: top, w: ew - 24, h: bot - top, g: 4, W, delta: dl, base: psiAt(W, ecx, h / 2) + dl / 2, mask: 11, arrowGap: 400 });
     }
-    txt(ctx, 'End view (from the right)', ex + 14, 24, { w: 800, size: 14, col: '#4a5272' });
-    ctx.save(); ctx.beginPath(); ctx.rect(ex + 2, 30, ew - 4, h - 32); ctx.clip(); drawField(ctx, M); ctx.restore();
-    wireDot(ctx, ecx, y1, d1, 12); wireDot(ctx, ecx, y2, d2, 12);
-    txt(ctx, '1', ecx + 20, y1 - 10, { w: 800, size: 14 }); txt(ctx, '2', ecx + 20, y2 + 20, { w: 800, size: 14 });
-    txt(ctx, attract() ? 'ATTRACT' : 'REPEL', ecx, h - 14, { al: 'center', w: 800, size: 18, col: '#d7263d' });
+    txt(ctx, 'End view: looking along the wires', ex + 18, 28, { w: 800, size: 15, col: '#4a5272' });
+    ctx.save(); ctx.beginPath(); ctx.rect(ex + 12, top, ew - 24, bot - top); ctx.clip(); drawField(ctx, M); ctx.restore();
+    for (const yy of [y1, y2]) { ctx.fillStyle = '#fff'; ctx.strokeStyle = FCOL; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ecx, yy, 17, 0, TAU); ctx.fill(); ctx.stroke(); }
+    wireDot(ctx, ecx, y1, d1, 11); wireDot(ctx, ecx, y2, d2, 11);
+    tag(ctx, 'wire 1', ecx - 30, y1 + 5, { al: 'right', size: 13 }); tag(ctx, 'wire 2', ecx - 30, y2 + 5, { al: 'right', size: 13 });
+    ctx.fillStyle = '#d7263d'; rr(ctx, ecx - 64, h - 44, 128, 32, 16); ctx.fill();
+    txt(ctx, attract() ? 'ATTRACT' : 'REPEL', ecx, h - 22, { al: 'center', w: 800, size: 16, col: '#fff' });
   } };
 })());
 
