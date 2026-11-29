@@ -1637,17 +1637,17 @@ stages.push((() => {
     if (label) txt(ctx, label, cx, cy + s * 0.9, { al: 'center', w: 800, size: 13 });
   }
   function meter(ctx, x, y, v) {
-    ctx.fillStyle = '#0e1530'; rr(ctx, x, y - 22, 118, 44, 10); ctx.fill();
-    txt(ctx, v.toFixed(1), x + 108, y + 8, { al: 'right', col: '#7df9c1', size: 20, w: 800 });
-    txt(ctx, 'counts/s', x + 10, y - 7, { col: '#c9d0e6', size: 10, w: 600 });
+    ctx.fillStyle = '#0e1530'; rr(ctx, x, y - 27, 150, 54, 12); ctx.fill();
+    txt(ctx, v.toFixed(1), x + 138, y + 13, { al: 'right', col: '#7df9c1', size: 26, w: 800 });
+    txt(ctx, 'counts/s', x + 12, y - 9, { col: '#c9d0e6', size: 12, w: 600 });
   }
   return { id: 'contam', name: 'Irradiation or contamination?', tick(dt) {
     time += dt;
     const { ctx, w, h } = prep(cv);
-    const x0 = 70, yc = h * 0.5, xMin = 230, xMax = w - 190, X = m => xMin + (m - 0.3) / (5 - 0.3) * (xMax - xMin), gx = X(r), s = Math.min(70, h * 0.17);
+    const x0 = 70, yc = h * 0.5, xMin = 230, xMax = w - 240, X = m => xMin + (m - 0.3) / (5 - 0.3) * (xMax - xMin), gx = X(r), s = Math.min(70, h * 0.17);
     const yA = h * 0.27, yB = h * 0.68;
     // display values update twice a second with random variation
-    tShow += dt; if (tShow > 0.5) { tShow = 0; shown.a = poisson(rateA() * 2) / 2; shown.b = poisson(rateB() * 2) / 2; $('#ra7').textContent = shown.a.toFixed(1) + ' counts/s'; $('#rb7').textContent = shown.b.toFixed(1) + ' counts/s'; }
+    tShow += dt; if (tShow > 0.5) { tShow = 0; const wob = v => Math.max(0.4, v * (1 + rnd(-0.06, 0.06))); shown.a = wob(rateA()); shown.b = wob(rateB()); $('#ra7').textContent = shown.a.toFixed(1) + ' counts/s'; $('#rb7').textContent = shown.b.toFixed(1) + ' counts/s'; }
     // ruler
     const ry = h - 30; ctx.strokeStyle = '#4a5272'; ctx.lineWidth = 1.5; line(ctx, X(0.3), ry, X(5), ry);
     for (let m = 1; m <= 5; m++) { line(ctx, X(m), ry - 5, X(m), ry + 5); txt(ctx, m + ' m', X(m), ry + 18, { al: 'center', size: 11, w: 600, col: '#4a5272' }); }
@@ -1688,17 +1688,15 @@ stages.push((() => {
       ctx.fillStyle = 'rgba(160,230,90,.35)'; ctx.beginPath(); ctx.arc(gx + dx * s, yB + dy * s, rad * s * 2.2, 0, TAU); ctx.fill();
       ctx.fillStyle = '#7ccf3a'; ctx.strokeStyle = '#3f7a15'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(gx + dx * s, yB + dy * s, rad * s, 0, TAU); ctx.fill(); ctx.stroke();
     }
-    meter(ctx, gx + s * 0.75, yA, shown.a); meter(ctx, gx + s * 0.75, yB, shown.b);
-    const tags = (x, y, list) => { ctx.font = `800 11px ${FONT}`; let yy = y; for (const [t, col] of list) { const tw = ctx.measureText(t).width + 12; x = Math.min(x, w - tw / 2 - 6); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 1.5; rr(ctx, x - tw / 2, yy - 12, tw, 17, 6); ctx.fill(); ctx.stroke(); txt(ctx, t, x, yy, { al: 'center', size: 11, w: 800, col }); yy += 21; } };
-    const PUR = '#6b2fa8', GRN = '#3f7a15', GRY = '#6b7280', mx = gx + s * 0.75 + 59;
-    const lab = (x, y, t) => { ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(t).width + 12; ctx.fillStyle = 'rgba(255,255,255,.9)'; rr(ctx, x - tw / 2, y - 14, tw, 19, 6); ctx.fill(); txt(ctx, t, x, y, { al: 'center', w: 800, size: 13 }); };
-    lab(gx, yA - s * 0.68, 'Glove A'); lab(gx, yB - s * 0.68, 'Glove B');
-    tags(mx, yA + 38, src ? [['irradiated by the source', PUR]] : [['not irradiated: background only', GRY]]);
-    const tb = [];
-    if (src) tb.push(['irradiated by the source', PUR]);
-    if (!washed) tb.push(['contaminated: its droplets irradiate it', GRN]);
-    if (!tb.length) tb.push(['not irradiated: background only', GRY]);
-    tags(mx, yB + 38, tb);
+    const mx = gx + s * 0.72;
+    meter(ctx, mx, yA, shown.a); meter(ctx, mx, yB, shown.b);
+    const PUR = '#6b2fa8', GRN = '#2f6b0e', GRY = '#5b6170';
+    const tags = (y, list) => { let yy = y; ctx.font = `800 15px ${FONT}`; for (const [t, col, fill] of list) { const tw = ctx.measureText(t).width + 20; ctx.fillStyle = fill; ctx.strokeStyle = col; ctx.lineWidth = 2; rr(ctx, mx, yy, tw, 28, 8); ctx.fill(); ctx.stroke(); txt(ctx, t, mx + 10, yy + 19.5, { size: 15, w: 800, col }); yy += 34; } };
+    const lab = (x, y, t) => { ctx.font = `800 15px ${FONT}`; const tw = ctx.measureText(t).width + 14; ctx.fillStyle = 'rgba(255,255,255,.92)'; rr(ctx, x - tw / 2, y - 16, tw, 22, 6); ctx.fill(); txt(ctx, t, x, y, { al: 'center', w: 800, size: 15 }); };
+    lab(gx, yA - s * 0.7, 'Glove A'); lab(gx, yB - s * 0.7, 'Glove B');
+    const IRR = ['IRRADIATED', PUR, '#f3ebff'], CON = ['CONTAMINATED', GRN, '#eaf7df'], NOT = ['NOT IRRADIATED', GRY, '#f1f2f5'];
+    tags(yA + 34, src ? [IRR] : [NOT]);
+    tags(yB + 34, washed ? (src ? [IRR] : [NOT]) : [IRR, CON]);
   } };
 })());
 
