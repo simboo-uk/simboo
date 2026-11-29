@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasound Lab – Simboo</title>
+<meta name="description" content="Interactive ultrasound simulations: echoes, A-scans, acoustic impedance, coupling gel, attenuation and B-scans.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--ink:#1b2340;--mut:#4a5272;--bg:#f4f6fb;--line:#dfe4f1;--or:#c9471d;--or2:#ff7a45;--bl:#2f6bff;--ok:#0f7a55;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header.top{display:flex;align-items:center;gap:.9rem;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.2rem}
+.brand b{color:var(--or)}
+.boo{width:40px;height:40px;flex:0 0 auto}
+header.top h1{font-size:1.2rem;margin:0;flex:1}
+.stars{font-weight:700;white-space:nowrap}
+nav.steps{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.steps button{flex:0 0 auto;min-height:44px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.4rem .9rem;font:inherit;font-weight:650;cursor:pointer}
+nav.steps button i{font-style:normal;display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--bg);margin-right:.35em;text-align:center}
+nav.steps button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+nav.steps button[aria-current="true"] i{background:var(--or2);color:var(--ink)}
+nav.steps button .st{color:#b7791f;margin-left:.3em}
+nav.steps button[aria-current="true"] .st{color:#ffd166}
+main{max-width:1100px;margin:0 auto;padding:0 1rem 4rem}
+.stage h2{font-size:1.7rem;margin:1rem 0 .2rem}
+.idea{font-size:1.12rem;color:var(--mut);margin:0 0 .9rem;max-width:60rem}
+canvas.cv{width:100%;aspect-ratio:16/9;display:block;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(27,35,64,.08),0 8px 24px rgba(27,35,64,.06);touch-action:pan-y}
+canvas.cv.short{aspect-ratio:16/5}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.btn{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.45rem 1rem;cursor:pointer}
+.btn:hover{background:#eef1f9}
+.btn.primary{background:var(--or);border-color:var(--or);color:#fff}
+.btn.primary:hover{background:#a93a16}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.good{background:#dff5ea;border-color:var(--ok)}
+.btn.nope{background:#fde7e5;border-color:var(--bad)}
+.btn.on{background:var(--ink);color:#fff}
+label.ck,label.sl{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-weight:600}
+label.ck input{width:22px;height:22px}
+input[type=range]{width:11rem;accent-color:var(--or)}
+select{font:inherit;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:.3rem .5rem;background:#fff;color:var(--ink)}
+output{font-weight:700;min-width:4.2em}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.chip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.45rem .9rem;min-width:8.5rem}
+.chip span{display:block;font-size:.85rem;color:var(--mut)}
+.chip b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.chip.wide{flex:1;min-width:14rem}
+.card{background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0;box-shadow:0 1px 2px rgba(27,35,64,.07)}
+.card h3{margin:0 0 .4rem;font-size:1.15rem}
+.tip{display:flex;gap:.7rem;align-items:center;background:#fff7f2;border:1px solid #ffd9c7;border-radius:16px;padding:.6rem 1rem;margin:1rem 0}
+.tip p{margin:0}
+.maths{font-size:1.08rem;background:#eef3ff;border-radius:14px;padding:.8rem 1rem;margin:.8rem 0;line-height:2}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.quiz input[type=text]{font:inherit;font-size:1.15rem;padding:.45rem .6rem;border:2px solid var(--ink);border-radius:10px;width:8.5rem;min-height:44px}
+.q-lab{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:1.1rem}
+.q-text{font-size:1.1rem;margin:.2rem 0 .4rem}
+.q-hints{margin:.3rem 0;padding-left:1.3rem;color:var(--mut)}
+.fb{font-weight:700;min-height:1.4em;margin:.3rem 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:#fff;color:var(--ink);font:inherit;font-weight:650;padding:.4rem .9rem;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.opts{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.opts .btn{text-align:left;font-weight:600}
+.spec{font-size:.9rem;color:var(--mut);margin-top:1.5rem}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.mats .card{margin:0}
+.mat dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;margin:0}
+.mat dt{color:var(--mut)}.mat dd{margin:0;font-weight:700;text-align:right}
+.split{display:flex;height:38px;border-radius:12px;overflow:hidden;margin:.8rem 0 .2rem;background:#dfe4f1}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;transition:width .3s}
+.split .rf{background:#1f4fd1}.split .tr{background:var(--or)}
+.splitlab{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:650;margin:0}
+.fbar{position:relative;display:flex;height:44px;border-radius:12px;overflow:hidden;margin:.6rem 0;font-size:.9rem;font-weight:650}
+.fbar span{display:flex;align-items:center;padding:0 .6rem;overflow:hidden;white-space:nowrap}
+.fbar .hear{background:#cfe0ff;width:52.6%}.fbar .ultra{background:#ffd9c7;flex:1}
+.fbar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);transform:translateX(-2px)}
+.big{font-size:1.5rem;font-weight:800;margin:.2rem 0}
+.gaps{font-size:1.12rem;line-height:2.4}
+.gaps select.good{border-color:var(--ok);background:#dff5ea}.gaps select.nope{border-color:var(--bad);background:#fde7e5}
+table.rec{border-collapse:collapse;margin:.4rem 0}
+table.rec th,table.rec td{border:1px solid var(--line);padding:.3rem .8rem;text-align:right}
+.sort{display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center}
+.eq td{padding:.35rem .8rem .35rem 0;vertical-align:top}
+.eq td:first-child{font-weight:800;white-space:nowrap;font-size:1.1rem}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
+@media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="boo" viewBox="0 0 240 240">
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#ff7a45" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(-22)"/>
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#2f6bff" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(22)"/>
+<path d="M60 120 C60 62 92 36 120 36 C148 36 180 62 180 120 L180 196 Q170 212 160 196 Q150 180 140 196 Q130 212 120 196 Q110 180 100 196 Q90 212 80 196 Q70 180 60 196 Z" fill="#fff" stroke="#1b2340" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="102" cy="104" rx="10" ry="13" fill="#1b2340"/><ellipse cx="138" cy="104" rx="10" ry="13" fill="#1b2340"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#ff7a45" stroke-width="8" transform="translate(120 128) rotate(-22)"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#2f6bff" stroke-width="8" transform="translate(120 128) rotate(22)"/>
+<circle cx="20" cy="168" r="14" fill="#ff7a45" stroke="#1b2340" stroke-width="5"/><circle cx="220" cy="168" r="14" fill="#2f6bff" stroke="#1b2340" stroke-width="5"/>
+</symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a>
+  <h1>Ultrasound Lab</h1>
+  <span class="stars" id="starCount" aria-live="polite"></span>
+</header>
+<nav class="steps" id="nav" aria-label="Steps"></nav>
+
+<main>
+
+<!-- 1 -->
+<section class="stage" id="st-echoes">
+  <h2>Echoes</h2>
+  <p class="idea">The probe sends out a short pulse of ultrasound, then listens for the echo. The same probe does both jobs.</p>
+  <canvas class="cv" id="cv1" aria-label="A pulse travels from the probe to a boundary and the echo returns. Below it, an A-scan trace shows the echo."></canvas>
+  <div class="row">
+    <button class="btn primary" id="fire1">Send a pulse</button>
+    <label class="sl">Boundary depth <input type="range" id="d1" min="1" max="9.5" step="0.5" value="6"><output id="d1o">6.0 cm</output></label>
+    <label class="ck"><input type="checkbox" id="slow1"> Slow motion</label>
+    <label class="ck"><input type="checkbox" id="math1"> Show the maths</label>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Stopwatch</span><b id="r1t">0.0 μs</b></div>
+    <div class="chip"><span>Pulse has travelled</span><b id="r1x">0.0 cm</b></div>
+    <div class="chip wide"><span>What is happening</span><b id="r1s">Ready</b></div>
+  </div>
+  <div class="maths" id="m1" hidden></div>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Move the boundary, then send a pulse. Compare the depth of the boundary with how far the pulse has travelled when the echo arrives. What do you notice?</p></div>
+  <div class="card" id="mcq1"></div>
+  <details class="card">
+    <summary>What counts as ultrasound?</summary>
+    <p class="big" id="fqv"></p>
+    <p id="fqd"></p>
+    <label class="sl">Frequency <input type="range" id="fq" min="0" max="1000" value="330" style="width:min(100%,26rem)"></label>
+    <div class="fbar"><span class="hear">Humans can hear: 20 Hz to 20 000 Hz</span><span class="ultra">Ultrasound: above 20 000 Hz</span><i id="fqm"></i></div>
+  </details>
+  <p class="spec">Spec P3.1.5: define ultrasound · a transducer can both transmit pulses and receive reflected pulses.</p>
+</section>
+
+<!-- 2 -->
+<section class="stage" id="st-detective" hidden>
+  <h2>A-scan detective</h2>
+  <p class="idea">Now you can't see inside. All you get is the A-scan: a graph of echo strength against time. Use it to work out what is hidden.</p>
+  <div class="row"><div class="seg" id="lv2" role="group" aria-label="Level">
+    <button data-l="1" aria-pressed="true">Level 1: one echo</button><button data-l="2" aria-pressed="false">Level 2: real tissue</button><button data-l="3" aria-pressed="false">Level 3: two echoes</button>
+  </div></div>
+  <canvas class="cv" id="cv2" aria-label="A hidden block with an A-scan trace below. Drag the cursor on the A-scan to read echo times."></canvas>
+  <div class="row">
+    <button class="btn primary" id="fire2">Send a pulse</button>
+    <button class="btn" id="cL" aria-label="Move cursor left 1 microsecond">◀</button>
+    <div class="chip"><span>Cursor reads</span><b id="cur2">60 μs</b></div>
+    <button class="btn" id="cR" aria-label="Move cursor right 1 microsecond">▶</button>
+  </div>
+  <div id="q2"></div>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Drag the white cursor line onto an echo peak to read its time. The tall spike at 0 is the pulse leaving the probe, not an echo.</p></div>
+  <p class="spec">Spec P3.1.5: interpret and use A-scans to solve problems.</p>
+</section>
+
+<!-- 3 -->
+<section class="stage" id="st-boundaries" hidden>
+  <h2>Boundaries</h2>
+  <p class="idea">When ultrasound meets a boundary between two materials, some of it reflects and the rest carries on. How much reflects depends on the acoustic impedance, Z, of each material.</p>
+  <div class="row">
+    <label class="sl">Medium 1 <select id="m3a"></select></label>
+    <label class="sl">Medium 2 <select id="m3b"></select></label>
+    <label class="ck"><input type="checkbox" id="math3"> Show the maths</label>
+  </div>
+  <canvas class="cv short" id="cv3" aria-label="A pulse meets the boundary between two materials and splits into a reflected pulse and a transmitted pulse."></canvas>
+  <div class="split" id="split3"><div class="rf"></div><div class="tr"></div></div>
+  <p class="splitlab"><span id="rf3"></span><span id="tr3"></span></p>
+  <div class="mats"><div class="card mat" id="mat3a"></div><div class="card mat" id="mat3b"></div></div>
+  <div class="maths" id="m3" hidden></div>
+  <div class="row"><div class="seg" id="lv3" role="group" aria-label="Level">
+    <button data-l="1" aria-pressed="true">Level 1: find Z</button><button data-l="2" aria-pressed="false">Level 2: find α</button><button data-l="3" aria-pressed="false">Level 3: intensities</button>
+  </div></div>
+  <div id="q3"></div>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>Try soft tissue next to muscle, then soft tissue next to bone, then air next to soft tissue. The bigger the difference in Z, the more reflects.</p></div>
+  <p class="spec">Spec P3.1.5: reflection and transmission at a boundary · Z = ρc · α = I<sub>r</sub>/I<sub>0</sub> = ((Z<sub>2</sub> − Z<sub>1</sub>)/(Z<sub>2</sub> + Z<sub>1</sub>))<sup>2</sup>. Values are typical ones.</p>
+</section>
+
+<!-- 4 -->
+<section class="stage" id="st-gel" hidden>
+  <h2>Why the gel?</h2>
+  <p class="idea">A sonographer always spreads gel on the skin first. Find out what goes wrong without it.</p>
+  <canvas class="cv" id="cv4" aria-label="A probe on skin, with either an air gap or gel between them, and the scanner screen."></canvas>
+  <div class="row">
+    <button class="btn primary" id="gel4">Squeeze on the gel</button>
+    <label class="ck"><input type="checkbox" id="math4"> Show the maths</label>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Between probe and skin</span><b id="g4m">Air gap</b></div>
+    <div class="chip"><span>Reflected at the skin</span><b id="g4r"></b></div>
+    <div class="chip"><span>Gets into the body</span><b id="g4t"></b></div>
+  </div>
+  <div class="maths" id="m4" hidden></div>
+  <div class="card">
+    <h3>Build a full-mark explanation</h3>
+    <p class="gaps" id="gaps4"></p>
+    <div class="row"><button class="btn primary" id="gapck">Check</button></div>
+    <p class="fb" id="gapfb" role="status"></p>
+  </div>
+  <p class="spec">Spec P3.1.5: impedance matching and the purpose of coupling media (for example, ultrasound gel).</p>
+</section>
+
+<!-- 5 -->
+<section class="stage" id="st-fading" hidden>
+  <h2>The fading beam</h2>
+  <p class="idea">Ultrasound gets weaker as it travels through tissue. This is attenuation, and it happens in two ways: absorption and scattering.</p>
+  <canvas class="cv" id="cv5" aria-label="An ultrasound beam fading as it travels through tissue, with a graph of intensity against depth."></canvas>
+  <div class="row">
+    <label class="sl">Absorption <input type="range" id="ab5" min="0" max="3" step="1" value="1"><output id="ab5o">Low</output></label>
+    <label class="sl">Scattering <input type="range" id="sc5" min="0" max="3" step="1" value="1"><output id="sc5o">Low</output></label>
+    <label class="sl">Detector depth <input type="range" id="de5" min="0" max="10" step="0.5" value="4"><output id="de5o">4.0 cm</output></label>
+  </div>
+  <div class="chips">
+    <div class="chip"><span>Intensity at the detector</span><b id="r5i"></b></div>
+    <div class="chip"><span>Absorbed so far (warms the tissue)</span><b id="r5a"></b></div>
+    <div class="chip"><span>Scattered so far (sent off sideways)</span><b id="r5s"></b></div>
+  </div>
+  <div class="card">
+    <h3>Take measurements</h3>
+    <p>Move the detector and record the intensity at different depths. Does the intensity fall by the same amount each centimetre?</p>
+    <div class="row"><button class="btn primary" id="rec5">Record reading</button><button class="btn" id="clr5">Clear table</button></div>
+    <table class="rec" id="tab5"><thead><tr><th>Depth / cm</th><th>Intensity / % of start</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card" id="mcq5"></div>
+  <p class="spec">Spec P3.1.5: attenuation of ultrasound by absorption and scattering.</p>
+</section>
+
+<!-- 6 -->
+<section class="stage" id="st-bscan" hidden>
+  <h2>From A-scan to B-scan</h2>
+  <p class="idea">One A-scan tells you about one line through the body. Slide the probe sideways, turn every echo into a bright dot, and a picture appears. That picture is a B-scan.</p>
+  <canvas class="cv" id="cv6" aria-label="A probe on a hidden block, the A-scan for the current line, and the B-scan image being built up."></canvas>
+  <div class="row">
+    <button class="btn primary" id="sweep6">Sweep the probe</button>
+    <label class="sl">Probe position <input type="range" id="px6" min="2" max="98" value="5"></label>
+    <button class="btn" id="new6">New mystery object</button>
+    <button class="btn" id="rev6">Reveal</button>
+  </div>
+  <div class="card">
+    <h3>What is hidden in the block?</h3>
+    <div class="row" id="guess6"></div>
+    <p class="fb" id="fb6" role="status"></p>
+  </div>
+  <div class="tip"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><p>The A-scan in the middle is turned on its side, so later echoes (deeper boundaries) are lower down. Each peak becomes one bright dot in the B-scan.</p></div>
+  <div class="card">
+    <h3>A-scan or B-scan?</h3>
+    <div class="sort" id="sort6"></div>
+    <p class="fb" id="sfb6" role="status"></p>
+  </div>
+  <p class="spec">Spec P3.1.5: recognise A-scans and B-scans as forms of ultrasound display.</p>
+</section>
+
+<!-- 7 -->
+<section class="stage" id="st-practice" hidden>
+  <h2>Exam practice</h2>
+  <p class="idea">Fresh numbers every time. Use the hints when you are stuck. They build the method one step at a time.</p>
+  <div class="row"><div class="seg" id="top7" role="group" aria-label="Topic"></div></div>
+  <div class="chips">
+    <div class="chip"><span>Correct</span><b id="sc7">0</b></div>
+    <div class="chip"><span>In a row</span><b id="st7">0</b></div>
+  </div>
+  <div id="q7"></div>
+  <details class="card" open>
+    <summary>Equations and symbols</summary>
+    <table class="eq">
+      <tr><td>ρ = <span class="fr"><span>m</span><span>V</span></span></td><td>density (kg m<sup>−3</sup>) = mass (kg) ÷ volume (m<sup>3</sup>)</td></tr>
+      <tr><td>Z = ρc</td><td>acoustic impedance (kg m<sup>−2</sup> s<sup>−1</sup>) = density of the medium × speed of sound in the medium (m s<sup>−1</sup>)</td></tr>
+      <tr><td>α = <span class="fr"><span>I<sub>r</sub></span><span>I<sub>0</sub></span></span> = <span style="font-size:1.4em">(</span><span class="fr"><span>Z<sub>2</sub> − Z<sub>1</sub></span><span>Z<sub>2</sub> + Z<sub>1</sub></span></span><span style="font-size:1.4em">)</span><sup>2</sup></td><td>intensity reflection coefficient (no unit). I<sub>r</sub> = reflected intensity, I<sub>0</sub> = incident intensity (W m<sup>−2</sup>). Z<sub>1</sub> = impedance of the first medium, Z<sub>2</sub> = impedance of the second medium.</td></tr>
+      <tr><td>d = <span class="fr"><span>ct</span><span>2</span></span></td><td>depth of a boundary = speed of sound × echo time ÷ 2 (the pulse goes there and back)</td></tr>
+      <tr><td>1 μs = 10<sup>−6</sup> s</td><td>1 MHz = 10<sup>6</sup> Hz &nbsp;·&nbsp; 1 cm<sup>3</sup> = 10<sup>−6</sup> m<sup>3</sup> &nbsp;·&nbsp; 1 g = 10<sup>−3</sup> kg</td></tr>
+    </table>
+  </details>
+  <p class="spec">Spec P3.1.5: density = mass/volume · Z = ρc · intensity reflection coefficient · A-scan problems.</p>
+</section>
+
+</main>
+<footer>Simboo · by Faraday Resources. Progress stars are saved on this device only. <button class="btn" id="resetAll" style="min-height:32px;padding:.1rem .6rem;font-weight:600">Reset stars</button></footer>
+
+<script>
+(() => {
+'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const near = (v, t, tol = 0.02) => Math.abs(v - t) <= Math.abs(t) * tol;
+const C = { ink: '#1b2340', orange: '#ff7a45', blue: '#2f6bff', screen: '#0e1530', trace: '#7df9c1' };
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+function sup(n) { return `<sup>${n < 0 ? '−' + (-n) : n}</sup>`; }
+function sf(x, n = 3) {               // standard form as HTML
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return `${ms} × 10${sup(e)}`;
+}
+function fx(x, n = 3) {               // n significant figures, plain decimal
+  if (!isFinite(x)) return '–';
+  if (x === 0) return '0';
+  const r = Number(x.toPrecision(n));
+  const e = Math.floor(Math.log10(Math.abs(r)));
+  return r.toFixed(Math.max(0, n - 1 - e)).replace('-', '−');
+}
+function frac(a, b) { return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
+function pct(f) {
+  const p = f * 100;
+  if (p <= 0) return '0';
+  if (p >= 100) return '100';
+  if (p < 0.01) return 'less than 0.01';
+  if (p < 1) return fx(p, 2);
+  if (p > 99) return p.toFixed(2);
+  return p.toFixed(1);
+}
+function parseNum(str) {
+  let s = String(str).trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '').replace(/[−–]/g, '-').replace(/%$/, '');
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(ch => { const i = SUP.indexOf(ch); return i === 10 ? '-' : i; }).join(''));
+  s = s.replace(/^10\^\(?(-?\d+)\)?$/, '1e$1');
+  s = s.replace(/[×x*]10\^?\(?(-?\d+)\)?/, 'e$1');
+  if (s === '') return NaN;
+  return Number(s);
+}
+
+/* ---------- progress ---------- */
+const KEY = 'simboo-ultrasound-v1';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prog = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+function star(id) { if (!prog[id]) { prog[id] = 1; save(); paintNav(); } }
+
+/* ---------- canvas helpers ---------- */
+function prep(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function rr(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function txt(ctx, s, x, y, o = {}) {
+  ctx.font = `${o.w || 600} ${o.size || 13}px ${FONT}`;
+  ctx.fillStyle = o.col || C.ink; ctx.textAlign = o.al || 'left'; ctx.textBaseline = o.bl || 'alphabetic';
+  ctx.fillText(s, x, y);
+}
+function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function packet(ctx, x, y, size, amp, col, vertical) {     // a short pulse of ultrasound
+  if (amp <= 0) return;
+  const a = Math.min(1, 0.2 + 0.8 * Math.sqrt(amp)), s = 0.35 + 0.65 * Math.sqrt(amp);
+  ctx.fillStyle = col;
+  for (let k = -3; k <= 3; k++) {
+    const g = Math.exp(-(k * k) / 3.2), L = size * s * (0.55 + 0.45 * g);
+    ctx.globalAlpha = a * g;
+    if (vertical) ctx.fillRect(x - L / 2, y + k * 5 - 1.5, L, 3); else ctx.fillRect(x + k * 5 - 1.5, y - L / 2, 3, L);
+  }
+  ctx.globalAlpha = 1;
+}
+function probeH(ctx, x, y, hh, glow) {                     // probe pointing right, face at x
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 50, y); ctx.bezierCurveTo(x - 78, y, x - 62, y + hh * 0.9, x - 110, y + hh * 0.95); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 52, y - hh * 0.36, 44, hh * 0.72, 10); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 10, y - hh / 2, 10, hh, 3); ctx.fill();
+}
+function probeV(ctx, x, y, len, glow) {                    // probe pointing down, face at y
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - len + 4); ctx.bezierCurveTo(x, y - len - 14, x + 30, y - len - 4, x + 44, y - len - 22); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 22, y - len, 44, len - 8, 9); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 30, y - 10, 60, 10, 3); ctx.fill();
+}
+function drag(cv, fn) {
+  let on = false;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    if (fn(pos(e), 'down') !== false) { on = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
+  });
+  cv.addEventListener('pointermove', e => { if (on) fn(pos(e), 'move'); });
+  const up = () => { on = false; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- quiz component ---------- */
+function quizHTML(newLabel = 'New question') {
+  return `<div class="card quiz"><h3>Challenge</h3>
+  <p class="q-text">Press “${newLabel}” to get a challenge.</p>
+  <div class="row"><label class="q-lab"><span class="q-pre"></span><input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer"><span class="q-unit"></span></label>
+  <button class="btn primary q-check">Check</button><button class="btn q-hint">Hint</button><button class="btn q-new">${newLabel}</button></div>
+  <p class="fb" role="status"></p><ol class="q-hints"></ol><div class="maths q-sol" hidden></div></div>`;
+}
+function diag(v, q) {
+  if (q.wrong) for (const [test, msg] of q.wrong) if (test(v)) return msg;
+  if (near(-v, q.answer)) return 'Check the sign.';
+  const r = v / q.answer;
+  if (r > 0) { const l = Math.log10(r); if (Math.round(l) !== 0 && Math.abs(l - Math.round(l)) < 0.012) return 'The digits look right but the size is out by a power of ten. Check your unit conversions.'; }
+  return 'Not quite. Check your working, or take a hint.';
+}
+function Quiz(root, o) {
+  const e = { text: $('.q-text', root), inp: $('input', root), pre: $('.q-pre', root), unit: $('.q-unit', root), fb: $('.fb', root),
+    hints: $('.q-hints', root), sol: $('.q-sol', root), hint: $('.q-hint', root), check: $('.q-check', root), nw: $('.q-new', root) };
+  let q = null, shown = 0, over = true;
+  const say = (m, c) => { e.fb.innerHTML = m; e.fb.className = 'fb ' + (c || ''); };
+  const lock = b => { e.inp.disabled = b; e.check.disabled = b; e.hint.disabled = b; };
+  lock(true);
+  function set(nq) {
+    q = nq; shown = 0; over = false;
+    e.text.innerHTML = q.html; e.pre.innerHTML = q.pre || ''; e.unit.innerHTML = q.unit || '';
+    e.inp.value = ''; lock(false); say(''); e.hints.innerHTML = ''; e.sol.hidden = true; e.hint.textContent = 'Hint';
+  }
+  function finish(ok) { over = true; lock(true); e.sol.innerHTML = q.solution; e.sol.hidden = false; if (o.onDone) o.onDone(q, ok); }
+  function check() {
+    if (over) return;
+    const v = parseNum(e.inp.value);
+    if (!isFinite(v)) { say('Type your answer as a number first.', 'bad'); return; }
+    if (Math.abs(v - q.answer) <= Math.abs(q.answer) * (q.tol || 0.02) + (q.abs || 0)) { say(pick(['Correct!', 'Spot on.', 'Yes, that is right.']), 'ok'); finish(true); }
+    else say(diag(v, q), 'bad');
+  }
+  function hint() {
+    if (over) return;
+    if (shown < q.hints.length) {
+      const li = document.createElement('li'); li.innerHTML = q.hints[shown++]; e.hints.appendChild(li);
+      if (shown === q.hints.length) e.hint.textContent = 'Show worked answer';
+    } else { say('Here is the worked answer. Try a new one straight away while it is fresh.'); finish(false); }
+  }
+  e.check.onclick = check; e.hint.onclick = hint; e.nw.onclick = () => set(o.make());
+  e.inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') check(); });
+  this.next = () => set(o.make());
+}
+function MCQ(root, qs, onAll) {
+  let i = 0;
+  function render() {
+    const q = qs[i];
+    root.innerHTML = `<h3>Quick check ${i + 1} of ${qs.length}</h3><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p>`;
+    const fb = $('.fb', root);
+    $$('.opts .btn', root).forEach(b => b.onclick = () => {
+      if (+b.dataset.k === q.a) {
+        b.classList.add('good'); fb.className = 'fb ok'; fb.innerHTML = 'Correct. ' + q.why;
+        $$('.opts .btn', root).forEach(x => x.disabled = true);
+        if (i === qs.length - 1 && onAll) onAll();
+        const nx = document.createElement('button'); nx.className = 'btn'; nx.textContent = i < qs.length - 1 ? 'Next question' : 'Start again';
+        nx.onclick = () => { i = (i + 1) % qs.length; render(); }; root.appendChild(nx);
+      } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = 'Not that one. Have another go.'; }
+    });
+  }
+  render();
+}
+function seg(root, fn) {
+  $$('button', root).forEach(b => b.onclick = () => { $$('button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.l); });
+}
+
+/* ---------- echo simulator (steps 1 and 2) ---------- */
+function EchoSim(cv, o) {
+  const S = this;
+  Object.assign(S, { cv, c: 1540, Tmax: 130, bounds: [], cover: 0, coverTo: 0, ruler: true, cursor: null, t: 0, run: false, done: false,
+    dragB: false, arrows: false, peak: false, slow: false, tints: ['#f9d5c7', '#f0a898', '#f9d5c7'], L: null }, o);
+  S.te = d => 2e4 * d / S.c;          // depth in cm -> echo time in μs
+  S.dOf = t => S.c * t / 2e4;         // echo time in μs -> depth in cm
+  S.fire = () => { S.t = 0; S.run = true; S.done = false; };
+  S.reset = () => { S.t = 0; S.run = false; S.done = false; };
+  S.end = () => Math.min(S.Tmax, Math.max(20, ...S.bounds.map(b => b.t)) + 14);
+  const A = t => { let a = Math.exp(-((t / 1.4) ** 2)); for (const b of S.bounds) a += b.amp * Math.exp(-(((t - b.t) / 1.3) ** 2)); return a + 0.012 * Math.sin(t * 7.3) * Math.sin(t * 1.7); };
+
+  S.tick = dt => {
+    if (S.run) { S.t += dt * S.Tmax / (S.slow ? 11 : 4.4); if (S.t >= S.end()) { S.t = S.end(); S.run = false; S.done = true; if (S.onDone) S.onDone(); } }
+    S.cover += (S.coverTo - S.cover) * Math.min(1, dt * 4);
+    S.draw();
+  };
+
+  S.draw = () => {
+    const { ctx, w, h } = prep(cv);
+    const xL = Math.max(74, w * 0.1), xR = w - 16, sT = 12, sB = h * 0.45, aT = h * 0.6, aB = h - 48;
+    const X = t => xL + t / S.Tmax * (xR - xL);
+    const sh = sB - sT, yc = (sT + sB) / 2;
+    S.L = { xL, xR, sB, aT };
+    const bs = S.bounds;
+
+    // tissue and pulses
+    ctx.save(); rr(ctx, xL, sT, xR - xL, sh, 14); ctx.clip();
+    const ed = [0, ...bs.map(b => b.t), S.Tmax];
+    for (let i = 0; i < ed.length - 1; i++) { ctx.fillStyle = S.tints[i % S.tints.length]; ctx.fillRect(X(ed[i]), sT, X(ed[i + 1]) - X(ed[i]) + 1, sh); }
+    ctx.fillStyle = 'rgba(27,35,64,.6)';
+    for (const b of bs) ctx.fillRect(X(b.t) - 1.5, sT, 3, sh);
+    if (S.run) {
+      let amp = 1; for (const b of bs) if (b.t < 2 * S.t) amp *= 0.6;
+      if (2 * S.t < S.Tmax) packet(ctx, X(2 * S.t), yc, sh * 0.55, amp, C.orange);
+      for (const b of bs) if (S.t >= b.t / 2 && S.t < b.t) packet(ctx, X(2 * b.t - 2 * S.t), yc, sh * 0.55, b.amp * 0.8, C.blue);
+    }
+    if (S.cover > 0.01) {
+      ctx.globalAlpha = S.cover; ctx.fillStyle = '#39415f'; ctx.fillRect(xL, sT, xR - xL, sh);
+      ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 8;
+      for (let x = xL - sh; x < xR; x += 28) line(ctx, x, sB, x + sh, sT);
+      txt(ctx, '?', (xL + xR) / 2, yc + 4, { size: Math.min(64, sh * 0.5), w: 800, col: '#fff', al: 'center', bl: 'middle' });
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    // arrows there and back
+    if (S.arrows && S.done && bs.length && S.cover < 0.1) {
+      const xb = X(bs[0].t), d = S.dOf(bs[0].t).toFixed(1);
+      const arrow = (x1, x2, y, col, lab) => {
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3; line(ctx, x1, y, x2, y);
+        const s = x2 > x1 ? 1 : -1; ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 10 * s, y - 6); ctx.lineTo(x2 - 10 * s, y + 6); ctx.fill();
+        txt(ctx, lab, (x1 + x2) / 2, y - 8, { al: 'center', col, w: 800 });
+      };
+      arrow(xL + 6, xb - 6, yc - sh * 0.22, '#b43d15', `out: ${d} cm`);
+      arrow(xb - 6, xL + 6, yc + sh * 0.3, '#1f4fd1', `back: ${d} cm`);
+    }
+
+    // boundary handles and depth labels
+    if (S.cover < 0.3) for (const b of bs) {
+      const x = X(b.t);
+      if (S.dragB) {
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, sT + 20, 13, 0, TAU); ctx.fill(); ctx.stroke();
+        txt(ctx, '↔', x, sT + 21, { al: 'center', bl: 'middle', size: 16, w: 800 });
+      }
+      if (S.ruler) txt(ctx, S.dOf(b.t).toFixed(1) + ' cm', x - 8, sB - 10, { al: 'right', w: 800 });
+    }
+
+    // ruler
+    if (S.ruler && S.cover < 0.5) {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+      for (let d = 0; S.te(d) <= S.Tmax + 0.01; d++) {
+        const x = X(S.te(d)); line(ctx, x, sB + 3, x, sB + 10);
+        txt(ctx, d === 0 ? '0 cm' : String(d), x, sB + 23, { al: d === 0 ? 'left' : 'center', size: 12, w: 500, col: '#4a5272' });
+      }
+    }
+
+    // probe
+    let glow = null;
+    if (S.run && S.t < 4) glow = '#ffd9c7';
+    for (const b of bs) if ((S.run || S.done) && Math.abs(S.t - b.t) < 3) glow = '#9db8ff';
+    probeH(ctx, xL, yc, sh * 0.5, glow);
+
+    // A-scan screen
+    ctx.fillStyle = C.screen; rr(ctx, 6, aT - 22, w - 12, h - aT + 16, 14); ctx.fill();
+    txt(ctx, 'A-scan', 16, aT - 5, { col: '#fff', w: 800 });
+    const H = (aB - aT) * 0.92;
+    for (let t = 0; t <= S.Tmax; t += 10) {
+      ctx.strokeStyle = t % 20 ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.16)'; ctx.lineWidth = 1; line(ctx, X(t), aT, X(t), aB);
+      if (t % 20 === 0) txt(ctx, String(t), X(t), aB + 15, { al: 'center', size: 12, w: 500, col: '#c9d0e6' });
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; line(ctx, xL, aB, xR, aB);
+    txt(ctx, 'time since the pulse was sent / μs', (xL + xR) / 2, h - 12, { al: 'center', size: 12, w: 500, col: '#c9d0e6' });
+    ctx.save(); ctx.translate(26, (aT + aB) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, 'echo strength', 0, 0, { al: 'center', size: 12, w: 500, col: '#c9d0e6' }); ctx.restore();
+    const tEnd = S.done ? S.Tmax : S.t;
+    if (S.run || S.done) {
+      ctx.strokeStyle = C.trace; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (let t = 0; t <= tEnd; t += 0.25) { const y = aB - Math.min(1.04, A(t)) * H; if (t === 0) ctx.moveTo(X(t), y); else ctx.lineTo(X(t), y); }
+      ctx.stroke();
+      if (S.run) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(S.t), aB - Math.min(1.04, A(S.t)) * H, 4, 0, TAU); ctx.fill(); }
+      txt(ctx, 'pulse sent', xL + 8, aT + 12, { size: 12, w: 500, col: '#c9d0e6' });
+      if (S.peak) for (const b of bs) if (tEnd > b.t + 3) txt(ctx, `echo at ${b.t.toFixed(1)} μs`, clamp(X(b.t), xL + 60, xR - 60), aB - b.amp * H - 8, { al: 'center', col: '#fff', w: 800 });
+    } else txt(ctx, 'Send a pulse to see the echoes', (xL + xR) / 2, (aT + aB) / 2, { al: 'center', col: 'rgba(255,255,255,.6)', size: 15 });
+
+    // cursor
+    if (S.cursor != null) {
+      const x = X(S.cursor);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); line(ctx, x, aT - 2, x, aB); ctx.setLineDash([]);
+      const lab = `t = ${S.cursor} μs`; ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(lab).width + 14;
+      const bx = clamp(x - tw / 2, xL, xR - tw);
+      ctx.fillStyle = '#fff'; rr(ctx, bx, aT - 22, tw, 20, 6); ctx.fill();
+      txt(ctx, lab, bx + tw / 2, aT - 7, { al: 'center', w: 800 });
+    }
+  };
+
+  let mode = null;
+  drag(cv, (p, ph) => {
+    const L = S.L; if (!L) return false;
+    if (ph === 'down') {
+      if (S.cursor != null && p.y > L.aT - 26) mode = 'cur';
+      else if (S.dragB && p.y < L.sB + 12 && p.x > L.xL) mode = 'b';
+      else return false;
+    }
+    const t = clamp((p.x - L.xL) / (L.xR - L.xL) * S.Tmax, 0, S.Tmax);
+    if (mode === 'cur') S.cursor = Math.round(t);
+    else if (mode === 'b' && S.onDragB) S.onDragB(S.dOf(t));
+  });
+}
+
+const stages = [];
+
+/* ---------- 1 Echoes ---------- */
+stages.push((() => {
+  const sim = new EchoSim($('#cv1'), { dragB: true, peak: true, bounds: [{ t: 0, amp: 0.75 }] });
+  let d = 6;
+  const el = { t: $('#r1t'), x: $('#r1x'), s: $('#r1s'), m: $('#m1'), d: $('#d1'), o: $('#d1o') };
+  function maths() {
+    const on = $('#math1').checked; el.m.hidden = !on; sim.arrows = on; if (!on) return;
+    if (!sim.done) { el.m.innerHTML = 'Send a pulse, then the numbers will appear here.'; return; }
+    const te = sim.bounds[0].t, ts = te * 1e-6;
+    el.m.innerHTML = `Echo time, t = ${te.toFixed(1)} μs = ${sf(ts)} s &nbsp;&nbsp; Speed of sound in soft tissue, c = 1540 m s<sup>−1</sup><br>
+      Distance there and back = c × t = 1540 × ${sf(ts)} = ${fx(1540 * ts, 3)} m<br>
+      The boundary is only half that far away: &nbsp; d = ${frac('c t', '2')} = ${frac(`1540 × ${sf(ts)}`, '2')} = ${fx(1540 * ts / 2, 3)} m = <b>${d.toFixed(1)} cm</b>`;
+  }
+  function setD(v) { d = clamp(Math.round(v * 2) / 2, 1, 9.5); sim.bounds[0].t = sim.te(d); sim.reset(); el.d.value = d; el.o.textContent = d.toFixed(1) + ' cm'; maths(); }
+  sim.onDragB = setD; sim.onDone = () => { maths(); star('echoes'); };
+  el.d.oninput = () => setD(+el.d.value);
+  $('#fire1').onclick = () => { sim.fire(); maths(); };
+  $('#slow1').onchange = e => { sim.slow = e.target.checked; };
+  $('#math1').onchange = maths;
+  setD(6);
+  MCQ($('#mcq1'), [
+    { q: 'A pulse takes 30 μs to travel from the probe to a boundary. How long after the pulse was sent does the echo get back to the probe?', opts: ['15 μs', '30 μs', '60 μs'], a: 2, why: 'It takes 30 μs to get there and another 30 μs to come back.' },
+    { q: 'What does the transducer (the probe) do?', opts: ['It only sends out ultrasound pulses', 'It only detects echoes', 'It sends out pulses and also detects the echoes'], a: 2, why: 'One transducer does both: it turns electrical signals into ultrasound pulses, and returning echoes back into electrical signals.' },
+    { q: 'Which of these is ultrasound?', opts: ['A sound of frequency 2 000 Hz', 'A sound of frequency 15 000 Hz', 'A sound of frequency 3 000 000 Hz'], a: 2, why: 'Ultrasound is sound with a frequency above 20 000 Hz (20 kHz). Medical scans use a few megahertz.' }
+  ]);
+  // frequency explorer
+  const fq = $('#fq');
+  function fpaint() {
+    const f = 20 * 10 ** (fq.value / 1000 * Math.log10(5e5));
+    const lab = f < 1000 ? fx(f, 2) + ' Hz' : f < 1e6 ? fx(f / 1000, 2) + ' kHz' : fx(f / 1e6, 2) + ' MHz';
+    $('#fqv').textContent = lab; $('#fqm').style.left = (fq.value / 10) + '%';
+    $('#fqd').textContent = f < 20000 ? 'A sound you can hear.' : f < 1e6 ? 'Ultrasound: too high-pitched for any human to hear.' : 'Ultrasound in the range used for medical scans (a few megahertz).';
+  }
+  fq.oninput = fpaint; fpaint();
+  return { id: 'echoes', name: 'Echoes', tick(dt) {
+    sim.tick(dt);
+    const te = sim.bounds[0].t, act = sim.run || sim.done, t = act ? Math.min(sim.t, te) : 0;
+    el.t.textContent = t.toFixed(1) + ' μs'; el.x.textContent = (1540 * t * 1e-4).toFixed(1) + ' cm';
+    el.s.textContent = !act ? 'Ready' : sim.t < te / 2 ? 'Pulse travelling out…' : sim.t < te ? 'Echo travelling back…' : 'Echo received by the probe';
+  } };
+})());
+
+/* ---------- 2 A-scan detective ---------- */
+stages.push((() => {
+  const sim = new EchoSim($('#cv2'), { Tmax: 140, cursor: 60, cover: 1, coverTo: 1, bounds: [] });
+  let lv = 1, started = false;
+  const root = $('#q2'); root.innerHTML = quizHTML('New mystery');
+  const cms = '<sup>−1</sup>';
+  function make() {
+    let q;
+    if (lv < 3) {
+      const c = lv === 1 ? 1500 : pick([1450, 1540, 1580]);
+      const t = lv === 1 ? pick([20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 88, 96, 104, 112, 120]) : Math.round(rnd(24, 122));
+      sim.c = c; sim.bounds = [{ t, amp: 0.8 }];
+      const ts = t * 1e-6, dm = c * ts / 2, d = dm * 100, n = String(t).length;
+      q = { html: `A boundary is hidden somewhere inside this block. Send a pulse, read the echo time from the A-scan, then calculate the <b>depth of the boundary</b>. The speed of sound in the block is <b>${c} m s${cms}</b>.`,
+        pre: 'depth =', unit: 'cm', answer: d, tol: 0.025,
+        hints: ['Put the cursor on the echo peak and read its time. The spike at 0 is the pulse being sent, so ignore that one.',
+          'Convert the time to seconds: 1 μs = 1 × 10<sup>−6</sup> s.',
+          'The pulse travels to the boundary and back, so depth = c × t ÷ 2. Then change metres to centimetres (× 100).'],
+        wrong: [[v => near(v, 2 * d), 'That is the whole distance the pulse travelled, there and back. The boundary is only half that far away.'],
+          [v => near(v, dm), 'That is the depth in metres. This box wants centimetres, so multiply by 100.'],
+          [v => near(v, d * 10), 'That looks like millimetres. Give the depth in centimetres.']],
+        solution: `t = ${t} μs = ${sf(ts, n)} s<br>d = ${frac('c t', '2')} = ${frac(`${c} × ${sf(ts, n)}`, '2')} = ${fx(dm, 3)} m = <b>${fx(d, 3)} cm</b>` };
+    } else {
+      const c = pick([1540, 1580, 1640]), t1 = Math.round(rnd(22, 62)), dt = Math.round(rnd(10, 44)), t2 = t1 + dt;
+      sim.c = c; sim.bounds = [{ t: t1, amp: 0.8 }, { t: t2, amp: 0.55 }];
+      const ds = dt * 1e-6, th = c * ds / 2 * 1000, n = String(dt).length;
+      q = { html: `A layer is hidden inside this block. Its front and back surfaces each give an echo. Read both echo times, then calculate the <b>thickness of the layer</b>. The speed of sound in the layer is <b>${c} m s${cms}</b>.`,
+        pre: 'thickness =', unit: 'mm', answer: th, tol: 0.025,
+        hints: ['Read the time of each echo with the cursor, then find the difference between them, Δt.',
+          'Δt is the extra time for the pulse to cross the layer and come back. Convert it to seconds (× 10<sup>−6</sup>).',
+          'thickness = c × Δt ÷ 2. Then change metres to millimetres (× 1000).'],
+        wrong: [[v => near(v, c * t2 * 1e-6 / 2 * 1000), 'That is the depth of the back surface. For the thickness, use the time between the two echoes.'],
+          [v => near(v, c * t1 * 1e-6 / 2 * 1000), 'That is the depth of the front surface. For the thickness, use the time between the two echoes.'],
+          [v => near(v, 2 * th), 'Remember to halve: the pulse crosses the layer twice (there and back).'],
+          [v => near(v, th / 10), 'That looks like centimetres. This box wants millimetres.']],
+        solution: `Δt = ${t2} − ${t1} = ${dt} μs = ${sf(ds, n)} s<br>thickness = ${frac('c Δt', '2')} = ${frac(`${c} × ${sf(ds, n)}`, '2')} = ${fx(c * ds / 2, 3)} m = <b>${fx(th, 3)} mm</b>` };
+    }
+    sim.cover = 1; sim.coverTo = 1; sim.reset(); sim.cursor = 70;
+    return q;
+  }
+  const quiz = new Quiz(root, { make, onDone(q, ok) { sim.coverTo = 0; if (ok) star('detective'); } });
+  seg($('#lv2'), l => { lv = +l; quiz.next(); });
+  $('#fire2').onclick = () => sim.fire();
+  $('#cL').onclick = () => { sim.cursor = clamp(sim.cursor - 1, 0, sim.Tmax); };
+  $('#cR').onclick = () => { sim.cursor = clamp(sim.cursor + 1, 0, sim.Tmax); };
+  const cur = $('#cur2');
+  return { id: 'detective', name: 'A-scan detective', enter() { if (!started) { started = true; quiz.next(); } },
+    tick(dt) { sim.tick(dt); cur.textContent = sim.cursor + ' μs'; } };
+})());
+
+/* ---------- materials ---------- */
+const MAT = [
+  { id: 'air', name: 'Air', rho: 1.3, c: 330, col: '#f3f8ff' },
+  { id: 'gel', name: 'Coupling gel', rho: 1100, c: 1480, col: '#bfeadd' },
+  { id: 'water', name: 'Water', rho: 1000, c: 1480, col: '#c5e4f7' },
+  { id: 'fat', name: 'Fat', rho: 925, c: 1450, col: '#f8e6a6' },
+  { id: 'tissue', name: 'Soft tissue', rho: 1060, c: 1540, col: '#f9d5c7' },
+  { id: 'blood', name: 'Blood', rho: 1060, c: 1570, col: '#eda9a3' },
+  { id: 'muscle', name: 'Muscle', rho: 1075, c: 1590, col: '#e99a8c' },
+  { id: 'bone', name: 'Bone', rho: 1900, c: 4080, col: '#f1ecdc' }
+];
+MAT.forEach(m => { m.Z = Number((m.rho * m.c).toPrecision(3)); });
+const mat = id => MAT.find(m => m.id === id);
+const alphaOf = (a, b) => ((b.Z - a.Z) / (b.Z + a.Z)) ** 2;
+const zs = m => m.Z < 1e5 ? sf(m.Z) : `${fx(m.Z / 1e6, 3)} × 10<sup>6</sup>`;
+const U = { rho: 'kg m<sup>−3</sup>', c: 'm s<sup>−1</sup>', Z: 'kg m<sup>−2</sup> s<sup>−1</sup>', I: 'W m<sup>−2</sup>' };
+
+/* ---------- 3 Boundaries ---------- */
+stages.push((() => {
+  const cv = $('#cv3'), sa = $('#m3a'), sb = $('#m3b');
+  let A = mat('tissue'), B = mat('bone'), hide = null, time = 0, lv = 1;
+  for (const s of [sa, sb]) s.innerHTML = MAT.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+  function card(root, m, n) {
+    root.innerHTML = `<h3>Medium ${n}: ${m.name}</h3><dl><dt>Density, ρ</dt><dd>${m.rho} ${U.rho}</dd><dt>Speed of sound, c</dt><dd>${m.c} ${U.c}</dd><dt>Acoustic impedance, Z = ρc</dt><dd>${hide === 'Z' ? '?' : zs(m) + ' ' + U.Z}</dd></dl>`;
+  }
+  function paint() {
+    sa.value = A.id; sb.value = B.id;
+    card($('#mat3a'), A, 1); card($('#mat3b'), B, 2);
+    const al = alphaOf(A, B), rf = $('#split3 .rf'), tr = $('#split3 .tr'), secret = hide !== null;
+    const wr = al === 0 ? 0 : clamp(al * 100, 3, 97);
+    rf.style.width = (secret ? 50 : wr) + '%'; tr.style.width = (secret ? 50 : 100 - wr) + '%';
+    rf.textContent = secret ? '?' : ''; tr.textContent = secret ? '?' : '';
+    const match = al === 0 && A !== B;
+    $('#rf3').innerHTML = secret ? 'Reflected: ?' : match ? 'Reflected: almost 0%' : `Reflected: ${pct(al)}%`;
+    $('#tr3').innerHTML = secret ? 'Transmitted: ?' : match ? 'Transmitted: almost 100%' : `Transmitted: ${pct(1 - al)}%`;
+    const m = $('#m3'); m.hidden = !$('#math3').checked || secret;
+    if (!m.hidden) {
+      const r = (B.Z - A.Z) / (B.Z + A.Z);
+      m.innerHTML = `Z<sub>1</sub> = ρc = ${A.rho} × ${A.c} = ${zs(A)} ${U.Z} &nbsp;&nbsp; Z<sub>2</sub> = ${B.rho} × ${B.c} = ${zs(B)} ${U.Z}<br>
+        α = <span style="font-size:1.5em">(</span>${frac('Z<sub>2</sub> − Z<sub>1</sub>', 'Z<sub>2</sub> + Z<sub>1</sub>')}<span style="font-size:1.5em">)</span><sup>2</sup> = <span style="font-size:1.5em">(</span>${frac(`${zs(B)} − ${zs(A)}`, `${zs(B)} + ${zs(A)}`)}<span style="font-size:1.5em">)</span><sup>2</sup> = (${fx(r, 3)})<sup>2</sup> = <b>${al === 0 ? '0' : fx(al, 3)}</b><br>
+        ${A === B ? 'Both sides are the same material, so there is no boundary to reflect from.' : match ? 'The impedances match (to 3 significant figures), so almost nothing reflects and almost everything is transmitted.' : `So ${pct(al)}% of the intensity is reflected and ${pct(1 - al)}% is transmitted.`}`;
+    }
+  }
+  sa.onchange = () => { A = mat(sa.value); hide = null; paint(); };
+  sb.onchange = () => { B = mat(sb.value); hide = null; paint(); };
+  $('#math3').onchange = paint;
+
+  const solid = MAT.filter(m => m.id !== 'air');
+  const pairs = []; for (const a of solid) for (const b of solid) if (a !== b && Math.abs(a.Z - b.Z) / Math.min(a.Z, b.Z) > 0.08) pairs.push([a, b]);
+  const root = $('#q3'); root.innerHTML = quizHTML();
+  function make() {
+    time = 0;
+    if (lv === 1) {
+      A = pick(solid); B = pick(solid.filter(x => x !== A)); hide = 'Z'; paint();
+      const z = A.rho * A.c;
+      return { html: `Calculate the acoustic impedance of <b>${A.name.toLowerCase()}</b> (medium 1). Its density is ${A.rho} ${U.rho} and the speed of sound in it is ${A.c} ${U.c}.`,
+        pre: 'Z =', unit: `× 10<sup>6</sup> ${U.Z}`, answer: z / 1e6, tol: 0.012,
+        hints: ['Acoustic impedance = density × speed of sound: Z = ρc.', `Multiply: ${A.rho} × ${A.c}.`, 'Your calculator gives a number in the millions. Write it as “something × 10<sup>6</sup>” and type just the “something”.'],
+        wrong: [[v => near(v, z), 'That is the whole number. The box already has × 10<sup>6</sup> after it, so type just the first part (for example 1.63).'],
+          [v => near(v, A.rho / A.c) || near(v, A.c / A.rho), 'Multiply density by speed. Do not divide.']],
+        solution: `Z = ρc = ${A.rho} × ${A.c} = ${fx(z, 3)} = <b>${fx(z / 1e6, 3)} × 10<sup>6</sup> ${U.Z}</b>` };
+    }
+    [A, B] = pick(pairs); hide = 'alpha'; paint();
+    const z1 = fx(A.Z / 1e6, 3), z2 = fx(B.Z / 1e6, 3), r = (B.Z - A.Z) / (B.Z + A.Z), al = r * r;
+    const work = `α = <span style="font-size:1.5em">(</span>${frac(`${z2} − ${z1}`, `${z2} + ${z1}`)}<span style="font-size:1.5em">)</span><sup>2</sup> = (${fx(r, 3)})<sup>2</sup> = ${fx(al, 3)}`;
+    if (lv === 2) return { html: `Ultrasound travels from <b>${A.name.toLowerCase()}</b> (Z<sub>1</sub> = ${z1} × 10<sup>6</sup>) into <b>${B.name.toLowerCase()}</b> (Z<sub>2</sub> = ${z2} × 10<sup>6</sup> ${U.Z}). Calculate the intensity reflection coefficient, α.`,
+      pre: 'α =', unit: '(no unit)', answer: al, tol: 0.035, abs: 0.0002,
+      hints: ['Use α = ((Z<sub>2</sub> − Z<sub>1</sub>) ÷ (Z<sub>2</sub> + Z<sub>1</sub>))<sup>2</sup>. The × 10<sup>6</sup> cancels, so you can just use the front numbers.',
+        `Top: ${z2} − ${z1}. Bottom: ${z2} + ${z1}. Divide top by bottom.`, 'Now square your answer. A negative ratio becomes positive when squared.'],
+      wrong: [[v => near(Math.abs(v), Math.abs(r), 0.03), 'You have the ratio. Now square it.'], [v => near(v, al * 100, 0.035), 'That is the percentage. α is the fraction, so divide by 100.'],
+        [v => near(v, 1 - al, 0.01), 'That is the fraction transmitted. α is the fraction reflected.']],
+      solution: `${work}<br>So <b>α = ${fx(al, 2)}</b>, which means ${pct(al)}% of the intensity is reflected.` };
+    const I0 = pick([10, 20, 25, 40, 50]), refl = Math.random() < 0.5, Ir = al * I0, ans = refl ? Ir : I0 - Ir;
+    return { html: `Ultrasound of intensity <b>${I0} ${U.I}</b> travels from <b>${A.name.toLowerCase()}</b> (Z<sub>1</sub> = ${z1} × 10<sup>6</sup>) into <b>${B.name.toLowerCase()}</b> (Z<sub>2</sub> = ${z2} × 10<sup>6</sup> ${U.Z}). Calculate the <b>${refl ? 'reflected' : 'transmitted'} intensity</b>.`,
+      pre: refl ? 'I<sub>r</sub> =' : 'I<sub>transmitted</sub> =', unit: U.I, answer: ans, tol: 0.035, abs: 0.003,
+      hints: ['First find α = ((Z<sub>2</sub> − Z<sub>1</sub>) ÷ (Z<sub>2</sub> + Z<sub>1</sub>))<sup>2</sup>.', 'Reflected intensity: I<sub>r</sub> = α × I<sub>0</sub>.',
+        refl ? 'Check: your answer must be smaller than the incident intensity.' : 'Whatever is not reflected is transmitted: transmitted = I<sub>0</sub> − I<sub>r</sub>.'],
+      wrong: [[v => near(v, refl ? I0 - Ir : Ir, 0.035), refl ? 'That is the transmitted intensity. The question asks for the reflected part.' : 'That is the reflected intensity. Subtract it from the incident intensity to find what is transmitted.'],
+        [v => near(v, al, 0.035), 'That is α. Now multiply it by the incident intensity.']],
+      solution: `${work}<br>I<sub>r</sub> = α I<sub>0</sub> = ${fx(al, 3)} × ${I0} = ${fx(Ir, 3)} ${U.I}${refl ? '' : `<br>Transmitted = ${I0} − ${fx(Ir, 3)} = <b>${fx(I0 - Ir, 3)} ${U.I}</b>`}${refl ? `, so <b>I<sub>r</sub> = ${fx(Ir, 2)} ${U.I}</b>` : ''}` };
+  }
+  const quiz = new Quiz(root, { make, onDone(q, ok) { hide = null; paint(); if (ok) star('boundaries'); } });
+  seg($('#lv3'), l => { lv = +l; quiz.next(); });
+  paint();
+
+  return { id: 'boundaries', name: 'Boundaries', tick(dt) {
+    time += dt;
+    const { ctx, w, h } = prep(cv);
+    const xL = Math.max(74, w * 0.1), xR = w - 16, mid = (xL + xR) / 2, yT = 12, yB = h - 12, sh = yB - yT, yc = (yT + yB) / 2 + 8;
+    ctx.save(); rr(ctx, xL, yT, xR - xL, sh, 14); ctx.clip();
+    ctx.fillStyle = A.col; ctx.fillRect(xL, yT, mid - xL, sh); ctx.fillStyle = B.col; ctx.fillRect(mid, yT, xR - mid, sh);
+    ctx.fillStyle = 'rgba(27,35,64,.6)'; ctx.fillRect(mid - 1.5, yT, 3, sh);
+    const T = 3.8, p = (time % T) / T, al = alphaOf(A, B), ps = Math.min(sh * 0.5, 90);
+    if (p < 0.4) packet(ctx, xL + (mid - xL) * (p / 0.4), yc, ps, 1, C.orange);
+    else if (p < 0.8) { const q = (p - 0.4) / 0.4; packet(ctx, mid - (mid - xL) * q, yc, ps, al, C.blue); packet(ctx, mid + (xR - mid) * q, yc, ps, 1 - al, C.orange); }
+    ctx.restore();
+    txt(ctx, 'Medium 1: ' + A.name, xL + 12, yT + 22, { w: 800 }); txt(ctx, 'Medium 2: ' + B.name, mid + 12, yT + 22, { w: 800 });
+    if (p >= 0.45 && p < 0.8) { txt(ctx, 'reflected', mid - 12, yB - 10, { al: 'right', col: '#1f4fd1', w: 800 }); txt(ctx, 'transmitted', mid + 12, yB - 10, { col: '#b43d15', w: 800 }); }
+    else if (p < 0.4) txt(ctx, 'incident pulse', xL + 12, yB - 10, { col: '#b43d15', w: 800 });
+    probeH(ctx, xL, yc, Math.min(sh * 0.5, 90));
+  } };
+})());
+
+/* ---------- 4 Gel ---------- */
+stages.push((() => {
+  const cv = $('#cv4');
+  let gel = false, g = 0, time = 0;
+  const aAir = alphaOf(mat('air'), mat('tissue')), aGel = alphaOf(mat('gel'), mat('tissue'));
+  const speck = Array.from({ length: 260 }, () => ({ u: Math.random(), v: Math.random(), b: rnd(0.08, 0.3) }));
+  function paint() {
+    $('#gel4').textContent = gel ? 'Wipe the gel off' : 'Squeeze on the gel';
+    $('#g4m').textContent = gel ? 'Gel' : 'Air gap';
+    $('#g4r').textContent = gel ? 'almost 0%' : pct(aAir) + '%';
+    $('#g4t').textContent = gel ? 'almost 100%' : pct(1 - aAir) + '%';
+    const m = $('#m4'); m.hidden = !$('#math4').checked;
+    const big = s => `<span style="font-size:1.5em">${s}</span>`, a = mat('air'), t = mat('tissue'), ge = mat('gel');
+    m.innerHTML = `<b>Air to skin:</b> Z<sub>air</sub> = ${zs(a)}, Z<sub>skin</sub> = ${zs(t)} ${U.Z}. &nbsp; α = ${big('(')}${frac(`${zs(t)} − ${zs(a)}`, `${zs(t)} + ${zs(a)}`)}${big(')')}<sup>2</sup> = ${fx(aAir, 4)} &nbsp; so ${pct(aAir)}% reflects.<br>
+      <b>Gel to skin:</b> Z<sub>gel</sub> = ${zs(ge)}, Z<sub>skin</sub> = ${zs(t)} ${U.Z}. &nbsp; The two values are almost the same, so the top of the fraction is almost zero and α ≈ 0. Almost nothing reflects.`;
+  }
+  $('#gel4').onclick = () => { gel = !gel; time = 0; paint(); };
+  $('#math4').onchange = paint; paint();
+
+  const GAPS = [['air', ['air', 'sound', 'skin']], ['much closer to', ['much further from', 'much closer to', 'exactly double']], ['less', ['more', 'less', 'the same amount of']], ['more', ['less', 'no', 'more']]];
+  const sel = i => `<select data-i="${i}" aria-label="Gap ${i + 1}"><option value="">choose…</option>${GAPS[i][1].map(o => `<option>${o}</option>`).join('')}</select>`;
+  $('#gaps4').innerHTML = `The gel removes the ${sel(0)} between the probe and the skin. The acoustic impedance of gel is ${sel(1)} that of skin than the acoustic impedance of air is. So ${sel(2)} ultrasound is reflected at the skin and ${sel(3)} ultrasound is transmitted into the body.`;
+  $('#gapck').onclick = () => {
+    let ok = 0; const ss = $$('#gaps4 select');
+    ss.forEach(s => { const good = s.value === GAPS[+s.dataset.i][0]; s.className = good ? 'good' : 'nope'; if (good) ok++; });
+    const fb = $('#gapfb');
+    if (ok === ss.length) { fb.className = 'fb ok'; fb.textContent = 'That is a full-mark explanation. Try writing it out from memory.'; star('gel'); }
+    else { fb.className = 'fb bad'; fb.textContent = `${ok} of ${ss.length} correct. Change the red ones and check again.`; }
+  };
+
+  return { id: 'gel', name: 'Why the gel?', tick(dt) {
+    time += dt; g += ((gel ? 1 : 0) - g) * Math.min(1, dt * 5);
+    const { ctx, w, h } = prep(cv);
+    const sw = w * 0.6, px = sw * 0.5, ys = h * 0.36, gap = 20, yf = ys - gap, yEnd = h - 12;
+    const oy = ys + (yEnd - ys) * 0.6, orx = sw * 0.2, ory = (yEnd - ys) * 0.2, y1 = oy - ory, y2 = oy + ory;
+    ctx.save(); rr(ctx, 12, ys, sw - 24, yEnd - ys, 14); ctx.clip();
+    ctx.fillStyle = '#f9d5c7'; ctx.fillRect(0, ys, sw, yEnd - ys); ctx.fillStyle = '#eeb3a3'; ctx.fillRect(0, ys, sw, 9);
+    ctx.fillStyle = '#e99a8c'; ctx.beginPath(); ctx.ellipse(px, oy, orx, ory, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+    txt(ctx, 'skin', 22, ys + 26, { w: 700, col: '#7a3d2f' }); txt(ctx, 'organ', px, oy + 4, { al: 'center', w: 700, col: '#7a2f25' });
+    if (g > 0.02) { ctx.globalAlpha = g; ctx.fillStyle = '#7fd6c2'; rr(ctx, px - 44 - 26 * g, yf - 3, 88 + 52 * g, gap + 5, 10); ctx.fill(); ctx.globalAlpha = 1; }
+    probeV(ctx, px, yf, Math.max(50, yf - 26));
+    const useGel = g > 0.5, a = useGel ? aGel : aAir, T = 3.4, tau = time % T, v = (yEnd - yf) / (T * 0.42), y = yf + v * tau, ps = Math.min(70, sw * 0.16);
+    if (y < ys) packet(ctx, px, y, ps, 1, C.orange, true);
+    else if (y < yEnd) packet(ctx, px, y, ps, (1 - a) * (y > y1 ? 0.7 : 1) * (y > y2 ? 0.7 : 1), C.orange, true);
+    const ts = (ys - yf) / v;
+    if (tau > ts) { const yy = ys - v * (tau - ts); packet(ctx, px, yy, ps, a * clamp(1 - (ys - yy) / 110, 0, 1), C.blue, true); }
+    for (const [yb, k] of [[y1, 0.3], [y2, 0.2]]) { const tb = (yb - yf) / v; if (tau > tb) { const yy = yb - v * (tau - tb); if (yy > yf) packet(ctx, px, yy, ps, (1 - a) * k, C.blue, true); } }
+    const lx = px + 82, small = sw < 330;
+    if (!small) {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; line(ctx, px + 36 + 36 * g, ys - gap / 2, lx - 6, ys - 34);
+      txt(ctx, useGel ? 'gel: no air gap' : 'air gap', lx, ys - 40, { w: 800 });
+      txt(ctx, useGel ? 'almost all of the pulse gets through' : pct(aAir) + '% bounces straight back', lx, ys - 24, { size: 12, w: 500, col: '#4a5272' });
+    }
+    // scanner screen
+    const sx = sw + 10, sy = 12, sW = w - sx - 12, sH = h - 24;
+    ctx.fillStyle = '#05070f'; rr(ctx, sx, sy, sW, sH, 14); ctx.fill();
+    txt(ctx, 'Scanner screen', sx + 14, sy + 24, { col: '#fff', w: 800 });
+    ctx.save(); rr(ctx, sx, sy + 34, sW, sH - 34, 14); ctx.clip();
+    const k = clamp((g - 0.4) / 0.4, 0, 1), cx = sx + sW / 2, cy = sy + 34 + (sH - 34) * 0.58, ex = sW * 0.3, ey = (sH - 34) * 0.2;
+    if (k > 0) {
+      for (const s of speck) { ctx.fillStyle = `rgba(255,255,255,${(s.b * k).toFixed(3)})`; ctx.fillRect(sx + s.u * sW, sy + 40 + s.v * (sH - 46), 2.2, 2.2); }
+      ctx.fillStyle = `rgba(5,7,15,${0.85 * k})`; ctx.beginPath(); ctx.ellipse(cx, cy, ex, ey, 0, 0, TAU); ctx.fill();
+      ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,255,255,${0.95 * k})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(cx, cy, ex, ey, 0, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${0.6 * k})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(cx, cy, ex, ey, 0, Math.PI * 0.14, Math.PI * 0.86); ctx.stroke();
+    }
+    if (k < 1) {
+      for (let i = 0; i < 5; i++) { ctx.fillStyle = `rgba(255,255,255,${(0.9 * (1 - k) / (i * 1.6 + 1)).toFixed(3)})`; ctx.fillRect(sx, sy + 40 + i * 16, sW, i ? 3 : 7); }
+      ctx.globalAlpha = 1 - k; txt(ctx, 'No picture', cx, cy, { al: 'center', col: '#fff', size: 18, w: 800 });
+      txt(ctx, 'the ultrasound never got in', cx, cy + 20, { al: 'center', col: '#c9d0e6', size: 12, w: 500 }); ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  } };
+})());
+
+/* ---------- 5 Fading beam ---------- */
+stages.push((() => {
+  const cv = $('#cv5'), LV = ['None', 'Low', 'Medium', 'High'];
+  let a = 1, s = 1, det = 4, time = 0, acc = 0, sc = [], recs = [], L = null;
+  const parts = Array.from({ length: 150 }, () => ({ u: Math.random(), v: Math.random() }));
+  const mu = () => 0.06 * (a + s);
+  const I = cm => Math.exp(-mu() * cm);
+  function paint() {
+    $('#ab5o').textContent = LV[a]; $('#sc5o').textContent = LV[s]; $('#de5o').textContent = det.toFixed(1) + ' cm'; $('#de5').value = det;
+    const lost = 1 - I(det), tot = a + s || 1;
+    $('#r5i').textContent = fx(I(det) * 100, 3) + '%'; $('#r5a').textContent = fx(lost * a / tot * 100, 2) + '%'; $('#r5s').textContent = fx(lost * s / tot * 100, 2) + '%';
+  }
+  function table() { $('#tab5 tbody').innerHTML = recs.map(r => `<tr><td>${r.d.toFixed(1)}</td><td>${fx(r.i, 3)}</td></tr>`).join(''); }
+  $('#ab5').oninput = e => { a = +e.target.value; recs = []; table(); paint(); };
+  $('#sc5').oninput = e => { s = +e.target.value; recs = []; table(); paint(); };
+  $('#de5').oninput = e => { det = +e.target.value; paint(); };
+  $('#rec5').onclick = () => { recs = recs.filter(r => r.d !== det); recs.push({ d: det, i: I(det) * 100 }); recs.sort((p, q) => p.d - q.d); if (recs.length > 12) recs.shift(); table(); if (recs.length >= 4) star('fading'); };
+  $('#clr5').onclick = () => { recs = []; table(); };
+  drag(cv, (p) => { if (!L || p.x < L.xL - 10) return false; det = clamp(Math.round((p.x - L.xL) / (L.xR - L.xL) * 20) / 2, 0, 10); paint(); });
+  paint();
+  MCQ($('#mcq5'), [
+    { q: 'In absorption, where does the energy of the ultrasound go?', opts: ['Into the thermal store of the tissue, which warms up slightly', 'Back to the probe as an echo', 'It is destroyed'], a: 0, why: 'The wave makes the particles of the tissue vibrate more, so energy transfers to the thermal store of the tissue.' },
+    { q: 'How does scattering make the beam weaker?', opts: ['It turns the ultrasound into light', 'It sends some of the wave off in other directions, so less energy carries on along the original beam', 'It slows the wave down'], a: 1, why: 'Scattered waves travel in different directions, so less energy remains in the original beam direction.' },
+    { q: 'Two identical boundaries are 2 cm and 8 cm below the skin. Which gives the weaker echo on an A-scan?', opts: ['The one at 2 cm', 'The one at 8 cm', 'They are the same'], a: 1, why: 'The pulse travels further through tissue to reach the deeper boundary and back, so it is attenuated more.' }
+  ]);
+  return { id: 'fading', name: 'The fading beam', tick(dt) {
+    time += dt;
+    const { ctx, w, h } = prep(cv);
+    const xL = Math.max(74, w * 0.1), xR = w - 16, W = xR - xL, sT = 12, sB = h * 0.45, sh = sB - sT, yc = (sT + sB) / 2, gT = h * 0.6, gB = h - 48, bh = sh * 0.38;
+    L = { xL, xR };
+    const Iu = u => I(u * 10);
+    ctx.save(); rr(ctx, xL, sT, W, sh, 14); ctx.clip();
+    ctx.fillStyle = '#f9d5c7'; ctx.fillRect(xL, sT, W, sh);
+    if (a > 0) { const gr = ctx.createLinearGradient(xL, 0, xR, 0); for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `rgba(214,40,40,${(0.36 * a / 3 * Iu(i / 10)).toFixed(3)})`); ctx.fillStyle = gr; ctx.fillRect(xL, yc - bh * 0.95, W, bh * 1.9); }
+    const g2 = ctx.createLinearGradient(xL, 0, xR, 0); for (let i = 0; i <= 10; i++) g2.addColorStop(i / 10, `rgba(255,122,69,${(0.5 * Iu(i / 10)).toFixed(3)})`);
+    ctx.fillStyle = g2; ctx.fillRect(xL, yc - bh / 2, W, bh);
+    const sp = W / 14, off = (time * 90) % sp; ctx.fillStyle = '#c9471d';
+    for (let x = xL + off; x < xR; x += sp) { ctx.globalAlpha = 0.12 + 0.88 * Iu((x - xL) / W); ctx.fillRect(x - 1.5, yc - bh / 2, 3, bh); }
+    ctx.globalAlpha = 1;
+    for (const p of parts) {
+      const x = xL + p.u * W, y = sT + p.v * sh, k = Math.abs(y - yc) < bh * 0.6 ? a / 3 * Iu(p.u) : 0, j = k * 5;
+      ctx.fillStyle = k > 0.04 ? `rgba(${150 + Math.round(100 * k)},50,50,.85)` : 'rgba(120,80,80,.4)';
+      ctx.beginPath(); ctx.arc(x + (Math.random() - 0.5) * j, y + (Math.random() - 0.5) * j, 2.2, 0, TAU); ctx.fill();
+    }
+    acc += dt * s * 16;
+    while (acc > 1) { acc--; const u = Math.random(); if (Math.random() < Iu(u)) { let ang = (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 1.35); if (Math.random() < 0.25) ang = Math.PI - ang; sc.push({ x: xL + u * W, y: yc + rnd(-bh / 3, bh / 3), ang, life: 1 }); } }
+    for (const k of sc) { k.life -= dt * 1.1; k.x += Math.cos(k.ang) * 70 * dt; k.y += Math.sin(k.ang) * 70 * dt; ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.ang); ctx.globalAlpha = Math.max(0, k.life) * 0.9; ctx.fillStyle = C.blue; ctx.fillRect(-1.5, -7, 3, 14); ctx.restore(); }
+    sc = sc.filter(k => k.life > 0);
+    ctx.restore();
+    probeH(ctx, xL, yc, sh * 0.5);
+    for (let d = 0; d <= 10; d++) { const x = xL + d / 10 * W; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; line(ctx, x, sB + 3, x, sB + 10); txt(ctx, d === 0 ? '0 cm' : String(d), x, sB + 23, { al: d === 0 ? 'left' : d === 10 ? 'right' : 'center', size: 12, w: 500, col: '#4a5272' }); }
+    const xd = xL + det / 10 * W;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); line(ctx, xd, sT + 4, xd, sB - 2); ctx.setLineDash([]);
+    const lab = `detector: ${fx(I(det) * 100, 3)}%`; ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(lab).width + 14, bx = clamp(xd - tw / 2, xL + 2, xR - tw - 2);
+    ctx.fillStyle = C.ink; rr(ctx, bx, sT + 6, tw, 22, 7); ctx.fill(); txt(ctx, lab, bx + tw / 2, sT + 21, { al: 'center', col: '#fff', w: 800 });
+    if (a > 0 && w > 520) txt(ctx, 'red glow = absorbed (heating)', xR - 10, sB - 10, { al: 'right', size: 12, w: 600, col: '#8f1d1d' });
+    if (s > 0 && w > 520) txt(ctx, 'blue dashes = scattered', xL + 10, sB - 10, { size: 12, w: 600, col: '#1f4fd1' });
+    // graph
+    ctx.fillStyle = C.screen; rr(ctx, 6, gT - 22, w - 12, h - gT + 16, 14); ctx.fill();
+    txt(ctx, 'Intensity of the beam', 16, gT - 5, { col: '#fff', w: 800 });
+    const Y = f => gB - (gB - gT) * 0.94 * f;
+    for (const f of [0, 0.5, 1]) { ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1; line(ctx, xL, Y(f), xR, Y(f)); txt(ctx, f * 100 + '%', xL - 8, Y(f) + 4, { al: 'right', size: 12, w: 500, col: '#c9d0e6' }); }
+    for (let d = 0; d <= 10; d += 2) txt(ctx, String(d), xL + d / 10 * W, gB + 15, { al: 'center', size: 12, w: 500, col: '#c9d0e6' });
+    txt(ctx, 'depth / cm', (xL + xR) / 2, h - 12, { al: 'center', size: 12, w: 500, col: '#c9d0e6' });
+    ctx.strokeStyle = C.trace; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 100; i++) { const x = xL + i / 100 * W, y = Y(Iu(i / 100)); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
+    for (const r of recs) { ctx.fillStyle = C.orange; ctx.beginPath(); ctx.arc(xL + r.d / 10 * W, Y(r.i / 100), 5, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(xd, Y(I(det)), 6, 0, TAU); ctx.fill();
+  } };
+})());
+
+/* ---------- 6 B-scan ---------- */
+stages.push((() => {
+  const cv = $('#cv6'), N = 64, slider = $('#px6');
+  const ell = (x, y, cx, cy, rx, ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+  const OBJ = {
+    circle: (x, y) => ell(x, y, 0.5, 0.5, 0.21, 0.2),
+    two: (x, y) => ell(x, y, 0.3, 0.38, 0.14, 0.13) || ell(x, y, 0.68, 0.64, 0.17, 0.15),
+    bean: (x, y) => ell(x, y, 0.5, 0.48, 0.33, 0.2) && !ell(x, y, 0.5, 0.75, 0.16, 0.15),
+    slope: (x, y) => y > 0.28 + 0.35 * x && y < 0.4 + 0.35 * x,
+    ghost: (x, y) => { const dx = x - 0.5; if (Math.abs(dx) >= 0.24) return false; if (ell(x, y, 0.41, 0.4, 0.04, 0.05) || ell(x, y, 0.59, 0.4, 0.04, 0.05)) return false; if (y < 0.42) return (dx / 0.24) ** 2 + ((y - 0.42) / 0.24) ** 2 < 1; return y < 0.8 + 0.035 * Math.cos(dx * Math.PI * 12.5); }
+  };
+  const NAMES = { circle: 'One round lump', two: 'Two separate lumps', bean: 'A bean shape, like a kidney', slope: 'A slanted layer', ghost: 'A ghost' };
+  let obj = 'circle', px = 0.05, scanned = new Array(N).fill(null), reveal = false, sweeping = false, L = null;
+  function echoes(xn) {
+    const f = OBJ[obj], out = []; let prev = false;
+    for (let i = 0; i <= 260; i++) { const y = 0.03 + 0.92 * i / 260, now = f(xn, y); if (now !== prev) { out.push({ y, amp: clamp(0.98 - 0.5 * y, 0.3, 1) }); prev = now; } }
+    out.push({ y: 0.975, amp: 0.45 }); return out;
+  }
+  function mark(x0, x1) { const i0 = clamp(Math.floor(Math.min(x0, x1) * N), 0, N - 1), i1 = clamp(Math.floor(Math.max(x0, x1) * N), 0, N - 1); for (let i = i0; i <= i1; i++) if (!scanned[i]) scanned[i] = echoes((i + 0.5) / N); }
+  function setPx(v) { v = clamp(v, 0.02, 0.98); mark(px, v); px = v; slider.value = Math.round(v * 100); }
+  const fb = $('#fb6');
+  function guesses() {
+    $('#guess6').innerHTML = Object.keys(NAMES).map(k => `<button class="btn" data-k="${k}">${NAMES[k]}</button>`).join(''); fb.textContent = ''; fb.className = 'fb';
+    $$('#guess6 .btn').forEach(b => b.onclick = () => {
+      if (scanned.filter(Boolean).length < N * 0.6) { fb.className = 'fb bad'; fb.textContent = 'Scan more of the block first. Sweep the probe right across.'; return; }
+      if (b.dataset.k === obj) { b.classList.add('good'); fb.className = 'fb ok'; fb.textContent = 'Correct! You found it using only echoes. The cover has been lifted so you can compare.'; reveal = true; star('bscan'); $$('#guess6 .btn').forEach(x => x.disabled = true); }
+      else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = 'Not that. Look at where the bright dots are in the B-scan.'; }
+    });
+  }
+  function fresh() { obj = pick(Object.keys(OBJ).filter(k => k !== obj)); scanned.fill(null); reveal = false; sweeping = false; px = 0.05; mark(px, px); slider.value = 5; guesses(); }
+  $('#sweep6').onclick = () => { px = 0.02; sweeping = true; };
+  $('#new6').onclick = fresh; $('#rev6').onclick = () => { reveal = true; };
+  slider.oninput = () => { sweeping = false; setPx(slider.value / 100); };
+  drag(cv, (p) => { if (!L || p.x > L.x + L.w + 12) return false; sweeping = false; setPx((p.x - L.x) / L.w); });
+  fresh();
+  // sorter
+  const ST = [['A graph of echo strength against time', 'A'], ['A two-dimensional picture of a slice through the body', 'B'], ['Shows the echoes along just one line', 'A'], ['The brightness of each dot shows how strong the echo was', 'B'], ['Built up from many scan lines side by side', 'B']];
+  const sroot = $('#sort6'); let got = 0;
+  sroot.innerHTML = ST.map((r, i) => `<span>${r[0]}</span><span class="row" style="margin:0"><button class="btn" data-i="${i}" data-a="A">A-scan</button><button class="btn" data-i="${i}" data-a="B">B-scan</button></span>`).join('');
+  $$('button', sroot).forEach(b => b.onclick = () => {
+    const sf6 = $('#sfb6');
+    if (b.dataset.a === ST[+b.dataset.i][1]) { b.classList.add('good'); $$(`button[data-i="${b.dataset.i}"]`, sroot).forEach(x => x.disabled = true); got++; sf6.className = 'fb ok'; sf6.textContent = got === ST.length ? 'All sorted correctly.' : 'Correct.'; }
+    else { b.classList.add('nope'); b.disabled = true; sf6.className = 'fb bad'; sf6.textContent = 'Not that one.'; }
+  });
+
+  return { id: 'bscan', name: 'A-scan to B-scan', tick(dt) {
+    if (sweeping) { const nx = px + dt / 4.5; setPx(nx); if (nx >= 0.98) sweeping = false; }
+    const { ctx, w, h } = prep(cv);
+    const pad = 10, pw = (w - pad * 4) / 3, top = 78, bh = h - 12 - top;
+    const B = { x: pad, y: top, w: pw, h: bh }, A = { x: pad * 2 + pw, y: top, w: pw, h: bh }, S = { x: pad * 3 + pw * 2, y: top, w: pw, h: bh };
+    L = B;
+    const head = (r, t1, t2) => { txt(ctx, t1, r.x + r.w / 2, 18, { al: 'center', w: 800, size: 14 }); txt(ctx, t2, r.x + r.w / 2, 34, { al: 'center', w: 500, size: 12, col: '#4a5272' }); };
+    head(B, 'The body', reveal ? 'cover lifted' : 'you cannot see inside'); head(A, 'A-scan', 'one line'); head(S, 'B-scan', 'many lines');
+    // block
+    ctx.save(); rr(ctx, B.x, B.y, B.w, B.h, 10); ctx.clip();
+    ctx.fillStyle = '#f9d5c7'; ctx.fillRect(B.x, B.y, B.w, B.h);
+    if (reveal) {
+      ctx.fillStyle = '#e58f85'; const f = OBJ[obj];
+      for (let i = 0; i < B.w; i += 2) { const xn = (i + 1) / B.w; let st = -1; for (let j = 0; j <= 140; j++) { const yn = j / 140, ins = j < 140 && f(xn, yn); if (ins && st < 0) st = yn; if (!ins && st >= 0) { ctx.fillRect(B.x + i, B.y + st * B.h, 2.2, (yn - st) * B.h); st = -1; } } }
+    } else {
+      ctx.fillStyle = '#39415f'; ctx.fillRect(B.x, B.y, B.w, B.h); ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 8;
+      for (let x = B.x - B.h; x < B.x + B.w; x += 28) line(ctx, x, B.y + B.h, x + B.h, B.y);
+      txt(ctx, '?', B.x + B.w / 2, B.y + B.h / 2, { size: Math.min(64, B.w * 0.4), w: 800, col: '#fff', al: 'center', bl: 'middle' });
+    }
+    const bx = B.x + px * B.w;
+    ctx.strokeStyle = 'rgba(255,122,69,.95)'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.lineDashOffset = -performance.now() / 40; line(ctx, bx, B.y, bx, B.y + B.h); ctx.setLineDash([]);
+    ctx.restore();
+    probeV(ctx, bx, B.y, 32);
+    const es = echoes(px);
+    // A-scan (on its side)
+    ctx.fillStyle = C.screen; rr(ctx, A.x, A.y, A.w, A.h, 10); ctx.fill();
+    const x0 = A.x + 16; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; line(ctx, x0, A.y + 6, x0, A.y + A.h - 6);
+    ctx.strokeStyle = C.trace; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let j = 0; j <= 400; j++) { const yn = j / 400; let am = 0; for (const e of es) am += e.amp * Math.exp(-(((yn - e.y) / 0.011) ** 2)); const x = x0 + Math.min(1, am) * (A.w - 34), y = A.y + yn * A.h; if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+    if (A.w > 150) { txt(ctx, 'echo strength →', A.x + A.w - 8, A.y + 16, { al: 'right', size: 11, w: 500, col: '#c9d0e6' }); txt(ctx, 'time ↓', A.x + A.w - 8, A.y + A.h - 8, { al: 'right', size: 11, w: 500, col: '#c9d0e6' }); }
+    // B-scan
+    ctx.fillStyle = '#05070f'; rr(ctx, S.x, S.y, S.w, S.h, 10); ctx.fill();
+    ctx.save(); rr(ctx, S.x, S.y, S.w, S.h, 10); ctx.clip();
+    for (let i = 0; i < N; i++) if (scanned[i]) for (const e of scanned[i]) { ctx.fillStyle = `rgba(255,255,255,${e.amp.toFixed(2)})`; ctx.fillRect(S.x + i / N * S.w, S.y + e.y * S.h - 1.8, S.w / N + 0.6, 3.6); }
+    ctx.fillStyle = 'rgba(255,122,69,.8)'; ctx.fillRect(S.x + px * S.w - 1, S.y, 2, S.h);
+    ctx.restore();
+    // guide lines linking the three panels
+    ctx.strokeStyle = 'rgba(27,35,64,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    for (const e of es) { const y = top + e.y * bh; line(ctx, B.x + B.w, y, A.x, y); line(ctx, A.x + A.w, y, S.x, y); }
+    ctx.setLineDash([]);
+  } };
+})());
+
+/* ---------- 7 Exam practice ---------- */
+stages.push((() => {
+  const big = s => `<span style="font-size:1.5em">${s}</span>`;
+  const G = {
+    usTime() { const t = pick([5, 20, 40, 84, 120]); return { topic: 'Units', html: `Convert <b>${t} μs</b> into seconds.`, pre: `${t} μs =`, unit: 's', answer: t * 1e-6, tol: 0.001,
+      hints: ['μ (micro) means one millionth: 1 μs = 1 × 10<sup>−6</sup> s.', `So ${t} μs = ${t} × 10<sup>−6</sup> s.`, 'You can type it like 0.00002 or 2e-5 or 2x10^-5.'],
+      solution: `${t} μs = ${t} × 10<sup>−6</sup> s = <b>${sf(t * 1e-6, 2)} s</b>` }; },
+    usFreq() { const f = pick([1.5, 2.0, 3.5, 5.0, 10]); return { topic: 'Units', html: `Convert <b>${f} MHz</b> into hertz.`, pre: `${f} MHz =`, unit: 'Hz', answer: f * 1e6, tol: 0.001,
+      hints: ['M (mega) means one million: 1 MHz = 1 × 10<sup>6</sup> Hz.', `So ${f} MHz = ${f} × 10<sup>6</sup> Hz.`], solution: `${f} MHz = ${f} × 10<sup>6</sup> Hz = <b>${sf(f * 1e6, 2)} Hz</b>` }; },
+    density() { const rho = pick([920, 960, 1040, 1060, 1100, 1200, 1850]), V = pick([20, 40, 50, 80, 125, 200]), m = rho * V / 1000;
+      return { topic: 'Density', html: `A sample of tissue has mass <b>${fx(m, 3)} g</b> and volume <b>${fx(V, 3)} cm<sup>3</sup></b>. Calculate its density in ${U.rho}.`, pre: 'ρ =', unit: U.rho, answer: rho,
+        hints: ['Use density = mass ÷ volume: ρ = m ÷ V.', 'Convert first: 1 g = 10<sup>−3</sup> kg and 1 cm<sup>3</sup> = 10<sup>−6</sup> m<sup>3</sup>.', `m = ${sf(m / 1000)} kg and V = ${sf(V * 1e-6)} m<sup>3</sup>. Now divide.`],
+        wrong: [[v => near(v, rho / 1000), 'That is the density in g cm<sup>−3</sup>. Convert the mass to kg and the volume to m<sup>3</sup> first.']],
+        solution: `m = ${sf(m / 1000)} kg &nbsp;&nbsp; V = ${sf(V * 1e-6)} m<sup>3</sup><br>ρ = ${frac('m', 'V')} = ${frac(sf(m / 1000), sf(V * 1e-6))} = <b>${sf(rho)} ${U.rho}</b>` }; },
+    Z() { const m = pick(MAT.filter(x => x.id !== 'air')), z = m.rho * m.c;
+      return { topic: 'Impedance', html: `${m.name} has density ${m.rho} ${U.rho}. The speed of sound in it is ${m.c} ${U.c}. Calculate its acoustic impedance.`, pre: 'Z =', unit: `× 10<sup>6</sup> ${U.Z}`, answer: z / 1e6, tol: 0.012,
+        hints: ['Use Z = ρc.', `Multiply ${m.rho} by ${m.c}.`, 'Write the answer as “something × 10<sup>6</sup>” and type just the “something”.'],
+        wrong: [[v => near(v, z), 'That is the whole number. The box already has × 10<sup>6</sup> after it, so type just the first part.']],
+        solution: `Z = ρc = ${m.rho} × ${m.c} = <b>${fx(z / 1e6, 3)} × 10<sup>6</sup> ${U.Z}</b>` }; },
+    cFromZ() { const rho = pick([900, 960, 1000, 1050, 1200]), c = pick([1250, 1400, 1480, 1500, 1600]), z = rho * c;
+      return { topic: 'Impedance', html: `A material has acoustic impedance ${sf(z)} ${U.Z} and density ${rho} ${U.rho}. Calculate the speed of sound in the material.`, pre: 'c =', unit: U.c, answer: c,
+        hints: ['Start with Z = ρc.', 'Rearrange to make c the subject: c = Z ÷ ρ.', `c = ${sf(z)} ÷ ${rho}.`], wrong: [[v => near(v, z * rho), 'Divide Z by ρ. Do not multiply.']],
+        solution: `c = ${frac('Z', 'ρ')} = ${frac(sf(z), rho)} = <b>${fx(c, 3)} ${U.c}</b>` }; },
+    alphaI() { const I0 = pick([4, 5, 6, 8, 10, 20]), al = pick([0.02, 0.04, 0.05, 0.1, 0.25, 0.3]), Ir = al * I0;
+      return { topic: 'Reflection', html: `At a boundary the incident intensity is <b>${fx(I0, 2)} ${U.I}</b> and the reflected intensity is <b>${fx(Ir, 2)} ${U.I}</b>. Calculate the intensity reflection coefficient, α.`, pre: 'α =', unit: '(no unit)', answer: al,
+        hints: ['α is the fraction of the incident intensity that is reflected.', 'α = I<sub>r</sub> ÷ I<sub>0</sub> (reflected ÷ incident).'],
+        wrong: [[v => near(v, al * 100), 'That is the percentage reflected. α is the fraction, so divide by 100.'], [v => near(v, 1 / al), 'Upside down. It is reflected ÷ incident, so α is never bigger than 1.']],
+        solution: `α = ${frac('I<sub>r</sub>', 'I<sub>0</sub>')} = ${frac(fx(Ir, 2), fx(I0, 2))} = <b>${fx(al, 2)}</b> &nbsp; (${fx(al * 100, 2)}% is reflected)` }; },
+    alphaZ() { let [z1, z2] = pick([[1.2, 1.8], [1.5, 2.0], [1.34, 1.63], [1.63, 7.75], [1.48, 1.71], [1.38, 1.7], [1.63, 6.5]]); if (Math.random() < 0.35) [z1, z2] = [z2, z1];
+      const r = (z2 - z1) / (z2 + z1), al = r * r, a = fx(z1, 3), b = fx(z2, 3);
+      return { topic: 'Reflection', html: `Ultrasound meets a boundary at right angles. Z<sub>1</sub> = ${a} × 10<sup>6</sup> and Z<sub>2</sub> = ${b} × 10<sup>6</sup> ${U.Z}. Calculate the intensity reflection coefficient, α.`, pre: 'α =', unit: '(no unit)', answer: al, tol: 0.03, abs: 0.0002,
+        hints: ['Use α = ((Z<sub>2</sub> − Z<sub>1</sub>) ÷ (Z<sub>2</sub> + Z<sub>1</sub>))<sup>2</sup>. The × 10<sup>6</sup> cancels.', `Top: ${b} − ${a}. Bottom: ${b} + ${a}. Divide top by bottom.`, 'Then square your answer.'],
+        wrong: [[v => near(Math.abs(v), Math.abs(r), 0.03), 'You have the ratio. Now square it.'], [v => near(v, al * 100, 0.03), 'That is the percentage. α is the fraction, so divide by 100.']],
+        solution: `α = ${big('(')}${frac(`${b} − ${a}`, `${b} + ${a}`)}${big(')')}<sup>2</sup> = (${fx(r, 3)})<sup>2</sup> = <b>${fx(al, 3)}</b>` }; },
+    intens() { const I0 = pick([9.8, 12, 20, 25, 40]), al = pick([0.02, 0.04, 0.05, 0.1, 0.2]), refl = Math.random() < 0.5, Ir = al * I0, ans = refl ? Ir : I0 - Ir;
+      return { topic: 'Reflection', html: `Ultrasound of intensity <b>${I0} ${U.I}</b> meets a boundary where α = <b>${fx(al, 2)}</b>. Calculate the <b>${refl ? 'reflected' : 'transmitted'} intensity</b>. Assume no energy is absorbed at the boundary.`, pre: refl ? 'I<sub>r</sub> =' : 'I<sub>transmitted</sub> =', unit: U.I, answer: ans,
+        hints: ['Reflected intensity: I<sub>r</sub> = α × I<sub>0</sub>.', refl ? `I<sub>r</sub> = ${fx(al, 2)} × ${I0}.` : 'Transmitted intensity = I<sub>0</sub> − I<sub>r</sub>.'],
+        wrong: [[v => near(v, refl ? I0 - Ir : Ir), refl ? 'That is the transmitted intensity. The question asks for the reflected part.' : 'That is the reflected intensity. Subtract it from the incident intensity.']],
+        solution: refl ? `I<sub>r</sub> = α I<sub>0</sub> = ${fx(al, 2)} × ${I0} = <b>${fx(Ir, 3)} ${U.I}</b>` : `I<sub>r</sub> = α I<sub>0</sub> = ${fx(al, 2)} × ${I0} = ${fx(Ir, 3)} ${U.I}<br>Transmitted = ${I0} − ${fx(Ir, 3)} = <b>${fx(I0 - Ir, 3)} ${U.I}</b>` }; },
+    depth() { const c = pick([1500, 1540, 1580]), t = Math.round(rnd(20, 120)), ts = t * 1e-6, d = c * ts / 2, n = String(t).length;
+      return { topic: 'Echoes', html: `On an A-scan, an echo returns <b>${t} μs</b> after the pulse was sent. The speed of sound is <b>${c} ${U.c}</b>. Calculate the depth of the boundary.`, pre: 'depth =', unit: 'cm', answer: d * 100, tol: 0.025,
+        hints: ['Convert the time to seconds: 1 μs = 10<sup>−6</sup> s.', 'The pulse goes there and back, so depth = c × t ÷ 2.', 'Change metres to centimetres: × 100.'],
+        wrong: [[v => near(v, 2 * d * 100), 'That is the whole distance travelled, there and back. Halve it.'], [v => near(v, d), 'That is in metres. This box wants centimetres.']],
+        solution: `t = ${sf(ts, n)} s<br>d = ${frac('c t', '2')} = ${frac(`${c} × ${sf(ts, n)}`, '2')} = ${fx(d, 3)} m = <b>${fx(d * 100, 3)} cm</b>` }; },
+    thick() { const c = pick([1540, 1640]), t1 = pick([5, 8, 12, 20, 30]), dt = pick([4, 5, 6, 8, 10, 14]), t2 = t1 + dt, ds = dt * 1e-6, th = c * ds / 2, n = String(dt).length;
+      return { topic: 'Echoes', html: `An A-scan of an eye shows an echo from the front of the lens at <b>${t1} μs</b> and one from the back of the lens at <b>${t2} μs</b>. The speed of sound in the lens is <b>${c} ${U.c}</b>. Calculate the thickness of the lens.`, pre: 'thickness =', unit: 'mm', answer: th * 1000, tol: 0.025,
+        hints: ['Find the time between the two echoes, Δt.', 'Δt is the time to cross the lens and come back. Convert it to seconds.', 'thickness = c × Δt ÷ 2, then × 1000 for millimetres.'],
+        wrong: [[v => near(v, c * t2 * 1e-6 / 2 * 1000), 'That is the depth of the back of the lens. Use the time between the echoes.'], [v => near(v, 2 * th * 1000), 'Remember to halve: the pulse crosses the lens twice.'], [v => near(v, th), 'That is in metres. This box wants millimetres.']],
+        solution: `Δt = ${t2} − ${t1} = ${dt} μs = ${sf(ds, n)} s<br>thickness = ${frac('c Δt', '2')} = ${frac(`${c} × ${sf(ds, n)}`, '2')} = ${fx(th, 3)} m = <b>${fx(th * 1000, 3)} mm</b>` }; }
+  };
+  const TOP = { All: Object.keys(G), Units: ['usTime', 'usFreq'], Density: ['density'], Impedance: ['Z', 'cFromZ'], Reflection: ['alphaI', 'alphaZ', 'intens'], Echoes: ['depth', 'thick'] };
+  let topic = 'All', last = null, score = 0, streak = 0, started = false;
+  const tr = $('#top7'); tr.innerHTML = Object.keys(TOP).map((t, i) => `<button data-l="${t}" aria-pressed="${i === 0}">${t}</button>`).join('');
+  const root = $('#q7'); root.innerHTML = quizHTML('Next question');
+  function make() { const list = TOP[topic], opts = list.length > 1 ? list.filter(k => k !== last) : list; last = pick(opts); return G[last](); }
+  const quiz = new Quiz(root, { make, onDone(q, ok) { if (ok) { score++; streak++; } else streak = 0; $('#sc7').textContent = score; $('#st7').textContent = streak; if (score >= 5) star('practice'); } });
+  seg(tr, t => { topic = t; quiz.next(); });
+  return { id: 'practice', name: 'Exam practice', enter() { if (!started) { started = true; quiz.next(); } } };
+})());
+
+/* ---------- navigation and main loop ---------- */
+const nav = $('#nav');
+let active = -1;
+function paintNav() {
+  nav.innerHTML = stages.map((s, i) => `<button data-i="${i}" aria-current="${i === active}"><i>${i + 1}</i>${s.name}${prog[s.id] ? '<span class="st" aria-label="star earned">★</span>' : ''}</button>`).join('');
+  $$('button', nav).forEach(b => b.onclick = () => show(+b.dataset.i));
+  $('#starCount').textContent = `★ ${stages.filter(s => prog[s.id]).length} / ${stages.length}`;
+}
+function show(i) {
+  active = i;
+  $$('.stage').forEach((el, k) => { el.hidden = k !== i; });
+  paintNav();
+  if (stages[i].enter) stages[i].enter();
+  try { history.replaceState(null, '', '#' + stages[i].id); } catch (e) {}
+  const cur = $('button[aria-current="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+$('#resetAll').onclick = () => { prog = {}; save(); paintNav(); };
+let lastT = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const s = stages[active], cvs = $$('.stage')[active] && $('canvas', $$('.stage')[active]);
+  if (s && s.tick && cvs && cvs.clientWidth > 120 && cvs.clientHeight > 80) s.tick(dt);
+  requestAnimationFrame(loop);
+}
+const start = Math.max(0, stages.findIndex(s => '#' + s.id === location.hash));
+show(start);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
