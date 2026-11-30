@@ -770,7 +770,7 @@ function pole(ctx, x, y, c, r = 18) {
 const SKIN = '#f7d2ae', SKIN_D = '#7a4b2a';
 function limb(ctx, x1, y1, x2, y2, wd, lw, fill = SKIN) {
   ctx.lineCap = 'round';
-  ctx.strokeStyle = SKIN_D; ctx.lineWidth = wd + 2 * lw; line(ctx, x1, y1, x2, y2);
+  if (lw) { ctx.strokeStyle = SKIN_D; ctx.lineWidth = wd + 2 * lw; line(ctx, x1, y1, x2, y2); }
   ctx.strokeStyle = fill; ctx.lineWidth = wd; line(ctx, x1, y1, x2, y2);
   ctx.lineCap = 'butt';
 }
@@ -781,15 +781,15 @@ function hand(ctx, x, y, s, g, rot, layer) {
     limb(ctx, g + 1.0 * s, 0.03 * s, g + 3.2 * s, 0.03 * s, 0.72 * s, lw);                         // forearm
     ctx.fillStyle = '#2f3b63'; ctx.strokeStyle = '#1b2340'; ctx.lineWidth = lw; rr(ctx, g + 1.85 * s, -0.5 * s, 1.9 * s, 1.06 * s, 0.1 * s); ctx.fill(); ctx.stroke();   // sleeve
     ctx.strokeStyle = '#4a5788'; ctx.lineWidth = lw; line(ctx, g + 2.05 * s, -0.5 * s, g + 2.05 * s, 0.56 * s);
-    limb(ctx, g + 0.62 * s, -0.36 * s, g + 0.2 * s, -1.42 * s, 0.34 * s, lw);                     // thumb, lying along the object
+    limb(ctx, g + 0.25 * s, -0.3 * s, g + 0.25 * s, -1.5 * s, 0.34 * s, lw);                     // thumb, lying along the object
     ctx.fillStyle = SKIN; ctx.strokeStyle = SKIN_D; ctx.lineWidth = lw;                            // palm
     ctx.beginPath(); ctx.moveTo(-g, -0.66 * s); ctx.lineTo(g + 0.7 * s, -0.66 * s);
     ctx.bezierCurveTo(g + 1.15 * s, -0.66 * s, g + 1.3 * s, -0.42 * s, g + 1.3 * s, -0.2 * s);
     ctx.lineTo(g + 1.3 * s, 0.3 * s); ctx.bezierCurveTo(g + 1.3 * s, 0.56 * s, g + 1.05 * s, 0.7 * s, g + 0.7 * s, 0.7 * s);
     ctx.lineTo(-g, 0.7 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#dba77b'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(g + 0.5 * s, -0.5 * s); ctx.quadraticCurveTo(g + 1.0 * s, -0.25 * s, g + 0.85 * s, 0.35 * s); ctx.stroke();   // palm crease
-    limb(ctx, g + 0.52 * s, -0.62 * s, g + 0.2 * s, -1.42 * s, 0.34 * s, 0);                      // blend the thumb into the palm
-    ctx.strokeStyle = '#dba77b'; ctx.lineWidth = lw * 0.8; line(ctx, g + 0.2 * s, -1.0 * s, g + 0.46 * s, -1.06 * s);
+    limb(ctx, g + 0.25 * s, -0.5 * s, g + 0.25 * s, -1.5 * s, 0.34 * s, 0);                      // blend the thumb into the palm
+    ctx.strokeStyle = '#dba77b'; ctx.lineWidth = lw * 0.8; line(ctx, g + 0.12 * s, -1.05 * s, g + 0.38 * s, -1.05 * s);
   } else {
     const tips = [0.44, 0.54, 0.49, 0.36];
     for (let i = 0; i < 4; i++) {
@@ -809,7 +809,7 @@ function handOver(ctx, x, y, s, R, rot) {
   limb(ctx, 0.04 * s, 1.2 * s, 0.04 * s, 4 * s, 0.7 * s, lw);                                     // forearm
   ctx.fillStyle = '#2f3b63'; ctx.strokeStyle = '#1b2340'; ctx.lineWidth = lw; rr(ctx, -0.48 * s, 1.85 * s, 1.04 * s, 3 * s, 0.1 * s); ctx.fill(); ctx.stroke();
   ctx.strokeStyle = '#4a5788'; line(ctx, -0.48 * s, 2.05 * s, 0.56 * s, 2.05 * s);
-  limb(ctx, -0.4 * s, 0.86 * s, -1.42 * s, 0.44 * s, 0.34 * s, lw);                               // thumb
+  limb(ctx, -0.4 * s, 0.62 * s, -1.5 * s, 0.62 * s, 0.34 * s, lw);                               // thumb
   ctx.save(); ctx.beginPath(); ctx.rect(-2 * s, -R - 1, 4 * s, 6 * s); ctx.clip();                // fingers, cut off where they go over the top
   for (let i = 0; i < 4; i++) { const fx = (-0.45 + i * 0.3) * s; limb(ctx, fx, 0.3 * s, fx, -R - s, 0.27 * s, lw); }
   ctx.restore();
@@ -822,8 +822,8 @@ function handOver(ctx, x, y, s, R, rot) {
   ctx.beginPath(); ctx.moveTo(-0.6 * s, 0.14 * s); ctx.quadraticCurveTo(0, 0.02 * s, 0.6 * s, 0.14 * s);
   ctx.bezierCurveTo(0.66 * s, 0.6 * s, 0.5 * s, 1.0 * s, 0.4 * s, 1.34 * s); ctx.lineTo(-0.32 * s, 1.34 * s);
   ctx.bezierCurveTo(-0.5 * s, 1.1 * s, -0.7 * s, 0.7 * s, -0.6 * s, 0.14 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
-  limb(ctx, -0.3 * s, 0.9 * s, -1.42 * s, 0.44 * s, 0.34 * s, 0);                                 // blend the thumb in
-  ctx.fillStyle = '#fdeee2'; ctx.strokeStyle = '#cfa283'; ctx.lineWidth = 1; ctx.save(); ctx.translate(-1.4 * s, 0.43 * s); ctx.rotate(0.4); rr(ctx, -0.1 * s, -0.09 * s, 0.22 * s, 0.18 * s, 0.07 * s); ctx.fill(); ctx.stroke(); ctx.restore();
+  limb(ctx, -0.3 * s, 0.62 * s, -1.5 * s, 0.62 * s, 0.34 * s, 0);                                 // blend the thumb in
+  ctx.fillStyle = '#fdeee2'; ctx.strokeStyle = '#cfa283'; ctx.lineWidth = 1; ctx.save(); ctx.translate(-1.48 * s, 0.62 * s); rr(ctx, -0.1 * s, -0.09 * s, 0.22 * s, 0.18 * s, 0.07 * s); ctx.fill(); ctx.stroke(); ctx.restore();
   ctx.strokeStyle = '#dba77b'; ctx.lineWidth = 1.4;
   for (let i = 0; i < 4; i++) { const fx = (-0.45 + i * 0.3) * s; ctx.beginPath(); ctx.arc(fx, 0.25 * s, 0.09 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
   ctx.restore();
@@ -1101,7 +1101,7 @@ stages.push((() => {
       if (showH) {
         const k = s > 0 ? 1 : -1;
         handOver(ctx, hx, yc, hs, R, s > 0 ? 0 : Math.PI);
-        tag(ctx, 'thumb points to N', hx - k * 1.66 * hs, yc + k * 0.44 * hs + 5, { al: s > 0 ? 'right' : 'left', col: '#b43d15', border: '#ffd9c7' });
+        tag(ctx, 'thumb points to N', hx - k * 1.78 * hs, yc + k * 0.62 * hs + 5, { al: s > 0 ? 'right' : 'left', col: '#b43d15', border: '#ffd9c7' });
         tag(ctx, 'fingers = current', hx, s > 0 ? yc - R - 16 : yc + R + 42, { al: 'center', col: C.ink, border: '#dfe4f1' });
       }
       pole(ctx, c.fa - 46, yc, s > 0 ? 'N' : 'S'); pole(ctx, c.fb + 40, yc, s > 0 ? 'S' : 'N');
