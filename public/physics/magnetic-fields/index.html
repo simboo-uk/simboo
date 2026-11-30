@@ -885,10 +885,23 @@ function svgTwo(d1, d2) {
   return `<svg viewBox="0 0 280 120" width="280" height="120" aria-hidden="true">${ar(32, d1)}${ar(88, d2)}<text x="228" y="37" font-size="15" font-weight="700" fill="#1b2340">wire 1</text><text x="228" y="93" font-size="15" font-weight="700" fill="#1b2340">wire 2</text></svg>`;
 }
 function Predict(root, make, need, id) {
-  let got = 0;
+  let got = 0, hid = [];
+  // While predicting, everything above in this step (apart from the title and the rule) is hidden, so the answers are not on screen.
+  function start() {
+    const sec = root.closest('section');
+    hid = [...sec.children].filter(el => !el.hidden && el !== root && !el.matches('h2, .idea') && (root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING));
+    hid.forEach(el => el.hidden = true);
+    render(); sec.style.scrollMarginTop = '140px'; sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function stop() { hid.forEach(el => el.hidden = false); hid = []; intro(); }
+  function intro() {
+    root.innerHTML = `<h3>Predict</h3><p style="margin:.3rem 0 .8rem">Test yourself on ${need} quick questions. The pictures and examples above will be hidden while you answer.${got ? ` <b>Correct so far: ${got}.</b>` : ''}</p><button class="btn primary">Start predicting</button>`;
+    $('button', root).onclick = start;
+  }
   function render() {
     const q = make();
-    root.innerHTML = `<h3>Predict</h3><div class="pq"><div class="pic">${q.svg || `<canvas width="${q.size[0] * 2}" height="${q.size[1] * 2}" style="width:${q.size[0]}px;height:${q.size[1]}px"></canvas>`}</div><div><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p></div></div><p class="why">Correct: <b>${got}</b> of ${need} for a star.</p>`;
+    root.innerHTML = `<h3>Predict</h3><div class="pq"><div class="pic">${q.svg || `<canvas width="${q.size[0] * 2}" height="${q.size[1] * 2}" style="width:${q.size[0]}px;height:${q.size[1]}px"></canvas>`}</div><div><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p></div></div><div class="row" style="justify-content:space-between;margin-top:.6rem"><p class="why" style="margin:0">Correct: <b>${got}</b> of ${need} for a star.</p><button class="btn small stopP">Finish and show the examples again</button></div>`;
+    $('.stopP', root).onclick = stop;
     const fb = $('.fb', root);
     if (q.draw) { const x = $('.pic canvas', root).getContext('2d'); x.scale(2, 2); q.draw(x); }
     $$('.opts .btn', root).forEach(b => b.onclick = () => {
@@ -900,7 +913,7 @@ function Predict(root, make, need, id) {
       } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.innerHTML = q.hint || 'Not that one. Use the right-hand grip rule and try again.'; }
     });
   }
-  render();
+  intro();
 }
 
 const stages = [];
