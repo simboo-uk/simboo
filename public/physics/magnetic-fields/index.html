@@ -955,18 +955,18 @@ stages.push((() => {
     ctx.fillStyle = '#5d6f99'; ctx.beginPath(); ctx.ellipse(xw, cyd, 10, 4.5, 0, 0, TAU); ctx.fill();
     if (showH) hand(ctx, xw, hy, hs, g, rot, 'back');
     wireSeg(28, cyd);
-    for (let d0 = (t * 60) % 48; d0 < h; d0 += 48) {
+    for (let d0 = (t * 60) % 64; d0 < h; d0 += 64) {
       const y = up ? h - 20 - d0 : 32 + d0;
-      if (y < 36 || y > h - 22 || (y > cyd - 8 && y < cyd + RY * 1.35 + 10) || (showH && Math.abs(y - hy) < hs * 0.72)) continue;
-      head(ctx, xw, y, up ? -Math.PI / 2 : Math.PI / 2, 7, C.orange);
+      if (y < 36 || y > h - 22 || (y > cyd - 8 && y < cyd + RY * 1.35 + 10) || (showH && (up ? y > hy - 1.95 * hs && y < hy + 0.95 * hs : y < hy + 1.95 * hs && y > hy - 0.95 * hs))) continue;
+      headO(ctx, xw, y, up ? -Math.PI / 2 : Math.PI / 2, 13, C.orange);
     }
     if (showH) {
       hand(ctx, xw, hy, hs, g, rot, 'front');
       const k = up ? 1 : -1;
-      tag(ctx, 'thumb = current', xw + k * (g + 0.85 * hs), hy - k * 1.25 * hs + 5, { al: up ? 'left' : 'right', col: '#b43d15', border: '#ffd9c7' });
-      tag(ctx, 'fingers = field', xw - k * (g + 0.75 * hs), hy + 5, { al: up ? 'right' : 'left', col: FCOL, border: '#bfe6d9' });
+      tag(ctx, 'thumb = current', xw + k * (g + 1.05 * hs), hy - k * 1.25 * hs + 5, { al: up ? 'left' : 'right', col: '#b43d15', border: '#ffd9c7' });
+      tag(ctx, 'fingers = field', xw - k * (g + 0.95 * hs), hy + 5, { al: up ? 'right' : 'left', col: FCOL, border: '#bfe6d9' });
     }
-    tag(ctx, `current ${up ? 'up ↑' : 'down ↓'}`, xw + 18, h - 22, { col: '#b43d15' });
+    tag(ctx, `current ${up ? 'up ↑' : 'down ↓'}`, xw + 30, h - 22, { col: '#b43d15' });
     // ----- right: view from above
     ctx.strokeStyle = '#e3e7f1'; ctx.lineWidth = 2; line(ctx, half, 18, half, h - 18);
     txt(ctx, 'Looking down from above', half + 20, 28, { w: 800, size: 15, col: '#4a5272' });
@@ -1094,16 +1094,16 @@ stages.push((() => {
       const fa = Math.min(xs[0] - d / 4 - 30, w / 2 - 205), fb = Math.max(xs[N - 1] + d * 0.75 + 30, w / 2 + 205);
       txt(ctx, 'Side view', 18, 28, { w: 800, size: 15, col: '#4a5272' });
       const c = drawCoil(ctx, xs, d, yc, R, s, { fa, fb, iron, leadY: h - 20, leadXa: fa + 16, leadXb: fb - 16 });
-      if (iron) tag(ctx, 'iron core', fa + 34, yc + 5, { size: 13, col: '#4b5563', al: 'left' });
+      if (iron) tag(ctx, 'iron core', fa + 8, yc - R - 22, { size: 13, col: '#4b5563', al: 'left' });
       if (showH) {
         const k = s > 0 ? 1 : -1;
         handOver(ctx, hx, yc, hs, R, s > 0 ? 0 : Math.PI);
-        tag(ctx, 'thumb points to N', hx - k * 1.78 * hs, yc + k * 0.62 * hs + 5, { al: s > 0 ? 'right' : 'left', col: '#b43d15', border: '#ffd9c7' });
+        tag(ctx, 'thumb points to N', hx - k * 2.05 * hs, yc + k * 0.62 * hs + 5, { al: s > 0 ? 'right' : 'left', col: '#b43d15', border: '#ffd9c7' });
         tag(ctx, 'fingers = current', hx, s > 0 ? yc - R - 28 : yc + R + 54, { al: 'center', col: C.ink, border: '#dfe4f1' });
       }
       pole(ctx, c.fa - 46, yc, s > 0 ? 'N' : 'S'); pole(ctx, c.fb + 40, yc, s > 0 ? 'S' : 'N');
-      tag(ctx, s > 0 ? 'current in' : 'current out', c.xa - 12, h - 26, { al: 'right', size: 13, w: 700, col: '#4a5272' });
-      tag(ctx, s > 0 ? 'current out' : 'current in', c.xb + 12, h - 26, { size: 13, w: 700, col: '#4a5272' });
+      tag(ctx, s > 0 ? 'current in' : 'current out', c.xa - 24, h - 26, { al: 'right', size: 13, w: 700, col: '#4a5272' });
+      tag(ctx, s > 0 ? 'current out' : 'current in', c.xb + 24, h - 26, { size: 13, w: 700, col: '#4a5272' });
     }
     // ----- slice through the middle
     ({ ctx, w, h } = prep(cv));
@@ -1124,7 +1124,7 @@ stages.push((() => {
     const [bx] = Bat(Wn, cx, yc), nLeft = bx < 0;
     pole(ctx, Math.max(30, xs[0] - d / 4 - 62), yc, nLeft ? 'N' : 'S'); pole(ctx, Math.min(w - 30, xs[N - 1] + d / 4 + 62), yc, nLeft ? 'S' : 'N');
     tag(ctx, 'Slice through the middle', 18, 28, { size: 15, col: '#4a5272' });
-    if (iron) tag(ctx, 'iron core', cx, yc + R - 26, { al: 'center', size: 13, col: '#4b5563' });
+    if (iron) tag(ctx, 'iron core', cx, yc + R * 0.5 + 6, { al: 'center', size: 13, col: '#4b5563' });
     cmp.x = clamp(cmp.x, 18, w - 18); cmp.y = clamp(cmp.y, 18, h - 18);
     const [cbx, cby] = Bat(Wn, cmp.x, cmp.y); compass(ctx, cmp.x, cmp.y, 16, Math.atan2(cby, cbx));
   } };
@@ -1199,7 +1199,7 @@ stages.push((() => {
     ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
     for (let i = 0; i <= 300; i++) { const u = -0.64 + 1.28 * i / 300, x = X(u), y = Y(prof(u * L) * 1000); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
     ctx.strokeStyle = '#ffb38a'; ctx.lineWidth = 1.5; line(ctx, sx, yc + 10, sx, Y(bp * 1000));
-    tag(ctx, 'Hall probe', sx, yc + R + 26, { al: 'center', size: 13, col: '#b43d15', border: '#ffd9c7' });
+    tag(ctx, 'Hall probe', sx, yc + R + 36, { al: 'center', size: 13, col: '#b43d15', border: '#ffd9c7' });
     ctx.fillStyle = C.orange; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, Y(bp * 1000), 7, 0, TAU); ctx.fill(); ctx.stroke();
   } };
 })());
@@ -1270,7 +1270,7 @@ stages.push((() => {
       for (let row = -9; row <= 9; row++) {
         const y = src + row * 32; if (!row || y < 50 || y > h - 16 || Math.abs(y - y1) < 20 || Math.abs(y - y2) < 20) continue;
         ctx.globalAlpha = clamp(1.05 - Math.abs(row) * 0.13, 0.3, 0.9);
-        for (let x = xL + 26 + (row & 1) * 26; x < xR - 10; x += 52) { if (x < xL + 190 && (Math.abs(y - (y1 - 32)) < 22 || Math.abs(y - (y2 + 38)) < 22)) continue; fieldSym(ctx, x, y, (row > 0) === (dir > 0)); }
+        for (let x = xL + 26 + (row & 1) * 26; x < xR - 10; x += 52) { if ((x < xL + 190 && (Math.abs(y - (y1 - 32)) < 22 || Math.abs(y - (y2 + 38)) < 22)) || Math.abs(x - mid) < 26) continue; fieldSym(ctx, x, y, (row > 0) === (dir > 0)); }
       }
       ctx.globalAlpha = 1;
     }
@@ -1278,14 +1278,14 @@ stages.push((() => {
       ctx.lineCap = 'round';
       for (const [c, k] of [['#2b3350', 10], ['#8f98b3', 6]]) { ctx.strokeStyle = c; ctx.lineWidth = k; ctx.beginPath(); ctx.moveTo(xL, y); ctx.quadraticCurveTo(mid, y + sg * 2, xR, y); ctx.stroke(); }
       ctx.lineCap = 'butt';
-      for (let dd = (t * 60) % 54; dd < xR - xL; dd += 54) { const x = dir > 0 ? xL + dd : xR - dd; if (x < xL + 10 || x > xR - 10) continue; head(ctx, x, yOn(y, sg, x), dir > 0 ? 0 : Math.PI, 7, C.orange); }
+      for (let dd = (t * 60) % 64; dd < xR - xL; dd += 64) { const x = dir > 0 ? xL + dd : xR - dd; if (x < xL + 14 || x > xR - 14 || Math.abs(x - mid) < 16) continue; headO(ctx, x, yOn(y, sg, x), dir > 0 ? 0 : Math.PI, 12, C.orange); }
     };
     rod(y1, sag, d1); rod(y2, -sag, d2);
     tag(ctx, `wire 1:  I₁ = ${I1} A ${d1 > 0 ? '→' : '←'}`, xL + 6, y1 - 28, { size: 14 });
     tag(ctx, `wire 2:  I₂ = ${I2} A ${d2 > 0 ? '→' : '←'}`, xL + 6, y2 + 42, { size: 14 });
     const dxm = xR + 28; ctx.strokeStyle = '#2f6bff'; ctx.lineWidth = 2; line(ctx, dxm, y1 + 5, dxm, y2 - 5); line(ctx, dxm - 7, y1, dxm + 7, y1); line(ctx, dxm - 7, y2, dxm + 7, y2);
     head(ctx, dxm, y1 + 2, -Math.PI / 2, 7, '#2f6bff'); head(ctx, dxm, y2 - 2, Math.PI / 2, 7, '#2f6bff');
-    txt(ctx, `a = ${ac} cm`, dxm + 12, h / 2 + 5, { w: 800, size: 14, col: '#1f4fd1' });
+    txt(ctx, `a = ${ac} cm`, dxm + 18, h / 2 + 5, { w: 800, size: 14, col: '#1f4fd1' });
     const sgn = attract() ? 1 : -1, as = Math.abs(sag), fy1 = y1 + sag, fy2 = y2 - sag;
     const fl = Math.min(clamp(24 + Math.log10(F() / 1e-6) * 11, 22, 64), attract() ? gap / 2 - as - 8 : Math.min(y1 - as - 56, h - y2 - as - 16));
     if (show !== 'b1') { arrowLine(ctx, mid, fy1, mid, fy1 + sgn * fl, '#d7263d', 5, 14); txt(ctx, 'F', mid + 14, fy1 + sgn * fl * 0.6 + 5, { w: 800, size: 17, col: '#d7263d' }); }
@@ -1304,7 +1304,7 @@ stages.push((() => {
     ctx.save(); ctx.beginPath(); ctx.rect(ex + 12, top, ew - 24, bot - top); ctx.clip(); drawField(ctx, M); ctx.restore();
     for (const yy of [y1, y2]) { ctx.fillStyle = '#fff'; ctx.strokeStyle = FCOL; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ecx, yy, 17, 0, TAU); ctx.fill(); ctx.stroke(); }
     wireDot(ctx, ecx, y1, d1, 11); wireDot(ctx, ecx, y2, d2, 11);
-    tag(ctx, 'wire 1', ecx - 30, y1 + 5, { al: 'right', size: 13 }); tag(ctx, 'wire 2', ecx - 30, y2 + 5, { al: 'right', size: 13 });
+    tag(ctx, 'wire 1', ecx - 40, y1 + 5, { al: 'right', size: 13 }); tag(ctx, 'wire 2', ecx - 40, y2 + 5, { al: 'right', size: 13 });
     ctx.fillStyle = '#d7263d'; rr(ctx, ecx - 64, h - 44, 128, 32, 16); ctx.fill();
     txt(ctx, attract() ? 'ATTRACT' : 'REPEL', ecx, h - 22, { al: 'center', w: 800, size: 16, col: '#fff' });
   } };
