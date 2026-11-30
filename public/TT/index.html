@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cover Checker – Simboo</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b2340;--mut:#4a5272;--line:#dfe4f1;--bg:#f4f6fb;--or:#c9471d;--ok:#13795b;--okbg:#e3f6ee;--sub:#0b6e4f;--subbg:#c9f0de;--red:#c62839;--redbg:#fde6e8;--busy:#e6e9f1}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header{display:flex;align-items:center;gap:.9rem;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.2rem}
+.brand b{color:var(--or)} .brand img{width:40px;height:40px}
+header h1{font-size:1.15rem;margin:0}
+main{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 4rem}
+.card{background:#fff;border-radius:18px;padding:1.1rem 1.25rem;margin:0 0 1rem;box-shadow:0 1px 2px rgba(27,35,64,.07),0 8px 24px rgba(27,35,64,.05)}
+h2{font-size:1.25rem;margin:0 0 .7rem}
+h3{font-size:1.05rem;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.lab{font-weight:800;min-width:7.5rem}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:.4rem .8rem;cursor:pointer;min-height:40px}
+.btn:hover{background:#eef1f9} .btn.primary{background:var(--ink);color:#fff}
+.btn.small{min-height:32px;padding:.2rem .6rem;font-size:.9rem}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;border:0;background:#fff;color:var(--ink);padding:.4rem .9rem;cursor:pointer;min-height:40px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .9rem;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--or);border-color:var(--or);color:#fff}
+.chip small{font-weight:500;opacity:.8}
+.drop{display:block;margin:.4rem 0 0;border:3px dashed #b8c1d9;border-radius:16px;padding:1.2rem;text-align:center;color:var(--mut);cursor:pointer}
+.drop.over{border-color:var(--or);background:#fff4ee}
+.drop b{color:var(--ink)}
+.list{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.tch{display:inline-flex;align-items:center;gap:.4rem;background:#eef1f9;border-radius:999px;padding:.25rem .3rem .25rem .8rem;font-weight:700}
+.tch button{border:0;background:#fff;border-radius:999px;width:28px;height:28px;cursor:pointer;font-weight:800;color:var(--mut)}
+.msg{margin:.6rem 0 0;font-weight:600}
+.msg.bad{color:var(--red)} .msg.ok{color:var(--ok)}
+.muted{color:var(--mut)}
+details summary{cursor:pointer;font-weight:800;font-size:1.1rem}
+.lesson{display:grid;grid-template-columns:10.5rem 1fr;gap:1rem;padding:.9rem 0;border-top:1px solid var(--line)}
+.lesson:first-of-type{border-top:0}
+.when{font-weight:800;font-size:1.15rem}
+.when small{display:block;font-weight:600;color:var(--mut);font-size:.9rem}
+.what{font-weight:800}
+.what small{font-weight:600;color:var(--mut)}
+.cands{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}
+.cand{font:inherit;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:.3rem .7rem;cursor:pointer;min-height:44px;line-height:1.2}
+.cand b{font-size:1.02rem}
+.cand span{display:block;font-size:.8rem;color:var(--mut);font-weight:600}
+.cand.sub{border-color:#5cc79c;background:var(--okbg)}
+.cand.ps{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.cand.ps span{color:var(--red)}
+.cand.chosen{background:var(--ink);border-color:var(--ink);color:#fff}
+.cand.chosen span{color:#cfd5e8}
+.none{color:var(--red);font-weight:800;margin-top:.4rem}
+.got{color:var(--ok);font-weight:800;margin-top:.4rem}
+.other{margin-top:.8rem;color:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;color:var(--mut);margin:.2rem 0 .8rem}
+.key i{display:inline-block;width:1rem;height:1rem;border-radius:4px;vertical-align:-3px;margin-right:.3rem;border:2px solid var(--line)}
+table.grid{border-collapse:separate;border-spacing:3px;width:100%;min-width:640px}
+table.grid th{font-size:.85rem;color:var(--mut);font-weight:800;text-align:center;padding:.2rem}
+table.grid th.t{text-align:left;color:var(--ink);font-size:.95rem;white-space:nowrap}
+table.grid td{font-size:.74rem;text-align:center;border-radius:6px;padding:.3rem .15rem;line-height:1.15;height:2.6rem}
+td.free{background:var(--okbg);color:var(--ok);font-weight:700}
+td.sub{background:var(--subbg);color:var(--sub);font-weight:800}
+td.ps{background:var(--redbg);color:var(--red);font-weight:700}
+td.busy{background:var(--busy);color:var(--mut)}
+td.out{background:repeating-linear-gradient(45deg,#f1f2f6,#f1f2f6 4px,#e4e6ee 4px,#e4e6ee 8px);color:#9aa1b5}
+td.mine{outline:3px solid var(--ink);outline-offset:-3px}
+tr.away th.t{color:var(--or)}
+tr.away td{opacity:.55}
+.scroll{overflow-x:auto}
+textarea{width:100%;min-height:9rem;font:inherit;font-size:.95rem;border:2px solid var(--line);border-radius:12px;padding:.6rem}
+@media (max-width:640px){.lesson{grid-template-columns:1fr;gap:.2rem}.lab{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/favicon.svg" alt=""><span>Sim<b>boo</b></span></a><h1>Cover Checker</h1></header>
+<main>
+
+<section class="card" id="setup">
+  <details id="setupD">
+    <summary>Timetables <span class="muted" id="count" style="font-weight:600;font-size:.95rem"></span></summary>
+    <p class="muted" style="margin:.6rem 0">Add each teacher's timetable as the PDF printed from Timetable Manager (Week A and Week B). You can drop in lots at once. Adding a teacher again replaces their old timetable.</p>
+    <label class="drop" id="drop" tabindex="0"><input type="file" id="file" accept="application/pdf,.pdf" multiple hidden><b>Drop timetable PDFs here</b> or click to choose them</label>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="list" id="list"></div>
+    <p class="muted" style="font-size:.9rem;margin:.9rem 0 .4rem">Timetables are kept on this device only: they are not uploaded to the website. To use the checker on another computer, save a backup here and open it there.</p>
+    <div class="row"><button class="btn small" id="export">Save a backup file</button><button class="btn small" id="importBtn">Open a backup file</button><input type="file" id="importFile" accept=".json,application/json" hidden><button class="btn small" id="clear">Remove all timetables</button></div>
+  </details>
+</section>
+
+<section class="card" id="pick" hidden>
+  <h2>Who is away?</h2>
+  <div class="row" style="margin-bottom:.7rem"><span class="lab">Week</span><div class="seg" id="week" role="group" aria-label="Timetable week"><button data-v="A">Week A</button><button data-v="B">Week B</button></div></div>
+  <div class="row" style="margin-bottom:.7rem"><span class="lab">Day</span><div class="seg" id="day" role="group" aria-label="Day"></div></div>
+  <div class="row" style="align-items:flex-start"><span class="lab" style="padding-top:.5rem">Teacher away</span><div class="chips" id="away" role="group" aria-label="Teachers who are away"></div></div>
+</section>
+
+<section class="card" id="result" hidden></section>
+<section class="card" id="summaryCard" hidden>
+  <h2>Cover summary</h2>
+  <p class="muted" style="margin:-.3rem 0 .6rem">Click a name in each lesson above to choose who covers it. Then copy this into an email.</p>
+  <textarea id="summary" readonly></textarea>
+  <div class="row" style="margin-top:.5rem"><button class="btn primary" id="copy">Copy</button><span class="msg ok" id="copied" style="margin:0"></span></div>
+</section>
+<section class="card" id="deptCard" hidden>
+  <h2 id="deptTitle">The department today</h2>
+  <div class="key"><span><i style="background:var(--subbg)"></i>SUB period</span><span><i style="background:var(--okbg)"></i>Free</span><span><i style="background:var(--redbg)"></i>Private study (needs a switch)</span><span><i style="background:var(--busy)"></i>Busy</span><span><i style="background:repeating-linear-gradient(45deg,#f1f2f6,#f1f2f6 4px,#e4e6ee 4px,#e4e6ee 8px)"></i>Not in</span></div>
+  <div class="scroll"><table class="grid" id="grid"></table></div>
+</section>
+
+<section class="card" id="empty">
+  <h2>Getting started</h2>
+  <p>Open <b>Timetables</b> above and drop in the PDF timetables for your department. Then choose the week, the day and who is away. The checker lists everyone who can cover each lesson:</p>
+  <ul>
+    <li><b style="color:var(--sub)">Green</b>: a SUB period (the best choice).</li>
+    <li><b>White</b>: a free period.</li>
+    <li><b style="color:var(--red)">Red</b>: private study, so it would need a switch.</li>
+  </ul>
+  <p>Period 4 lessons are doubles (4ab or 4bc). Someone can only cover one if they still keep 4a, 4b or 4c free for lunch.</p>
+</section>
+
+</main>
+<script type="module">
+import * as pdfjs from './pdf.min.mjs';
+import { parseTimetablePdf } from './parse.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', import.meta.url).href;
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEY = 'simboo-tt-v1', DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DAYN = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
+const ALL = ['1', '2', '3', '4a', '4b', '4c', '5', '6'], LUNCH = ['4a', '4b', '4c'];
+const slotsFor = d => d === 'Sat' ? ['1', '2', '3', '4a'] : ALL;
+let store = { teachers: {}, week: 'A' };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.teachers) store = Object.assign(store, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { msg('This browser would not save the timetables (storage is full or blocked).', true); } };
+let day = DAYS[Math.min(5, Math.max(0, (new Date().getDay() + 6) % 7))], away = new Set(), assigned = {};   // assigned: lessonId -> initials
+
+function msg(t, bad) { const m = $('#msg'); m.className = 'msg ' + (bad ? 'bad' : 'ok'); m.innerHTML = t; }
+const T = () => store.teachers, inits = () => Object.keys(T()).sort();
+const times = () => { for (const k of inits()) if (Object.keys(T()[k].times || {}).length) return T()[k].times; return {}; };
+const cell = (t, w, d, s) => (((T()[t].weeks[w] || {})[d] || {})[s] || { entries: [] });
+function status(t, w, d, s) {
+  const E = cell(t, w, d, s).entries;
+  if (!E.length) return 'free';
+  if (E.some(e => e.title === 'XX')) return 'out';
+  if (E.every(e => /^SUB\b/.test(e.title))) return 'sub';
+  if (E.every(e => /^PS\b/.test(e.title))) return 'ps';
+  return 'busy';
+}
+const usable = st => st === 'free' || st === 'sub' || st === 'ps';
+const pLabel = S => S.length === 1 ? 'P' + S[0] : 'P4' + S.map(s => s[1]).join('');
+
+/* ---------- loading timetables ---------- */
+async function addFiles(files) {
+  const ok = [], bad = [];
+  for (const f of files) {
+    try {
+      if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') throw new Error('not a PDF');
+      const t = await parseTimetablePdf(pdfjs, new Uint8Array(await f.arrayBuffer()));
+      if (!t.weeks.A || !t.weeks.B) t.note = 'Only week ' + Object.keys(t.weeks).join(' and ') + ' was in this file.';
+      T()[t.initials] = t; ok.push(t.initials + (t.note ? ' (' + t.note + ')' : ''));
+    } catch (e) { bad.push(f.name + ': ' + (e.message || 'could not be read')); }
+  }
+  save(); render();
+  msg((ok.length ? `Added ${ok.length}: ${ok.map(esc).join(', ')}.` : '') + (bad.length ? `<br><span style="color:var(--red)">Could not read ${bad.map(esc).join('; ')}</span>` : ''), !ok.length);
+}
+const drop = $('#drop');
+$('#file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } };
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+$('#export').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ teachers: T() })], { type: 'application/json' }));
+  a.download = 'cover-checker-timetables.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d.teachers) throw 0; Object.assign(T(), d.teachers); save(); render(); msg(`Opened the backup: ${Object.keys(d.teachers).length} timetables.`); }
+  catch (err) { msg('That file is not a Cover Checker backup.', true); }
+};
+$('#clear').onclick = () => { if (confirm('Remove all timetables from this device?')) { store.teachers = {}; away.clear(); save(); render(); msg('All timetables removed.'); } };
+
+/* ---------- working out the cover ---------- */
+function lessonsOf(t) {
+  const out = [], other = [], S = slotsFor(day);
+  for (const s of S) {
+    for (const e of cell(t, store.week, day, s).entries) {
+      if (e.mine) {
+        const prev = out.find(L => L.title === e.title && L.slots[L.slots.length - 1] === LUNCH[LUNCH.indexOf(s) - 1] && LUNCH.includes(s));
+        if (prev) prev.slots.push(s); else out.push({ id: `${t}|${s}|${e.title}`, t, title: e.title, room: e.room, slots: [s] });
+      } else if (!/^(SUB\b|Unavailable$|XX$)/.test(e.title)) {
+        const o = other.find(x => x.title === e.title); if (o) o.slots.push(s); else other.push({ title: e.title, slots: [s] });
+      }
+    }
+  }
+  return { lessons: out, other };
+}
+function busySlots(c, exceptId) { const b = new Set(); for (const [id, who] of Object.entries(assigned)) if (who === c && id !== exceptId) for (const s of lessonById[id].slots) b.add(s); return b; }
+let lessonById = {};
+function candidates(L) {
+  const res = [];
+  for (const c of inits()) {
+    if (away.has(c)) continue;
+    const taken = busySlots(c, L.id), sts = L.slots.map(s => status(c, store.week, day, s));
+    if (!sts.every(usable) || L.slots.some(s => taken.has(s))) continue;
+    let lunch = null;
+    if (day !== 'Sat' && L.slots.some(s => LUNCH.includes(s))) {
+      lunch = LUNCH.filter(s => !L.slots.includes(s) && !taken.has(s) && ['free', 'sub'].includes(status(c, store.week, day, s)));
+      if (!lunch.length) continue;
+    }
+    const kind = sts.includes('ps') ? 'ps' : sts.includes('sub') ? 'sub' : 'free';
+    const what = L.slots.map(s => { const st = status(c, store.week, day, s); return st === 'free' ? 'free' : cell(c, store.week, day, s).entries.map(e => e.title).join(', '); });
+    const uniq = [...new Set(what)].join(' + ');
+    res.push({ c, kind, detail: kind === 'ps' ? `${uniq}: needs a switch` : kind === 'sub' ? uniq : 'free', lunch, load: Object.entries(assigned).filter(([id, x]) => x === c && id !== L.id).length });
+  }
+  const rank = { sub: 0, free: 1, ps: 2 };
+  return res.sort((a, b) => rank[a.kind] - rank[b.kind] || a.load - b.load || a.c.localeCompare(b.c));
+}
+
+/* ---------- drawing the page ---------- */
+function render() {
+  const n = inits().length;
+  $('#count').textContent = n ? `(${n} loaded)` : '(none yet)';
+  $('#list').innerHTML = inits().map(k => `<span class="tch" title="${esc(T()[k].name)}">${esc(k)} <small class="muted">${esc(T()[k].name)}</small><button aria-label="Remove ${esc(k)}" data-k="${esc(k)}">×</button></span>`).join('');
+  $$('#list button').forEach(b => b.onclick = () => { delete T()[b.dataset.k]; away.delete(b.dataset.k); save(); render(); });
+  if (!n) $('#setupD').open = true;
+  $('#pick').hidden = !n; $('#empty').hidden = !!n && away.size > 0;
+  if (!n) { ['#result', '#summaryCard', '#deptCard'].forEach(s => $(s).hidden = true); return; }
+  $$('#week button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === store.week)));
+  $('#day').innerHTML = DAYS.map(d => `<button data-v="${d}" aria-pressed="${d === day}">${d}</button>`).join('');
+  $$('#day button').forEach(b => b.onclick = () => { day = b.dataset.v; assigned = {}; render(); });
+  $('#away').innerHTML = inits().map(k => `<button class="chip" data-k="${esc(k)}" aria-pressed="${away.has(k)}" title="${esc(T()[k].name)}">${esc(k)} <small>${esc(T()[k].name.split(' ')[0] || '')}</small></button>`).join('');
+  $$('#away .chip').forEach(b => b.onclick = () => { const k = b.dataset.k; away.has(k) ? away.delete(k) : away.add(k); assigned = {}; render(); });
+  renderResult(); renderDept();
+}
+$$('#week button').forEach(b => b.onclick = () => { store.week = b.dataset.v; save(); assigned = {}; render(); });
+
+function renderResult() {
+  const R = $('#result'), tm = times();
+  if (!away.size) { R.hidden = true; $('#summaryCard').hidden = true; return; }
+  R.hidden = false; $('#summaryCard').hidden = false;
+  lessonById = {};
+  const blocks = [...away].sort().map(t => ({ t, ...lessonsOf(t) }));
+  blocks.forEach(b => b.lessons.forEach(L => lessonById[L.id] = L));
+  for (const id of Object.keys(assigned)) if (!lessonById[id]) delete assigned[id];
+  let html = '', sum = [`Cover for ${DAYN[day]} (Week ${store.week})`];
+  for (const b of blocks) {
+    const nm = T()[b.t].name;
+    html += `<h2 style="margin-top:.4rem">${esc(b.t)} <span class="muted" style="font-weight:600">${esc(nm)}</span>: ${DAYN[day]}, Week ${store.week}</h2>`;
+    sum.push('', `${b.t} (${nm}) is away`);
+    if (!b.lessons.length) { html += `<p class="muted">No lessons to cover on this day.</p>`; sum.push('  No lessons to cover.'); }
+    for (const L of b.lessons) {
+      const C = candidates(L), who = assigned[L.id], when = pLabel(L.slots), t0 = tm[L.slots[0]] || '';
+      html += `<div class="lesson"><div class="when">${when}<small>${esc(t0)}${L.slots.length > 1 ? ' (double)' : ''}</small></div><div>
+        <div class="what">${esc(L.title)} <small>${L.room ? 'room ' + esc(L.room) : ''}</small></div>
+        ${C.length ? `<div class="cands">${C.map(x => `<button class="cand ${x.kind}${who === x.c ? ' chosen' : ''}" data-id="${esc(L.id)}" data-c="${esc(x.c)}" aria-pressed="${who === x.c}"><b>${esc(x.c)}</b><span>${esc(x.detail)}${x.lunch ? ` · lunch ${x.lunch.join('/')}` : ''}${x.load ? ` · already covering ${x.load}` : ''}</span></button>`).join('')}</div>`
+          : `<div class="none">No one in the department is free. This needs cover from outside the department.</div>`}
+        ${who ? `<div class="got">✓ ${esc(who)} is covering</div>` : ''}
+      </div></div>`;
+      sum.push(`  ${when} ${t0}  ${L.title}${L.room ? ' (' + L.room + ')' : ''}  ->  ${who || (C.length ? 'not chosen yet' : 'NO ONE FREE')}`);
+    }
+    if (b.other.length) html += `<p class="other">Also on the timetable (not covered here): ${b.other.map(o => `${esc(o.title)} (${pLabel(o.slots.length > 1 && o.slots.every(s => LUNCH.includes(s)) ? o.slots : [o.slots[0]])}${o.slots.length > 1 && !o.slots.every(s => LUNCH.includes(s)) ? '–' + o.slots[o.slots.length - 1] : ''})`).join(', ')}.</p>`;
+  }
+  R.innerHTML = html;
+  $$('#result .cand').forEach(b => b.onclick = () => { const id = b.dataset.id; assigned[id] = assigned[id] === b.dataset.c ? undefined : b.dataset.c; if (!assigned[id]) delete assigned[id]; renderResult(); renderDept(); });
+  $('#summary').value = sum.join('\n'); $('#summary').rows = sum.length + 1;
+}
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#summary').value); } catch (e) { $('#summary').select(); document.execCommand('copy'); } $('#copied').textContent = 'Copied.'; setTimeout(() => $('#copied').textContent = '', 2000); };
+
+function renderDept() {
+  const S = slotsFor(day), tm = times();
+  $('#deptCard').hidden = false;
+  $('#deptTitle').textContent = `The department on ${DAYN[day]}, Week ${store.week}`;
+  const cover = {}; for (const [id, c] of Object.entries(assigned)) for (const s of (lessonById[id] || { slots: [] }).slots) cover[c + '|' + s] = lessonById[id];
+  let h = `<tr><th></th>${S.map(s => `<th>P${s}<br><span style="font-weight:600">${esc(tm[s] || '')}</span></th>`).join('')}</tr>`;
+  for (const t of inits()) {
+    h += `<tr class="${away.has(t) ? 'away' : ''}"><th class="t" title="${esc(T()[t].name)}">${esc(t)}${away.has(t) ? ' <small>(away)</small>' : ''}</th>`;
+    for (const s of S) {
+      const st = status(t, store.week, day, s), E = cell(t, store.week, day, s).entries, cv = cover[t + '|' + s];
+      const txt = cv ? 'covering ' + cv.title : st === 'free' ? 'free' : st === 'out' ? '' : E.map(e => e.title).join(' / ');
+      h += `<td class="${st}${cv ? ' mine' : ''}" title="${esc(E.map(e => e.title + (e.room ? ' (' + e.room + ')' : '')).join(', ') || st)}">${esc(txt)}</td>`;
+    }
+    h += '</tr>';
+  }
+  $('#grid').innerHTML = h;
+}
+render();
+</script>
+</body>
+</html>
