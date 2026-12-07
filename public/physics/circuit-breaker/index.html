@@ -293,12 +293,13 @@ ol.done3 li{margin:.25rem 0}
 <!-- 2 -->
 <section class="stage" id="st-trip" hidden>
   <h2>Make it trip</h2>
-  <p class="idea">Switch on appliances to increase the current, or cause a fault. This circuit breaker is rated at <b>20 A</b>: if the current goes above 20 A, it trips. Then fix the problem and press <b>Reset</b>.</p>
+  <p class="idea">Switch on appliances to increase the current, or cause a fault. Watch the magnetic field of the electromagnet get stronger as the current increases. This circuit breaker is rated at <b>20 A</b>: if the current goes above 20 A, it trips. Then fix the problem and click the blue <b>reset button</b>.</p>
   <div class="row apps" id="apps2" role="group" aria-label="Appliances"></div>
   <div class="row">
     <button class="btn fault" id="fault2" aria-pressed="false">⚡ Cause a fault</button>
     <button class="btn primary" id="reset2">Press reset</button>
     <label class="ck"><input type="checkbox" id="slow2"> Slow motion</label>
+    <label class="ck"><input type="checkbox" id="field2" checked> Show the magnetic field</label>
     <label class="ck"><input type="checkbox" id="lab2" checked> Show labels</label>
   </div>
   <canvas class="cv cb" id="cv2" aria-label="The circuit breaker working, with a current meter and an electromagnet strength meter."></canvas>
@@ -638,7 +639,24 @@ const PATH = (() => {   // the route the current takes, for the moving dots
 })();
 function pathAt(d) { for (const g of PATH.segs) if (d <= g.s + g.L) { const f = (d - g.s) / g.L; return [g.a[0] + (g.b[0] - g.a[0]) * f, g.a[1] + (g.b[1] - g.a[1]) * f]; } return PATH.segs[PATH.segs.length - 1].b; }
 
-/* st: { alpha, phi, btn, I, t, spark, hi, labels, panel } */
+// field of the electromagnet, drawn like a bar magnet: lines run left through the core (north pole facing the catch) and loop round outside
+function drawField(ctx, I, t, hot) {
+  const m = clamp(Math.round(I / 5), 1, 8), n = 2 * m, xa = 615, xb = 739, yc = 375, col = hot ? '198,40,57' : '123,63,228';
+  ctx.save(); ctx.beginPath(); rr(ctx, 131, 121, 618, 358, 6); ctx.clip();
+  ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${col},.78)`; ctx.fillStyle = `rgb(${col})`;
+  const arrow = (x, y, a) => { ctx.beginPath(); ctx.moveTo(x + 8 * Math.cos(a), y + 8 * Math.sin(a)); ctx.lineTo(x + 8 * Math.cos(a + 2.5), y + 8 * Math.sin(a + 2.5)); ctx.lineTo(x + 8 * Math.cos(a - 2.5), y + 8 * Math.sin(a - 2.5)); ctx.fill(); };
+  for (let k = 0; k < n; k++) {
+    const o = -28 + 56 * (k + 0.5) / n, y = yc + o, sg = o < 0 ? -1 : 1, f = 1 - Math.abs(o) / 30, R = 26 + 190 * f * f;
+    const P0 = [xa, y], P1 = [xa - R, y + sg * R * 0.95], P2 = [xb + R * 0.55, y + sg * R * 0.95], P3 = [xb, y];
+    ctx.beginPath(); ctx.moveTo(xb, y); ctx.lineTo(xa, y); ctx.bezierCurveTo(P1[0], P1[1], P2[0], P2[1], P3[0], P3[1]); ctx.stroke();
+    const bz = (u, i) => (1 - u) ** 3 * P0[i] + 3 * (1 - u) ** 2 * u * P1[i] + 3 * (1 - u) * u * u * P2[i] + u ** 3 * P3[i];
+    const u = 0.35, x = bz(u, 0), yy = bz(u, 1), a = Math.atan2(bz(u + 0.01, 1) - yy, bz(u + 0.01, 0) - x);
+    if (yy > 130 && yy < 470 && x > 140) arrow(x, yy, a);
+  }
+  ctx.restore();
+}
+
+/* st: { alpha, phi, btn, I, t, spark, hi, labels, panel, field } */
 function drawBreaker(ctx, w, h, st) {
   fit(ctx, w, h);
   const live = st.I > 0.01, a = st.alpha, phi = st.phi;
@@ -654,6 +672,7 @@ function drawBreaker(ctx, w, h, st) {
   // electromagnet: iron core and copper coil
   ctx.fillStyle = '#9ca3af'; ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 2; rr(ctx, 615, 352, 124, 46, 5); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#6b7280'; rr(ctx, 734, 340, 14, 70, 3); ctx.fill();
+  if (st.field && st.I > 0.01) drawField(ctx, Math.min(st.I, 40), st.t, st.I > RATING);
   ctx.lineCap = 'round';
   for (let k = 0; k < 8; k++) {
     const x = 630 + k * 94 / 7.4;
@@ -663,7 +682,9 @@ function drawBreaker(ctx, w, h, st) {
   ctx.lineCap = 'butt';
   // magnetic field, stronger with more current
   const str = clamp(st.I / RATING, 0, 2.5);
-  if (str > 0.02) {
+  if (st.field && st.I > 0.01) {
+    // drawn above, before the coil (see below)
+  } else if (str > 0.02) {
     ctx.save(); ctx.globalAlpha = clamp(0.35 + 0.35 * str, 0, 1); ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 4]); ctx.lineDashOffset = -st.t * 30;
     const nL = Math.min(4, 1 + Math.round(str * 1.5));
     for (let k = 0; k < nL; k++) { const e = 14 + k * 11; ctx.beginPath(); ctx.ellipse(615, 375, e, 18 + k * 8, 0, Math.PI / 2, Math.PI * 1.5); ctx.stroke(); }
@@ -818,7 +839,9 @@ stages.push((() => {
     mode = 'reset'; note = '';
   }
   $('#reset2').onclick = press;
-  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), d = toDesign(cv, { x: e.clientX - r.left, y: e.clientY - r.top }); if (d.x > 355 && d.x < 445 && d.y > 20 && d.y < 130) press(); });
+  const onBtn = e => { const r = cv.getBoundingClientRect(), d = toDesign(cv, { x: e.clientX - r.left, y: e.clientY - r.top }); return d.x > 350 && d.x < 450 && d.y > 14 && d.y < 132; };
+  cv.addEventListener('click', e => { if (onBtn(e)) press(); });
+  cv.addEventListener('pointermove', e => { cv.style.cursor = onBtn(e) ? 'pointer' : 'default'; });
   const CAPS = ['Current flows in through the contacts, round the electromagnet coil and on to the house.', 'The current gets too big, so the electromagnet becomes much stronger.', 'The electromagnet attracts the iron catch, pulling it towards the magnet.', 'The catch lets go of the contact arm, and the spring pulls the contacts apart.', 'The circuit is broken: the current stops and the electromagnet switches off.'];
   return { id: 'trip', name: 'Make it trip', tick(dt) {
     t += dt; if ($('#slow2').checked) dt *= 0.25;
@@ -849,7 +872,7 @@ stages.push((() => {
     else m = 'Pressing reset…';
     if (f.className !== cls) f.className = cls; if (f.innerHTML !== m) f.innerHTML = m;
     const { ctx, w, h } = prep(cv);
-    drawBreaker(ctx, w, h, { alpha, phi, btn, I, t, spark, fault, labels: $('#lab2') ? $('#lab2').checked : false, panel: true, pull: mode === 'trip' && phi < PHIREL + 0.02 });
+    drawBreaker(ctx, w, h, { alpha, phi, btn, I, t, spark, fault, field: $('#field2').checked, hint: mode === 'open', labels: $('#lab2') ? $('#lab2').checked : false, panel: true, pull: mode === 'trip' && phi < PHIREL + 0.02 });
     // magnet strength meter (screen space, top right)
     fit(ctx, w, h);
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d5dbea'; ctx.lineWidth = 1.5; rr(ctx, 790, 16, 200, 78, 10); ctx.fill(); ctx.stroke();
@@ -858,7 +881,7 @@ stages.push((() => {
     if (fr > 0) { ctx.fillStyle = I > RATING ? '#d7263d' : '#7b3fe4'; rr(ctx, 802, 50, 176 * fr, 18, 6); ctx.fill(); }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2; line(ctx, 802 + 176 * 0.5, 46, 802 + 176 * 0.5, 72);
     txt(ctx, 'trips here', 890, 86, { al: 'center', w: 700, size: 11, col: C.ink });
-    if (mode === 'open') tag(ctx, 'TRIPPED', 440, 64, { al: 'left', size: 18, col: '#fff', bg: '#d7263d', border: '#d7263d' });
+    if (mode === 'open') { const pulse = 0.6 + 0.4 * Math.sin(t * 5); tag(ctx, 'TRIPPED', 452, 38, { al: 'left', size: 18, col: '#fff', bg: '#d7263d', border: '#d7263d' }); ctx.globalAlpha = pulse; tag(ctx, '← click to reset', 452, 72, { al: 'left', size: 14, col: '#1e5f96', border: '#3d9ae0' }); ctx.globalAlpha = 1; }
     ctx.restore();
   } };
 })());
