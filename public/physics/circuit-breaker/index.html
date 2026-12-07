@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Breaker Lab – Simboo</title>
+<meta name="description" content="An interactive IGCSE physics simulation of a circuit breaker: explore each part, switch on appliances or cause a fault to make it trip, then reset it.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+:root{--ink:#1b2340;--mut:#4a5272;--bg:#f4f6fb;--line:#dfe4f1;--or:#c9471d;--or2:#ff7a45;--bl:#2f6bff;--ok:#0f7a55;--bad:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header.top{display:flex;align-items:center;gap:.9rem;padding:.5rem 1rem;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.4rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.2rem}
+.brand b{color:var(--or)}
+.boo{width:40px;height:40px;flex:0 0 auto}
+header.top h1{font-size:1.2rem;margin:0;flex:1}
+.stars{font-weight:700;white-space:nowrap}
+nav.steps{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.steps button{flex:0 0 auto;min-height:44px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.4rem .9rem;font:inherit;font-weight:650;cursor:pointer}
+nav.steps button i{font-style:normal;display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--bg);margin-right:.35em;text-align:center}
+nav.steps button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+nav.steps button[aria-current="true"] i{background:var(--or2);color:var(--ink)}
+nav.steps button .st{color:#b7791f;margin-left:.3em}
+nav.steps button[aria-current="true"] .st{color:#ffd166}
+main{max-width:1100px;margin:0 auto;padding:0 1rem 4rem}
+.stage h2{font-size:1.7rem;margin:1rem 0 .2rem}
+.idea{font-size:1.12rem;color:var(--mut);margin:0 0 .9rem;max-width:60rem}
+canvas.cv{width:100%;aspect-ratio:16/9;display:block;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(27,35,64,.08),0 8px 24px rgba(27,35,64,.06);touch-action:pan-y}
+canvas.cv.short{aspect-ratio:16/5}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.btn{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:.45rem 1rem;cursor:pointer}
+.btn:hover{background:#eef1f9}
+.btn.primary{background:var(--or);border-color:var(--or);color:#fff}
+.btn.primary:hover{background:#a93a16}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.good{background:#dff5ea;border-color:var(--ok)}
+.btn.nope{background:#fde7e5;border-color:var(--bad)}
+.btn.on{background:var(--ink);color:#fff}
+label.ck,label.sl{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-weight:600}
+label.ck input{width:22px;height:22px}
+input[type=range]{width:11rem;accent-color:var(--or)}
+select{font:inherit;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:.3rem .5rem;background:#fff;color:var(--ink)}
+output{font-weight:700;min-width:4.2em}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.chip{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.45rem .9rem;min-width:8.5rem}
+.chip span{display:block;font-size:.85rem;color:var(--mut)}
+.chip b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.chip.wide{flex:1;min-width:14rem}
+.card{background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0;box-shadow:0 1px 2px rgba(27,35,64,.07)}
+.card h3{margin:0 0 .4rem;font-size:1.15rem}
+.tip{display:flex;gap:.7rem;align-items:center;background:#fff7f2;border:1px solid #ffd9c7;border-radius:16px;padding:.6rem 1rem;margin:1rem 0}
+.tip p{margin:0}
+.maths{font-size:1.08rem;background:#eef3ff;border-radius:14px;padding:.8rem 1rem;margin:.8rem 0;line-height:2}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.fr>span:last-child{padding:0 .3em}
+.quiz input[type=text]{font:inherit;font-size:1.15rem;padding:.45rem .6rem;border:2px solid var(--ink);border-radius:10px;width:8.5rem;min-height:44px}
+.q-lab{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:1.1rem}
+.q-text{font-size:1.1rem;margin:.2rem 0 .4rem}
+.q-hints{margin:.3rem 0;padding-left:1.3rem;color:var(--mut)}
+.fb{font-weight:700;min-height:1.4em;margin:.3rem 0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:#fff;color:var(--ink);font:inherit;font-weight:650;padding:.4rem .9rem;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.opts{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.opts .btn{text-align:left;font-weight:600}
+.spec{font-size:.9rem;color:var(--mut);margin-top:1.5rem}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.mats .card{margin:0}
+.mat dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;margin:0}
+.mat dt{color:var(--mut)}.mat dd{margin:0;font-weight:700;text-align:right}
+.split{display:flex;height:38px;border-radius:12px;overflow:hidden;margin:.8rem 0 .2rem;background:#dfe4f1}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;transition:width .3s}
+.split .rf{background:#1f4fd1}.split .tr{background:var(--or)}
+.splitlab{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-weight:650;margin:0}
+.fbar{position:relative;display:flex;height:44px;border-radius:12px;overflow:hidden;margin:.6rem 0;font-size:.9rem;font-weight:650}
+.fbar span{display:flex;align-items:center;padding:0 .6rem;overflow:hidden;white-space:nowrap}
+.fbar .hear{background:#cfe0ff;width:52.6%}.fbar .ultra{background:#ffd9c7;flex:1}
+.fbar i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);transform:translateX(-2px)}
+.big{font-size:1.5rem;font-weight:800;margin:.2rem 0}
+.gaps{font-size:1.12rem;line-height:2.4}
+.gaps select.good{border-color:var(--ok);background:#dff5ea}.gaps select.nope{border-color:var(--bad);background:#fde7e5}
+table.rec{border-collapse:collapse;margin:.4rem 0}
+table.rec th,table.rec td{border:1px solid var(--line);padding:.3rem .8rem;text-align:right}
+.sort{display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center}
+.eq td{padding:.35rem .8rem .35rem 0;vertical-align:top}
+.eq td:first-child{font-weight:800;white-space:nowrap;font-size:1.1rem}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.withside{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
+.side{margin:0}
+.side h3{margin-bottom:.2rem}
+.side svg{display:block;width:100%;height:auto;margin:.4rem 0}
+.side ol{padding-left:1.2rem;margin:.4rem 0}.side li{margin:.3rem 0}
+.side .maths{text-align:center;font-weight:700}
+.side .note{font-size:.88rem;color:var(--mut);margin:.4rem 0 0}
+@media (min-width:1200px){body[data-stage="detective"] main{max-width:1480px}.withside{grid-template-columns:minmax(0,1fr) 350px}.side{position:sticky;top:76px}}
+.tag{display:inline-block;vertical-align:middle;font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:.15rem .55rem;border-radius:999px;margin-left:.3rem}
+.tag.given{background:#e6e9f2;color:#39415f}.tag.calc{background:#ffe3d6;color:#9a3412}.tag.you{background:#dff5ea;color:#0f5c41}
+.lead{font-size:1.05rem;margin:0 0 .6rem}
+table.given{border-collapse:collapse;margin:.4rem 0 .2rem;width:100%;max-width:44rem}
+table.given th,table.given td{border:1px solid var(--line);padding:.35rem .7rem;text-align:left}
+table.given th{background:#f4f6fb;font-weight:700}
+.step{display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:.8rem;padding:.9rem 0 .5rem;border-top:1px solid var(--line)}
+.sn{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.step.done .sn{background:var(--ok)}.step.shown .sn{background:var(--or)}
+.step h4{margin:.25rem 0 .1rem;font-size:1.08rem}
+.eqline{font-size:1.1rem;margin:.25rem 0;line-height:2.1}
+.ans{background:#fff1e9;border:1px solid #ffd2bd;border-radius:10px;padding:.1rem .6rem;font-weight:800;display:inline-block;line-height:1.8}
+.why{color:var(--mut);margin:.1rem 0 .3rem}
+.gauge{position:relative;height:18px;margin:2.4rem .5rem .3rem}
+.gbar{position:absolute;inset:0;border-radius:999px;background:linear-gradient(90deg,#f1c9b8,#1f4fd1)}
+.gends{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;color:var(--mut)}
+.gends span{max-width:48%}
+sup,sub{line-height:0}
+.fields{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:flex-end;margin:.8rem 0}
+.field{display:flex;flex-direction:column;gap:.3rem;font-weight:650;font-size:.92rem;color:var(--mut)}
+.field select{height:46px;min-height:46px;min-width:11rem;font-size:1rem;font-weight:600;padding:0 .7rem}
+.unitbox{display:flex;align-items:center;gap:.5rem;height:46px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 .7rem;color:var(--ink);font-size:1rem;font-weight:600}
+.unitbox input{width:4.5rem;border:0;outline:0;font:inherit;background:transparent;color:inherit;padding:0}
+.unitbox:focus-within{outline:2px solid var(--bl);outline-offset:2px}
+.fields .btn{height:46px}
+.acc{border:1.5px solid var(--line);border-radius:14px;margin:.5rem 0;background:#fff;overflow:hidden}
+.acc.open{border-color:var(--ink)}
+.acc-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;width:100%;min-height:56px;padding:.5rem .9rem;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.acc-head:hover:not(:disabled){background:#f6f8fc}
+.acc-head:disabled{cursor:default}
+.acc-head .ttl{font-weight:700;flex:1 1 14rem}
+.acc-head .sum{font-weight:700;color:var(--mut)}
+.acc-head .chev{font-size:1.1rem;transition:transform .2s}
+.acc.open .chev{transform:rotate(90deg)}
+.acc .sn{flex:0 0 auto}
+.acc.done .sn{background:var(--ok)}.acc.shown .sn{background:var(--or)}.acc.now .sn{background:var(--or)}
+.acc.now .sum{color:var(--or)}.acc.done .sum{color:var(--ok)}
+.acc.locked{opacity:.55}.acc.locked .sn{background:#8b93ad}.acc.locked .chev{visibility:hidden}
+.acc-body{padding:.1rem 1rem 1rem 3.9rem}
+.acc-body .nx{margin-top:.6rem}
+table.given{margin:.2rem 0 .8rem}
+.gmark{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.gmark b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:8px;padding:.1rem .5rem;font-size:.9rem;line-height:1.5}
+.gmark.l b{left:-6px;transform:none}.gmark.r b{left:auto;right:-6px;transform:none}
+.gauge{max-width:34rem}.gends{max-width:35rem}
+#exam3 .quiz.card{box-shadow:none;padding:0;margin:.4rem 0 0}
+@media (max-width:640px){.acc-body{padding-left:1rem}.field select{min-width:9rem}}
+.acc-body p{margin:.55rem 0;line-height:1.6}
+.acc-body .eqline{margin:.75rem 0;line-height:1.5}
+.acc-body .why{margin:.4rem 0 .6rem}
+.acc-body .fr{margin:.2em .15em}
+.acc-body .work{margin-top:.9rem}
+.acc-body .work>div{margin:.45rem 0}
+.acc-body .ans{line-height:1.5;padding:.25rem .7rem}
+.acc-body .fb{margin:.6rem 0 0}
+.explain{background:#eef3ff;border-radius:12px;padding:.3rem 1rem;margin:.6rem 0 .9rem}
+.explain .eqline{margin:.5rem 0}
+.acc-body .gauge{margin-top:2.6rem}
+canvas.cv.wide{aspect-ratio:2/1}
+canvas.cv.mid{aspect-ratio:16/7}
+.unitbox input[type=range]{width:9rem;accent-color:var(--or)}
+.unitbox output{min-width:3.6em;font-weight:700}
+nav.steps .grp{flex:0 0 auto;align-self:center;font-size:.75rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:0 .2rem 0 .5rem}
+nav.steps .grp:first-child{padding-left:0}
+.rig2{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.9rem 0}
+.counter{background:#0e1530;color:#c9d0e6;border-radius:14px;padding:.55rem 1rem;display:flex;flex-direction:column;min-width:11rem;font-size:.9rem}
+.counter .clab{font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+.counter b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:2.4rem;color:#7df9c1;text-align:right;line-height:1.1;font-variant-numeric:tabular-nums}
+.mys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin-top:.8rem}
+.mcard{border:1.5px solid var(--line);border-radius:14px;padding:.7rem .9rem}
+.mcard.right{border-color:var(--ok);background:#effaf4}
+.mcard .fb{margin:.2rem 0 0;min-height:0}
+.picks{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;margin:.4rem 0}
+.pick{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;font-weight:650}
+.pick input{width:20px;height:20px}
+table.sorter select{min-height:40px;font:inherit;font-size:.9rem;max-width:15rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
+select.good{border-color:var(--ok)!important;background:#dff5ea}select.nope{border-color:var(--bad)!important;background:#fde7e5}
+.nuc{display:inline-flex;align-items:center;font-size:2.1rem;font-weight:700;margin:0 .15rem;vertical-align:middle;line-height:1}
+.nuc.sm{font-size:1.15rem}
+.az{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.5em;line-height:1.15;margin-right:.08em}
+.az input{width:3.8rem;font:inherit;font-size:1.05rem;text-align:right;border:2px solid var(--ink);border-radius:8px;padding:.05rem .35rem;margin:.12rem 0;min-height:34px}
+.nuc select{font:inherit;font-size:1.5rem;min-height:52px;border:2px solid var(--ink);border-radius:10px;padding:0 .3rem;background:#fff}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;margin:1rem 0 .8rem}
+.eqrow .op{font-size:1.8rem;color:var(--mut)}
+.qbox{display:inline-grid;place-items:center;width:3.4rem;height:3.6rem;border:2px dashed var(--ink);border-radius:10px;font-size:1.8rem;font-weight:800}
+.bal{display:grid;gap:.3rem;font-size:1.05rem;margin:.2rem 0 .6rem}
+.bal .okk{color:var(--ok);font-weight:800}.bal .nok{color:var(--bad);font-weight:800}
+#tab2 th:nth-child(1),#tab2 td:nth-child(1),#tab2 th:nth-child(3),#tab2 td:nth-child(3){text-align:left}
+.nuc .az input{text-align:center;width:4rem;height:36px;margin:2px 0}
+.nuc .az input::placeholder{color:#8b93ad;font-weight:600}
+.nuc select{-webkit-appearance:none;appearance:none;height:78px;min-width:4.6rem;font-size:2rem;font-weight:800;text-align:center;text-align-last:center;padding:0 .5rem;margin-left:.2rem;cursor:pointer;background:#fff}
+.nuc select:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.ptlab{margin:.2rem 0 .35rem;font-size:.92rem;color:var(--mut);font-weight:600}
+.pt{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}
+.pt .el{display:flex;flex-direction:column;width:5.2rem;min-height:68px;border:2px solid var(--line);border-radius:10px;padding:.25rem .35rem;background:#fff;color:var(--ink);font:inherit;text-align:center}
+.pt button.el{cursor:pointer}.pt button.el:hover{border-color:var(--ink)}
+.pt .el .z{font-size:.75rem;font-weight:700;color:var(--mut);text-align:left;line-height:1.1}
+.pt .el .s{font-size:1.45rem;font-weight:800;line-height:1.15}
+.pt .el .n{font-size:.68rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .el.par{background:#eef1f9;border-color:#8b93ad}
+.pt .el.sel{border-color:var(--or);background:#fff1e9;box-shadow:0 0 0 2px var(--or2)}
+@media (max-width:640px){.pt .el{width:4.3rem}}
+.key8 .chip{min-width:0}
+.sw{display:inline-block;width:.95rem;height:.95rem;border-radius:4px;vertical-align:-2px;margin-right:.35rem;position:relative}
+.sw-x::after{content:'×';position:absolute;inset:0;font:800 .8rem/0.95rem sans-serif;color:#3b3f4a;text-align:center;font-style:normal}
+.speed{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--mut)}
+.speed .seg button{padding:.2rem .6rem;min-height:32px;font-size:.85rem}
+.caps{margin:.6rem 0 1rem;padding-left:1.6rem;font-size:1.05rem}
+.caps li{margin:.3rem 0;color:#8b93ad}
+.caps li.done{color:var(--mut)}
+.caps li.on{color:var(--ink);font-weight:700}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin:1rem 0}
+.uses .card{margin:0}
+.use svg,.jobrow svg{width:100%;max-width:220px;height:auto;display:block;margin:0 0 .4rem}
+.use p{margin:.3rem 0 0;color:var(--mut)}
+.jobrow{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.jobrow svg{width:170px;flex:0 0 auto}
+.jobrow p{flex:1 1 18rem;font-size:1.08rem;margin:0}
+table.cand select{min-height:40px;font:inherit;font-size:.9rem;max-width:22rem;border:2px solid var(--ink);border-radius:8px;padding:.2rem .4rem}
+table.cand td,table.cand th{vertical-align:middle}
+@media (max-width:640px){.speed{font-size:0}.speed .seg button{padding:.15rem .45rem}}
+footer{max-width:1100px;margin:0 auto;padding:0 1rem 2rem;color:var(--mut);font-size:.9rem}
+@media (max-width:640px){canvas.cv{aspect-ratio:1/1}canvas.cv.short{aspect-ratio:16/9}header.top h1{font-size:1rem}}
+.cvwrap{overflow-x:auto;border-radius:18px;padding-bottom:6px;margin-top:.6rem}
+.swipe{display:none;font-size:.85rem;color:var(--mut);margin:.2rem 0 0}
+@media (max-width:760px){.cvwrap canvas.cv{min-width:760px;touch-action:pan-x pan-y;aspect-ratio:16/7}.cvwrap canvas.cv.wide{aspect-ratio:2/1}.cvwrap canvas.cv.short{aspect-ratio:16/5}.swipe{display:block}}
+.cv.cb{aspect-ratio:16/9}
+@media (max-width:760px){.cvwrap canvas.cv.cb{aspect-ratio:16/9}}
+.info{min-height:7.5rem}
+.info h3{color:var(--ink)}
+.caps{margin:.8rem 0 .6rem;padding-left:1.6rem;font-size:1.05rem}
+.caps li{margin:.3rem 0;color:#8b93ad}
+.caps li.done{color:var(--mut)}
+.caps li.on{color:var(--ink);font-weight:700}
+.apps{gap:.5rem}
+.app{font:inherit;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:.35rem .8rem;cursor:pointer;min-height:48px;line-height:1.15;text-align:left}
+.app span{display:block;font-size:.85rem;color:var(--mut);font-weight:600}
+.app[aria-pressed="true"]{background:#fff3c4;border-color:#c99a10}
+.app[aria-pressed="true"]::before{content:"● ";color:#13795b}
+.btn.fault{border-color:#c62839;color:#c62839}
+.btn.fault[aria-pressed="true"]{background:#c62839;color:#fff}
+table.cmp{width:100%;margin-top:.5rem}
+table.cmp td{vertical-align:top}
+ol.done3{margin:.2rem 0 .8rem;padding-left:1.6rem;font-weight:700;color:var(--ok, #13795b)}
+ol.done3 li{margin:.25rem 0}
+#left3{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
+.twod{display:flex;flex-wrap:wrap;gap:2rem}
+.twod figure{margin:0;text-align:center}
+.twod figcaption{font-size:.95rem;color:var(--mut)}
+.pq{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center}
+.pq .pic svg{display:block;max-width:100%;height:auto}
+.pq>div:last-child{flex:1 1 18rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="boo" viewBox="0 0 240 240">
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#ff7a45" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(-22)"/>
+<path d="M-108 0 A108 30 0 0 1 108 0" fill="none" stroke="#2f6bff" stroke-width="8" opacity=".55" transform="translate(120 128) rotate(22)"/>
+<path d="M60 120 C60 62 92 36 120 36 C148 36 180 62 180 120 L180 196 Q170 212 160 196 Q150 180 140 196 Q130 212 120 196 Q110 180 100 196 Q90 212 80 196 Q70 180 60 196 Z" fill="#fff" stroke="#1b2340" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="102" cy="104" rx="10" ry="13" fill="#1b2340"/><ellipse cx="138" cy="104" rx="10" ry="13" fill="#1b2340"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#ff7a45" stroke-width="8" transform="translate(120 128) rotate(-22)"/>
+<path d="M108 0 A108 30 0 0 1 -108 0" fill="none" stroke="#2f6bff" stroke-width="8" transform="translate(120 128) rotate(22)"/>
+<circle cx="20" cy="168" r="14" fill="#ff7a45" stroke="#1b2340" stroke-width="5"/><circle cx="220" cy="168" r="14" fill="#2f6bff" stroke="#1b2340" stroke-width="5"/>
+</symbol>
+</svg>
+
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Simboo home"><svg class="boo" aria-hidden="true"><use href="#boo"/></svg><span>Sim<b>boo</b></span></a>
+  <h1>Circuit Breaker Lab</h1>
+  <div class="speed">Speed <div class="seg" id="speed" role="group" aria-label="Animation speed"><button data-l="1" aria-pressed="true">1×</button><button data-l="0.5" aria-pressed="false">½×</button></div></div>
+  <span class="stars" id="starCount" aria-live="polite"></span>
+</header>
+<nav class="steps" id="nav" aria-label="Steps"></nav>
+
+<main>
+
+<!-- 1 -->
+<section class="stage" id="st-parts" hidden>
+  <h2>The parts of a circuit breaker</h2>
+  <p class="idea">A circuit breaker is a safety device. It <b>switches the circuit off if the current gets too big</b>, for example when there is a fault. It is fitted in the <b>live wire</b>. <b>Click any part</b> to find out what it does.</p>
+  <div class="row">
+    <div class="seg" id="mode1" role="group" aria-label="Mode"><button data-l="explore" aria-pressed="true">Explore the parts</button><button data-l="find" aria-pressed="false">Find the part</button></div>
+    <label class="ck"><input type="checkbox" id="lab1" checked> Show labels</label>
+  </div>
+  <canvas class="cv cb" id="cv1" aria-label="A circuit breaker: a live wire goes in through a pivoted contact arm and a pair of contacts, then through the coil of an electromagnet and out to the house. A spring pulls the contact arm up, an iron catch holds it down, and a reset button sits above it."></canvas>
+  <div class="card info" id="info1" aria-live="polite"></div>
+  <p class="spec">IGCSE Physics: the use of fuses and circuit breakers to protect circuits.</p>
+</section>
+
+<!-- 2 -->
+<section class="stage" id="st-trip" hidden>
+  <h2>Make it trip</h2>
+  <p class="idea">Switch on appliances to increase the current, or cause a fault. This circuit breaker is rated at <b>20 A</b>: if the current goes above 20 A, it trips. Then fix the problem and press <b>Reset</b>.</p>
+  <div class="row apps" id="apps2" role="group" aria-label="Appliances"></div>
+  <div class="row">
+    <button class="btn fault" id="fault2" aria-pressed="false">⚡ Cause a fault</button>
+    <button class="btn primary" id="reset2">Press reset</button>
+    <label class="ck"><input type="checkbox" id="slow2"> Slow motion</label>
+    <label class="ck"><input type="checkbox" id="lab2" checked> Show labels</label>
+  </div>
+  <canvas class="cv cb" id="cv2" aria-label="The circuit breaker working, with a current meter and an electromagnet strength meter."></canvas>
+  <ol class="caps" id="cap2"></ol>
+  <p class="fb" id="fb2" role="status"></p>
+  <div class="card">
+    <h3>Circuit breaker or fuse?</h3>
+    <table class="given cmp">
+      <tr><th></th><th>Fuse</th><th>Circuit breaker</th></tr>
+      <tr><th>How it works</th><td>A thin wire heats up and <b>melts</b> if the current is too big</td><td>An <b>electromagnet</b> pulls an iron catch and the contacts spring apart</td></tr>
+      <tr><th>Afterwards</th><td>Must be <b>replaced</b> with a new fuse</td><td>Can be <b>reset</b> with a button or switch</td></tr>
+      <tr><th>Speed</th><td>Slower: the wire has to heat up first</td><td><b>Faster</b>: it trips almost instantly</td></tr>
+      <tr><th>Where</th><td colspan="2" style="text-align:center">Both go in the <b>live wire</b>, so the appliance is cut off from the high voltage when they break the circuit.</td></tr>
+    </table>
+  </div>
+  <p class="spec">IGCSE Physics: the use of fuses and circuit breakers to protect circuits.</p>
+</section>
+
+<!-- 3 -->
+<section class="stage" id="st-test" hidden>
+  <h2>Test yourself</h2>
+  <p class="idea">Put the steps in order, then try the quick questions.</p>
+  <div class="card" id="order3"></div>
+  <div class="card" id="mcq3"></div>
+  <p class="spec">IGCSE Physics: the use of fuses and circuit breakers to protect circuits.</p>
+</section>
+
+</main>
+<footer>Simboo · by Faraday Resources. Progress stars are saved on this device only. <button class="btn" id="resetAll" style="min-height:32px;padding:.1rem .6rem;font-weight:600">Reset stars</button></footer>
+
+<script>
+(() => {
+'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const near = (v, t, tol = 0.02) => Math.abs(v - t) <= Math.abs(t) * tol;
+const C = { ink: '#1b2340', orange: '#ff7a45', blue: '#2f6bff', screen: '#0e1530', trace: '#7df9c1' };
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+
+function sup(n) { return `<sup>${n < 0 ? '−' + (-n) : n}</sup>`; }
+function sf(x, n = 3) {               // standard form as HTML
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return `${ms} × 10${sup(e)}`;
+}
+function fx(x, n = 3) {               // n significant figures, plain decimal
+  if (!isFinite(x)) return '–';
+  if (x === 0) return '0';
+  const r = Number(x.toPrecision(n));
+  const e = Math.floor(Math.log10(Math.abs(r)));
+  return r.toFixed(Math.max(0, n - 1 - e)).replace('-', '−');
+}
+function frac(a, b) { return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
+function pct(f) {
+  const p = f * 100;
+  if (p <= 0) return '0';
+  if (p >= 100) return '100';
+  if (p < 0.01) return 'less than 0.01';
+  if (p < 1) return fx(p, 2);
+  if (p > 99) return p.toFixed(2);
+  return p.toFixed(1);
+}
+function parseNum(str) {
+  let s = String(str).trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '').replace(/[−–]/g, '-').replace(/%$/, '');
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻';
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(ch => { const i = SUP.indexOf(ch); return i === 10 ? '-' : i; }).join(''));
+  s = s.replace(/^10\^\(?(-?\d+)\)?$/, '1e$1');
+  s = s.replace(/[×x*]10\^?\(?(-?\d+)\)?/, 'e$1');
+  if (s === '') return NaN;
+  return Number(s);
+}
+
+/* ---------- progress ---------- */
+const KEY = 'simboo-breaker-v1';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prog = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+function star(id) { if (!prog[id]) { prog[id] = 1; save(); paintNav(); } }
+
+/* ---------- canvas helpers ---------- */
+function prep(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function rr(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function txt(ctx, s, x, y, o = {}) {
+  ctx.font = `${o.w || 600} ${o.size || 13}px ${FONT}`;
+  ctx.fillStyle = o.col || C.ink; ctx.textAlign = o.al || 'left'; ctx.textBaseline = o.bl || 'alphabetic';
+  ctx.fillText(s, x, y);
+}
+function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function packet(ctx, x, y, size, amp, col, vertical) {     // a short pulse of ultrasound
+  if (amp <= 0) return;
+  const a = Math.min(1, 0.2 + 0.8 * Math.sqrt(amp)), s = 0.35 + 0.65 * Math.sqrt(amp);
+  ctx.fillStyle = col;
+  for (let k = -3; k <= 3; k++) {
+    const g = Math.exp(-(k * k) / 3.2), L = size * s * (0.55 + 0.45 * g);
+    ctx.globalAlpha = a * g;
+    if (vertical) ctx.fillRect(x - L / 2, y + k * 5 - 1.5, L, 3); else ctx.fillRect(x + k * 5 - 1.5, y - L / 2, 3, L);
+  }
+  ctx.globalAlpha = 1;
+}
+function probeH(ctx, x, y, hh, glow) {                     // probe pointing right, face at x
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 50, y); ctx.bezierCurveTo(x - 78, y, x - 62, y + hh * 0.9, x - 110, y + hh * 0.95); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 52, y - hh * 0.36, 44, hh * 0.72, 10); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 10, y - hh / 2, 10, hh, 3); ctx.fill();
+}
+function probeV(ctx, x, y, len, glow) {                    // probe pointing down, face at y
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - len + 4); ctx.bezierCurveTo(x, y - len - 14, x + 30, y - len - 4, x + 44, y - len - 22); ctx.stroke();
+  ctx.fillStyle = C.ink; rr(ctx, x - 22, y - len, 44, len - 8, 9); ctx.fill();
+  ctx.fillStyle = glow || C.orange; rr(ctx, x - 30, y - 10, 60, 10, 3); ctx.fill();
+}
+function drag(cv, fn) {
+  let on = false;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    if (fn(pos(e), 'down') !== false) { on = true; try { cv.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
+  });
+  cv.addEventListener('pointermove', e => { if (on) fn(pos(e), 'move'); });
+  const up = () => { on = false; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+
+/* ---------- quiz component ---------- */
+function quizHTML(newLabel = 'New question', title = 'Challenge') {
+  return `<div class="card quiz"><h3>${title}</h3>
+  <p class="q-text">Press “${newLabel}” to get a challenge.</p>
+  <div class="row"><label class="q-lab"><span class="q-pre"></span><input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer"><span class="q-unit"></span></label>
+  <button class="btn primary q-check">Check</button><button class="btn q-hint">Hint</button><button class="btn q-new">${newLabel}</button></div>
+  <p class="fb" role="status"></p><ol class="q-hints"></ol><div class="maths q-sol" hidden></div></div>`;
+}
+function diag(v, q) {
+  if (q.wrong) for (const [test, msg] of q.wrong) if (test(v)) return msg;
+  if (near(-v, q.answer)) return 'Check the sign.';
+  const r = v / q.answer;
+  if (r > 0) { const l = Math.log10(r); if (Math.round(l) !== 0 && Math.abs(l - Math.round(l)) < 0.012) return 'The digits look right but the size is out by a power of ten. Check your unit conversions.'; }
+  return 'Not quite. Check your working, or take a hint.';
+}
+function Quiz(root, o) {
+  const e = { text: $('.q-text', root), inp: $('input', root), pre: $('.q-pre', root), unit: $('.q-unit', root), fb: $('.fb', root),
+    hints: $('.q-hints', root), sol: $('.q-sol', root), hint: $('.q-hint', root), check: $('.q-check', root), nw: $('.q-new', root) };
+  let q = null, shown = 0, over = true;
+  const say = (m, c) => { e.fb.innerHTML = m; e.fb.className = 'fb ' + (c || ''); };
+  const lock = b => { e.inp.disabled = b; e.check.disabled = b; e.hint.disabled = b; };
+  lock(true);
+  function set(nq) {
+    q = nq; shown = 0; over = false;
+    e.text.innerHTML = q.html; e.pre.innerHTML = q.pre || ''; e.unit.innerHTML = q.unit || '';
+    e.inp.value = ''; lock(false); say(''); e.hints.innerHTML = ''; e.sol.hidden = true; e.hint.textContent = 'Hint';
+  }
+  function finish(ok) { over = true; lock(true); e.sol.innerHTML = q.solution; e.sol.hidden = false; if (o.onDone) o.onDone(q, ok); }
+  function check() {
+    if (over) return;
+    const v = parseNum(e.inp.value);
+    if (!isFinite(v)) { say('Type your answer as a number first.', 'bad'); return; }
+    if (Math.abs(v - q.answer) <= Math.abs(q.answer) * (q.tol || 0.02) + (q.abs || 0)) { say(pick(['Correct!', 'Spot on.', 'Yes, that is right.']), 'ok'); finish(true); }
+    else say(diag(v, q), 'bad');
+  }
+  function hint() {
+    if (over) return;
+    if (shown < q.hints.length) {
+      const li = document.createElement('li'); li.innerHTML = q.hints[shown++]; e.hints.appendChild(li);
+      if (shown === q.hints.length) e.hint.textContent = 'Show worked answer';
+    } else { say('Here is the worked answer. Try a new one straight away while it is fresh.'); finish(false); }
+  }
+  e.check.onclick = check; e.hint.onclick = hint; e.nw.onclick = () => set(o.make());
+  e.inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') check(); });
+  this.next = () => set(o.make());
+}
+function MCQ(root, qs, onAll) {
+  let i = 0;
+  function render() {
+    const q = qs[i];
+    root.innerHTML = `<h3>Quick check ${i + 1} of ${qs.length}</h3><p class="q-text">${q.q}</p><div class="opts">${q.opts.map((t, k) => `<button class="btn" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" role="status"></p>`;
+    const fb = $('.fb', root);
+    $$('.opts .btn', root).forEach(b => b.onclick = () => {
+      if (+b.dataset.k === q.a) {
+        b.classList.add('good'); fb.className = 'fb ok'; fb.innerHTML = 'Correct. ' + q.why;
+        $$('.opts .btn', root).forEach(x => x.disabled = true);
+        if (i === qs.length - 1 && onAll) onAll();
+        const nx = document.createElement('button'); nx.className = 'btn'; nx.textContent = i < qs.length - 1 ? 'Next question' : 'Start again';
+        nx.onclick = () => { i = (i + 1) % qs.length; render(); }; root.appendChild(nx);
+      } else { b.classList.add('nope'); b.disabled = true; fb.className = 'fb bad'; fb.textContent = 'Not that one. Have another go.'; }
+    });
+  }
+  render();
+}
+function seg(root, fn) {
+  $$('button', root).forEach(b => b.onclick = () => { $$('button', root).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.l); });
+}
+
+
+const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const supU = n => String(n).replace('-', '⁻').replace(/\d/g, d => SUPD[d]);
+function sfU(x, n = 3) {              // standard form for canvas text
+  if (!isFinite(x) || x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let ms = (x / 10 ** e).toFixed(n - 1);
+  if (Math.abs(Number(ms)) >= 10) { e++; ms = (x / 10 ** e).toFixed(n - 1); }
+  return e === 0 ? ms : `${ms} × 10${supU(e)}`;
+}
+const sf2 = x => Number(x.toPrecision(2));
+function niceStep(v) { const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+/* ---------- reusable: worked example / your turn steps ---------- */
+function StepFlow(root, o) {
+  let mode = 'show', st = {}, msgs = {}, open = null;
+  const self = this;
+  function render(focus) {
+    const tryM = mode === 'try', ss = o.steps();
+    const keys = ss.map(s => s.k), todo = ss.find(s => !st[s.k]);
+    if (open === null) open = keys[0];
+    const lead = tryM
+      ? `<p class="lead"><span class="tag you" style="margin:0 .4rem 0 0">YOUR TURN</span>Work through one step at a time. Type your answer and press <b>Check</b>.</p>`
+      : `<p class="lead"><span class="tag calc" style="margin:0 .4rem 0 0">WORKED EXAMPLE</span>Tap a step to see how it is worked out. Change the values and every number updates.</p>`;
+    root.innerHTML = lead + o.given() + ss.map((s, i) => {
+      const state = !tryM ? 'calc' : st[s.k] || (todo && todo.k === s.k ? 'now' : 'locked');
+      const isOpen = open === s.k && state !== 'locked';
+      const sum = state === 'now' ? 'Your go' : state === 'locked' ? `Finish step ${i} first` : s.sum;
+      const last = i === ss.length - 1;
+      return `<div class="acc ${state}${isOpen ? ' open' : ''}" data-k="${s.k}">
+        <button class="acc-head" aria-expanded="${isOpen}" ${state === 'locked' ? 'disabled' : ''}><span class="sn">${state === 'done' ? '✓' : i + 1}</span><span class="ttl">${s.t}</span><span class="sum">${sum}</span><span class="chev" aria-hidden="true">▸</span></button>
+        <div class="acc-body" ${isOpen ? '' : 'hidden'}>${s.intro || ''}<p class="eqline">${s.eq}</p>${s.note ? `<p class="why">${s.note}</p>` : ''}
+          ${state === 'now' ? `<div class="row tryrow"><label class="q-lab"><span>${s.pre}</span> <input type="text" autocomplete="off" spellcheck="false" aria-label="Your answer for step ${i + 1}"> <span>${s.unit}</span></label>
+            <button class="btn primary ck">Check</button><button class="btn sh">Show me</button></div><p class="fb" role="status"></p>`
+          : `${msgs[s.k] ? `<p class="fb ${st[s.k] === 'done' ? 'ok' : ''}">${msgs[s.k]}</p>` : ''}<div class="eqline work">${s.work.split('<br>').map(x => `<div>${x}</div>`).join('')}</div>${tryM && !last ? '<button class="btn primary nx">Next step</button>' : ''}`}
+        </div></div>`;
+    }).join('') + (tryM ? '<p class="fb" id="' + o.id + 'prog" role="status"></p>' : '');
+    $$('.acc', root).forEach(el => {
+      const k = el.dataset.k, s = ss.find(x => x.k === k);
+      $('.acc-head', el).onclick = () => { open = open === k ? '' : k; render(); };
+      const nx = $('.nx', el);
+      if (nx) nx.onclick = () => { const n = ss.find(x => !st[x.k]); open = n ? n.k : keys[keys.indexOf(k) + 1]; render(true); };
+      const inp = $('input', el); if (!inp) return;
+      const fb = $('.fb', el);
+      const finish = (how, msg) => { st[k] = how; msgs[k] = msg; open = k; render(); if (o.onChange) o.onChange(); const b = $(`.acc[data-k="${k}"] .nx`, root); if (b) b.focus(); };
+      const check = () => {
+        const x = parseNum(inp.value);
+        if (!isFinite(x)) { fb.className = 'fb bad'; fb.textContent = 'Type your answer as a number first.'; return; }
+        if (s.ok(x)) finish('done', pick(['Correct!', 'Spot on.', 'Yes, that is right.']));
+        else { fb.className = 'fb bad'; fb.innerHTML = (s.bad && s.bad(x)) || 'Not quite. Check your working, or press Show me.'; }
+      };
+      $('.ck', el).onclick = check;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+      $('.sh', el).onclick = () => finish('shown', 'Here is the working for this step. Use it to help with the next one.');
+      if (focus && open === k) inp.focus();
+    });
+    const p = $('#' + o.id + 'prog');
+    if (p) {
+      const done = keys.filter(k => st[k] === 'done').length, seen = keys.filter(k => st[k]).length, n = keys.length;
+      if (seen === n) { p.className = 'fb ok'; p.textContent = done === n ? `All ${n} steps correct! Press Random values to try another.` : `Finished: ${done} of ${n} steps correct on your own. Press Random values and try again.`; if (done === n && o.onAll) o.onAll(); }
+      else { p.className = 'fb'; p.textContent = seen ? `${done} of ${n} steps correct so far.` : ''; }
+    }
+  }
+  self.reset = () => { st = {}; msgs = {}; open = null; render(); };
+  self.setMode = m => { mode = m; self.reset(); };
+  self.known = k => mode === 'show' || !!st[k];
+}
+
+/* ---------- graph helper ---------- */
+function axes(ctx, g, o) {   // g = {x0,x1,y0,y1}, o = {xMax,yMax,xStep,yStep,xLab,yLab,yFmt}
+  const X = v => g.x0 + v / o.xMax * (g.x1 - g.x0), Y = v => g.y1 - v / o.yMax * (g.y1 - g.y0);
+  ctx.lineWidth = 1;
+  for (let v = 0; v <= o.yMax + 1e-9; v += o.yStep) { ctx.strokeStyle = v ? '#e3e7f1' : '#1b2340'; line(ctx, g.x0, Y(v), g.x1, Y(v)); txt(ctx, o.yFmt ? o.yFmt(v) : String(+v.toFixed(3)), g.x0 - 6, Y(v) + 4, { al: 'right', size: 12, w: 500, col: '#4a5272' }); }
+  for (let v = 0; v <= o.xMax + 1e-9; v += o.xStep) { ctx.strokeStyle = v ? '#e3e7f1' : '#1b2340'; line(ctx, X(v), g.y0, X(v), g.y1); txt(ctx, String(+v.toFixed(3)), X(v), g.y1 + 16, { al: 'center', size: 12, w: 500, col: '#4a5272' }); }
+  txt(ctx, o.xLab, (g.x0 + g.x1) / 2, g.y1 + 34, { al: 'center', size: 13, w: 600, col: '#1b2340' });
+  ctx.save(); ctx.translate(g.x0 - 44, (g.y0 + g.y1) / 2); ctx.rotate(-Math.PI / 2); txt(ctx, o.yLab, 0, 0, { al: 'center', size: 13, w: 600, col: '#1b2340' }); ctx.restore();
+  return { X, Y };
+}
+function pill(ctx, s, x, y, xmin, xmax, col = C.ink) {
+  ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(s).width + 16, bx = clamp(x - tw / 2, xmin, xmax - tw);
+  ctx.fillStyle = col; rr(ctx, bx, y - 17, tw, 23, 7); ctx.fill(); txt(ctx, s, bx + tw / 2, y, { al: 'center', col: '#fff', w: 800 });
+}
+
+/* ---------- the circuit breaker drawing ---------- */
+const DW = 1000, DH = 560;
+const P = { x: 200, y: 400 }, AMAX = 0.22, ARM_END = 548, CON_X = 470;      // contact-arm pivot, max opening angle
+const Q = { x: 565, y: 150 }, CL = 243, PHIREL = 0.115, PHIMAX = 0.17;      // iron catch pivot and length
+const ROD_X = 400, ROD_REST = 330, ROD_PRESS = 394, ROD_LEN = 300;
+const RATING = 20;
+const STEEL = '#8a94a6';
+function fit(ctx, w, h) { const s = Math.min(w / DW, h / DH); ctx.save(); ctx.translate((w - DW * s) / 2, (h - DH * s) / 2); ctx.scale(s, s); return s; }
+function toDesign(cv, p) { const w = cv.clientWidth, h = cv.clientHeight, s = Math.min(w / DW, h / DH); return { x: (p.x - (w - DW * s) / 2) / s, y: (p.y - (h - DH * s) / 2) / s }; }
+const armPt = (a, d, off = 0) => ({ x: P.x + d * Math.cos(a) + off * Math.sin(a), y: P.y - d * Math.sin(a) + off * Math.cos(a) });
+const rotQ = (phi, x, y) => { const dx = x - Q.x, dy = y - Q.y, c = Math.cos(-phi), s = Math.sin(-phi); return { x: Q.x + dx * c - dy * s, y: Q.y + dx * s + dy * c }; };
+function tag(ctx, s, x, y, o = {}) {
+  const size = o.size || 15, al = o.al || 'left', pad = 8;
+  ctx.font = `${o.w || 800} ${size}px ${FONT}`;
+  const tw = ctx.measureText(s).width, bx = al === 'center' ? x - tw / 2 - pad : al === 'right' ? x - tw - pad : x - pad;
+  ctx.fillStyle = o.bg || 'rgba(255,255,255,.96)'; rr(ctx, bx, y - size - 4, tw + 2 * pad, size + 12, 8); ctx.fill();
+  ctx.strokeStyle = o.border || '#d5dbea'; ctx.lineWidth = 1.5; ctx.stroke();
+  txt(ctx, s, x, y, { al, w: o.w || 800, size, col: o.col });
+  return { x: bx, w: tw + 2 * pad };
+}
+function spring(ctx, x1, y1, x2, y2, n, r) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, vx = -uy, vy = ux, m = n * 18, end = 6;
+  const path = () => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + ux * end, y1 + uy * end);
+    for (let k = 0; k <= m; k++) { const s = k / m, a = end + s * (L - 2 * end), o = r * Math.sin(TAU * n * s); ctx.lineTo(x1 + ux * a + vx * o, y1 + uy * a + vy * o); }
+    ctx.lineTo(x2, y2); };
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  path(); ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 4.5; ctx.stroke();
+  path(); ctx.strokeStyle = '#d4d9e2'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+function bolt(ctx, x, y, r = 8) { ctx.fillStyle = '#e5e7eb'; ctx.strokeStyle = '#374151'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#374151'; ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fill(); }
+function wire(ctx, pts, live) {
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const [c, wd] of [['#1f2937', 8], [live ? '#e0703a' : '#9a6a4c', 3.5]]) { ctx.strokeStyle = c; ctx.lineWidth = wd; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+  ctx.lineCap = 'butt';
+}
+const COIL = (() => { const pts = [], x0 = 630, x1 = 724, n = 8; for (let k = 0; k <= n * 20; k++) { const s = k / (n * 20); pts.push([x0 + (x1 - x0) * s, 375 + 36 * Math.cos(TAU * n * s)]); } return pts; })();
+const PATH = (() => {   // the route the current takes, for the moving dots
+  const raw = [[16, 400], [P.x, 400], [CON_X, 400], [CON_X, 448], [630, 448], [630, 411], ...COIL, [724, 339], [790, 339], [842, 339], [842, 290]];
+  const segs = []; let tot = 0;
+  for (let i = 1; i < raw.length; i++) { const L = Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]); segs.push({ a: raw[i - 1], b: raw[i], L, s: tot }); tot += L; }
+  return { segs, tot };
+})();
+function pathAt(d) { for (const g of PATH.segs) if (d <= g.s + g.L) { const f = (d - g.s) / g.L; return [g.a[0] + (g.b[0] - g.a[0]) * f, g.a[1] + (g.b[1] - g.a[1]) * f]; } return PATH.segs[PATH.segs.length - 1].b; }
+
+/* st: { alpha, phi, btn, I, t, spark, hi, labels, panel } */
+function drawBreaker(ctx, w, h, st) {
+  fit(ctx, w, h);
+  const live = st.I > 0.01, a = st.alpha, phi = st.phi;
+  // case
+  ctx.fillStyle = '#fffdf6'; rr(ctx, 120, 110, 640, 380, 14); ctx.fill();
+  ctx.strokeStyle = '#e8b81e'; ctx.lineWidth = 22; rr(ctx, 120, 110, 640, 380, 14); ctx.stroke();
+  ctx.strokeStyle = '#c99a10'; ctx.lineWidth = 2; rr(ctx, 109, 99, 662, 402, 20); ctx.stroke(); rr(ctx, 131, 121, 618, 358, 6); ctx.stroke();
+  txt(ctx, `${RATING} A`, 735, 474, { al: 'right', w: 800, size: 16, col: '#a07a08' });
+  // wires (drawn first, behind the parts)
+  wire(ctx, [[16, 400], [P.x, 400]], live);
+  wire(ctx, [[CON_X, 426], [CON_X, 448], [630, 448], [630, 411]], live);
+  wire(ctx, [[724, 339], [842, 339], [842, 290]], live);
+  // electromagnet: iron core and copper coil
+  ctx.fillStyle = '#9ca3af'; ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 2; rr(ctx, 615, 352, 124, 46, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6b7280'; rr(ctx, 734, 340, 14, 70, 3); ctx.fill();
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 8; k++) {
+    const x = 630 + k * 94 / 7.4;
+    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(x, 375, 5, 36, 0, -Math.PI / 2, Math.PI / 2, true); ctx.stroke();
+    ctx.strokeStyle = st.I > 0.01 ? '#ffb347' : '#e0703a'; ctx.lineWidth = 4; ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  // magnetic field, stronger with more current
+  const str = clamp(st.I / RATING, 0, 2.5);
+  if (str > 0.02) {
+    ctx.save(); ctx.globalAlpha = clamp(0.35 + 0.35 * str, 0, 1); ctx.strokeStyle = '#7b3fe4'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 4]); ctx.lineDashOffset = -st.t * 30;
+    const nL = Math.min(4, 1 + Math.round(str * 1.5));
+    for (let k = 0; k < nL; k++) { const e = 14 + k * 11; ctx.beginPath(); ctx.ellipse(615, 375, e, 18 + k * 8, 0, Math.PI / 2, Math.PI * 1.5); ctx.stroke(); }
+    ctx.restore();
+  }
+  // contact arm (pivoted at the left, closed when horizontal)
+  const e1 = armPt(a, ARM_END - P.x);
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#374151'; ctx.lineWidth = 15; line(ctx, P.x, P.y, e1.x, e1.y);
+  ctx.strokeStyle = '#c4cad4'; ctx.lineWidth = 10; line(ctx, P.x, P.y, e1.x, e1.y); ctx.lineCap = 'butt';
+  // moving contact on the arm, fixed contact below
+  const mc = armPt(a, CON_X - P.x, 9);
+  ctx.save(); ctx.translate(mc.x, mc.y); ctx.rotate(-a); ctx.fillStyle = '#e7c66b'; ctx.strokeStyle = '#7a5a12'; ctx.lineWidth = 2; rr(ctx, -16, -3, 32, 10, 3); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#6b7280'; rr(ctx, CON_X - 4, 420, 8, 26, 2); ctx.fill();
+  ctx.fillStyle = '#e7c66b'; ctx.strokeStyle = '#7a5a12'; ctx.lineWidth = 2; rr(ctx, CON_X - 16, 414, 32, 10, 3); ctx.fill(); ctx.stroke();
+  if (st.spark > 0) { ctx.save(); ctx.globalAlpha = clamp(st.spark * 4, 0, 1); ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#ff7a45'; ctx.lineWidth = 2;
+    const sy = (mc.y + 6 + 414) / 2; ctx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 7 : 18, an = k / 10 * TAU; ctx[k ? 'lineTo' : 'moveTo'](CON_X + r * Math.cos(an), sy + r * Math.sin(an)); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  bolt(ctx, P.x, P.y, 9);
+  // opening spring: from the case top to the arm, pulling it up
+  const sp = armPt(a, 100, -7);
+  ctx.fillStyle = '#6b7280'; rr(ctx, 288, 121, 24, 8, 2); ctx.fill();
+  spring(ctx, 300, 128, sp.x, sp.y, 13, 9);
+  // reset button
+  const rb = ROD_REST + (ROD_PRESS - ROD_REST) * st.btn, rt = rb - ROD_LEN;
+  spring(ctx, ROD_X, rt + 18, ROD_X, 99, 4, 13);
+  ctx.fillStyle = '#4b5563'; rr(ctx, ROD_X - 12, 96, 24, 28, 3); ctx.fill();
+  ctx.fillStyle = '#3d9ae0'; ctx.strokeStyle = '#1e5f96'; ctx.lineWidth = 2; rr(ctx, ROD_X - 6, rt + 10, 12, ROD_LEN - 10, 4); ctx.fill(); ctx.stroke();
+  rr(ctx, ROD_X - 34, rt, 68, 18, 6); ctx.fill(); ctx.stroke();
+  // iron catch with its spring
+  const cs = rotQ(phi, Q.x - 8, Q.y + 85);
+  ctx.fillStyle = '#6b7280'; rr(ctx, 462, 121, 10, 126, 2); ctx.fill();
+  spring(ctx, 472, 238, cs.x, cs.y, 6, 7);
+  ctx.save(); ctx.translate(Q.x, Q.y); ctx.rotate(-phi);
+  const ig = ctx.createLinearGradient(-10, 0, 10, 0); ig.addColorStop(0, '#4b5563'); ig.addColorStop(0.5, '#7b8494'); ig.addColorStop(1, '#4b5563');
+  ctx.fillStyle = ig; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(9, -6); ctx.lineTo(9, CL); ctx.lineTo(-44, CL); ctx.lineTo(-44, CL - 14); ctx.lineTo(-9, CL - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  bolt(ctx, Q.x, Q.y, 7);
+  if (st.pull) { const pp = rotQ(phi, Q.x + 12, Q.y + CL - 60); ctx.strokeStyle = '#7b3fe4'; ctx.fillStyle = '#7b3fe4'; ctx.lineWidth = 5; line(ctx, pp.x, pp.y, pp.x + 30, pp.y); ctx.beginPath(); ctx.moveTo(pp.x + 44, pp.y); ctx.lineTo(pp.x + 28, pp.y - 10); ctx.lineTo(pp.x + 28, pp.y + 10); ctx.fill(); tag(ctx, 'pulled →', pp.x - 26, pp.y + 6, { al: 'right', size: 13, col: '#6b2fa8', border: '#d9c8fb' }); }
+  // moving charges
+  if (live) {
+    const sp2 = 40 + 14 * Math.min(st.I, 40), gap = 32;
+    for (let d = (st.t * sp2) % gap; d < PATH.tot; d += gap) { const [x, y] = pathAt(d); if (x > 626 && x < 728 && y < 446) continue; ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, TAU); ctx.fill(); ctx.stroke(); }
+  }
+  // house panel
+  ctx.fillStyle = '#f4f6fb'; ctx.strokeStyle = '#c7cfe3'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(800, 250); ctx.lineTo(895, 196); ctx.lineTo(990, 250); ctx.lineTo(990, 500); ctx.lineTo(800, 500); ctx.closePath(); ctx.fill(); ctx.stroke();
+  txt(ctx, 'to the house', 895, 488, { al: 'center', w: 700, size: 14, col: '#4a5272' });
+  const glow = live ? clamp(st.I / 6, 0.4, 1) : 0;
+  if (glow) { const g = ctx.createRadialGradient(895, 300, 4, 895, 300, 70); g.addColorStop(0, `rgba(255,214,102,${0.85 * glow})`); g.addColorStop(1, 'rgba(255,214,102,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(895, 300, 70, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3; line(ctx, 842, 290, 870, 290);
+  ctx.fillStyle = glow ? '#ffe08a' : '#eef1f7'; ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(895, 296, 24, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = glow ? '#c2410c' : '#9ca3af'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(884, 300); ctx.lineTo(889, 290); ctx.lineTo(895, 302); ctx.lineTo(901, 290); ctx.lineTo(906, 300); ctx.stroke();
+  ctx.fillStyle = '#9ca3af'; rr(ctx, 884, 320, 22, 16, 3); ctx.fill();
+  if (st.fault) tag(ctx, '⚡ FAULT', 895, 238, { al: 'center', size: 13, col: '#fff', bg: '#c62839', border: '#c62839' });
+  txt(ctx, st.I > 0.01 ? 'ON' : 'OFF', 895, 372, { al: 'center', w: 800, size: 18, col: st.I > 0.01 ? '#13795b' : '#c62839' });
+  if (st.panel) {
+    // meters
+    ctx.fillStyle = C.screen; rr(ctx, 808, 404, 174, 70, 10); ctx.fill();
+    txt(ctx, 'current', 820, 424, { w: 600, size: 12, col: '#c9d0e6' });
+    txt(ctx, st.I > 99 ? '> 100 A' : `${st.I.toFixed(1)} A`, 970, 462, { al: 'right', w: 800, size: 26, col: st.I > RATING ? '#ff8a8a' : C.trace });
+  }
+  // labels
+  if (st.labels) for (const p of PARTS) if (p.lab) {
+    const [lx, ly, ax, ay, al] = p.lab(st), on = st.hi === p.id;
+    ctx.strokeStyle = on ? C.orange : '#6b7594'; ctx.lineWidth = 1.6; line(ctx, lx, ly - 6, ax, ay);
+    ctx.fillStyle = on ? C.orange : '#6b7594'; ctx.beginPath(); ctx.arc(ax, ay, 3.2, 0, TAU); ctx.fill();
+    tag(ctx, p.name, lx, ly, { al: al || 'center', size: 15, col: on ? '#b43d15' : C.ink, border: on ? C.orange : '#d5dbea' });
+  }
+  if (st.hi && !st.labels) { const p = PARTS.find(q => q.id === st.hi); if (p) { const [x, y, ww, hh] = p.box; ctx.strokeStyle = C.orange; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); rr(ctx, x, y, ww, hh, 10); ctx.stroke(); ctx.setLineDash([]); } }
+  ctx.restore();
+}
+
+const PARTS = [
+  { id: 'reset', name: 'Reset button', box: [360, 22, 80, 100], lab: st => [232, 46, ROD_X - 36, 40 + (ROD_PRESS - ROD_REST) * st.btn],
+    text: 'Once the problem has been fixed, pressing the reset button pushes the contact arm back down so the contacts touch again. The iron catch clicks back into place to hold it. A small spring pushes the button back up.' },
+  { id: 'spring', name: 'Spring', box: [282, 122, 36, 270], lab: () => [200, 230, 290, 230],
+    text: 'The spring pulls the contact arm upwards, trying to pull the contacts apart. In normal use it cannot, because the iron catch holds the arm down. As soon as the catch lets go, the spring pulls the contacts apart.' },
+  { id: 'catchSpring', name: 'Catch spring', box: [466, 220, 92, 34], lab: () => [470, 292, 505, 238],
+    text: 'This small spring holds the iron catch in place over the end of the contact arm. The electromagnet has to be strong enough to pull against it before the catch can move.' },
+  { id: 'contacts', name: 'Contacts', box: [448, 398, 46, 54], lab: () => [470, 542, 470, 432],
+    text: 'Two metal contacts. When they touch, current flows through them and the circuit is complete. When they are pulled apart, there is a gap, so no current can flow: the circuit is broken.' },
+  { id: 'arm', name: 'Contact arm', box: [190, 388, 360, 26], lab: () => [300, 542, 330, 408],
+    text: 'A metal strip that pivots at its left end and carries one of the contacts. The live wire from the supply connects to it, so the current flows along it to the contacts.' },
+  { id: 'catch', name: 'Iron catch', box: [518, 138, 60, 262], lab: () => [640, 72, 573, 175],
+    text: 'A lever that pivots at the top. Its hook holds the end of the contact arm down, keeping the contacts closed. It is made of iron, a magnetic material, so the electromagnet can attract it when the current is too big.' },
+  { id: 'magnet', name: 'Electromagnet', box: [610, 334, 142, 82], lab: () => [690, 304, 690, 338],
+    text: 'A coil of wire wrapped around an iron core. All the current to the house flows through this coil, so the bigger the current, the stronger the electromagnet. Above the rated current (20 A here) it is strong enough to pull the iron catch towards it.' },
+  { id: 'live', name: 'Live wire in', box: [12, 388, 112, 24], lab: () => [66, 370, 60, 400],
+    text: 'The live wire from the supply. Circuit breakers are always fitted in the live wire, so when they break the circuit the appliances are cut off from the high voltage.' },
+  { id: 'out', name: 'To the appliances', box: [760, 300, 230, 200], lab: null,
+    text: 'After passing through the electromagnet coil, the current goes on to the house circuit and the appliances. When the breaker trips, everything on this circuit switches off.' },
+  { id: 'case', name: 'Case', box: [100, 92, 680, 420], lab: () => [196, 542, 170, 490],
+    text: 'The case is made of plastic, an electrical insulator, so nobody can touch the live parts inside.' }
+];
+function hitPart(d) { for (const p of PARTS) { const [x, y, w, h] = p.box; if (p.id === 'case') { if (d.x > x && d.x < x + w && d.y > y && d.y < y + h && (d.x < 140 || d.x > 740 || d.y < 130 || d.y > 470)) return p; } else if (d.x > x && d.x < x + w && d.y > y && d.y < y + h) return p; } return null; }
+
+const stages = [];
+$$('canvas.cv').forEach(c => {          // on narrow screens the pictures keep their size and scroll sideways
+  const d = document.createElement('div'); d.className = 'cvwrap'; c.before(d); d.appendChild(c);
+  const n = document.createElement('p'); n.className = 'swipe'; n.textContent = 'Swipe the picture sideways to see all of it.'; d.after(n);
+});
+
+/* ---------- 1 The parts ---------- */
+stages.push((() => {
+  const cv = $('#cv1');
+  let t = 0, hi = null, sel = null, mode = 'explore', target = null, found = new Set(), order = [];
+  const FIND = ['reset', 'spring', 'contacts', 'catch', 'magnet', 'arm', 'catchSpring', 'live'];
+  function info() {
+    const el = $('#info1');
+    if (mode === 'find') {
+      if (!target) { el.innerHTML = `<h3>All found!</h3><p>You found all ${FIND.length} parts. <button class="btn small" id="again1">Play again</button></p>`; $('#again1').onclick = startFind; star('parts'); return; }
+      const p = PARTS.find(q => q.id === target);
+      el.innerHTML = `<h3>Find the part (${found.size + 1} of ${FIND.length})</h3><p style="font-size:1.15rem">Click on the <b>${p.name.toLowerCase()}</b>.</p><p class="fb" id="ff1" role="status"></p>`;
+      return;
+    }
+    const p = PARTS.find(q => q.id === sel);
+    el.innerHTML = p ? `<h3>${p.name}</h3><p style="margin:.3rem 0 0;font-size:1.08rem">${p.text}</p>` : `<h3>Click a part</h3><p class="muted" style="margin:.3rem 0 0">Click any part of the circuit breaker to read what it does.</p>`;
+  }
+  function startFind() { found.clear(); order = FIND.slice().sort(() => Math.random() - 0.5); target = order[0]; info(); }
+  seg($('#mode1'), m => { mode = m; sel = null; if (m === 'find') { $('#lab1').checked = false; startFind(); } else { $('#lab1').checked = true; info(); } });
+  info();
+  cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), p = hitPart(toDesign(cv, { x: e.clientX - r.left, y: e.clientY - r.top })); hi = p ? p.id : null; cv.style.cursor = p ? 'pointer' : 'default'; });
+  cv.addEventListener('pointerleave', () => { hi = null; });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), p = hitPart(toDesign(cv, { x: e.clientX - r.left, y: e.clientY - r.top }));
+    if (mode === 'explore') { sel = p ? p.id : null; info(); return; }
+    if (!target) return;
+    const ff = $('#ff1');
+    if (p && p.id === target) { found.add(target); target = order[found.size] || null; info(); if (target) { $('#ff1').className = 'fb ok'; $('#ff1').textContent = `Correct: that was the ${p.name.toLowerCase()}.`; } }
+    else { ff.className = 'fb bad'; ff.textContent = p ? `That is the ${p.name.toLowerCase()}. Try again.` : 'Not there. Try again.'; }
+  });
+  return { id: 'parts', name: 'The parts', tick(dt) {
+    t += dt; const { ctx, w, h } = prep(cv);
+    drawBreaker(ctx, w, h, { alpha: 0, phi: 0.008, btn: 0, I: 3, t, spark: 0, hi: mode === 'find' ? null : (hi || sel), labels: $('#lab1').checked, panel: false });
+  } };
+})());
+
+/* ---------- 2 Make it trip ---------- */
+stages.push((() => {
+  const cv = $('#cv2');
+  const APPS = [['Lights', 2, true], ['TV', 1, false], ['Microwave', 5, false], ['Heater', 9, false], ['Kettle', 13, false]];
+  const on = APPS.map(x => x[2]);
+  let fault = false, alpha = 0, phi = 0, btn = 0, mode = 'closed', spark = 0, t = 0, tripped = 0, again = false, note = '';
+  $('#apps2').innerHTML = APPS.map(([n, i], k) => `<button class="app" data-k="${k}" aria-pressed="${on[k]}"><b>${n}</b><span>${i} A</span></button>`).join('');
+  $$('#apps2 .app').forEach(b => b.onclick = () => { const k = +b.dataset.k; on[k] = !on[k]; b.setAttribute('aria-pressed', String(on[k])); note = ''; });
+  $('#fault2').onclick = () => { fault = !fault; $('#fault2').setAttribute('aria-pressed', String(fault)); $('#fault2').textContent = fault ? '🔧 Fix the fault' : '⚡ Cause a fault'; note = ''; };
+  const load = () => APPS.reduce((s, x, k) => s + (on[k] ? x[1] : 0), 0) + (fault ? 150 : 0);
+  function press() {
+    if (mode === 'reset' || mode === 'release') return;
+    if (mode === 'closed') { note = 'The breaker is already on, so the reset button does nothing.'; mode = 'release'; btn = 0.35; return; }
+    if (mode === 'trip') return;
+    mode = 'reset'; note = '';
+  }
+  $('#reset2').onclick = press;
+  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), d = toDesign(cv, { x: e.clientX - r.left, y: e.clientY - r.top }); if (d.x > 355 && d.x < 445 && d.y > 20 && d.y < 130) press(); });
+  const CAPS = ['Current flows in through the contacts, round the electromagnet coil and on to the house.', 'The current gets too big, so the electromagnet becomes much stronger.', 'The electromagnet attracts the iron catch, pulling it towards the magnet.', 'The catch lets go of the contact arm, and the spring pulls the contacts apart.', 'The circuit is broken: the current stops and the electromagnet switches off.'];
+  return { id: 'trip', name: 'Make it trip', tick(dt) {
+    t += dt; if ($('#slow2').checked) dt *= 0.25;
+    const L = load(), closed = alpha < 0.015, I = closed ? L : 0;
+    spark = Math.max(0, spark - dt);
+    if (mode === 'closed') { alpha = 0; const tg = 0.03 * Math.min(1, I / RATING); phi += (tg - phi) * Math.min(1, dt * 6); if (I > RATING) { mode = 'trip'; tripped++; } }
+    else if (mode === 'trip') {
+      phi = Math.min(PHIMAX, phi + dt * 0.16);
+      if (phi >= PHIREL) { const was = alpha < 0.015; alpha = Math.min(AMAX, alpha + dt * (0.15 + 3 * alpha)); if (was && alpha >= 0.015 && L > 0) spark = 0.3; if (alpha >= AMAX) mode = 'open'; }
+    } else if (mode === 'open') { phi = Math.max(0, phi - dt * 0.25); }
+    else if (mode === 'reset') {
+      btn = Math.min(1, btn + dt * 1.6);
+      const rb = ROD_REST + (ROD_PRESS - ROD_REST) * btn, top = P.y - 7.5 - rb;
+      alpha = Math.min(alpha, Math.max(0, Math.asin(clamp(top / (ROD_X - P.x), -1, 1))));
+      phi = alpha > 0.004 && alpha < 0.1 ? 0.125 : Math.max(0, phi - dt * 0.5);
+      if (btn >= 1) { alpha = 0; phi = 0; mode = 'release'; again = load() > RATING; if (!again && tripped) star('trip'); }
+    } else if (mode === 'release') { btn = Math.max(0, btn - dt * 2); if (btn <= 0) mode = 'closed'; }
+    // captions and messages
+    let k = -1;
+    if (mode === 'closed' && I <= RATING && I > 0) k = 0; else if (mode === 'trip') k = phi < 0.05 ? 1 : phi < PHIREL ? 2 : 3; else if (mode === 'open') k = 4; else if (mode === 'closed' && I > RATING) k = 1;
+    $('#cap2').innerHTML = CAPS.map((c, i) => `<li class="${i === k ? 'on' : i < k ? 'done' : ''}">${c}</li>`).join('');
+    const f = $('#fb2');
+    let m = '', cls = 'fb';
+    if (note) m = note;
+    else if (mode === 'trip') { m = `The current is ${L > 99 ? 'more than 100 A' : L + ' A'}, above the 20 A rating!`; cls = 'fb bad'; }
+    else if (mode === 'open') { cls = 'fb bad'; m = again && tripped > 1 ? 'It tripped again straight away, because the problem is still there. ' : 'Tripped! '; m += fault ? 'There is a fault: fix it first, then press reset.' : L > RATING ? `The appliances need ${L} A, which is more than 20 A. Switch some off, then press reset.` : 'The problem has gone. Press reset to switch the circuit back on.'; }
+    else if (mode === 'closed') { cls = 'fb ok'; m = I > 0 ? `Current ${I} A: below the 20 A rating. The electromagnet is too weak to move the iron catch, so the contacts stay closed.` : 'No appliances are switched on, so no current flows.'; }
+    else m = 'Pressing reset…';
+    if (f.className !== cls) f.className = cls; if (f.innerHTML !== m) f.innerHTML = m;
+    const { ctx, w, h } = prep(cv);
+    drawBreaker(ctx, w, h, { alpha, phi, btn, I, t, spark, fault, labels: $('#lab2') ? $('#lab2').checked : false, panel: true, pull: mode === 'trip' && phi < PHIREL + 0.02 });
+    // magnet strength meter (screen space, top right)
+    fit(ctx, w, h);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d5dbea'; ctx.lineWidth = 1.5; rr(ctx, 790, 16, 200, 78, 10); ctx.fill(); ctx.stroke();
+    txt(ctx, 'electromagnet strength', 802, 38, { w: 700, size: 13, col: '#4a5272' });
+    const fr = clamp(I / 40, 0, 1); ctx.fillStyle = '#eef1f7'; rr(ctx, 802, 50, 176, 18, 6); ctx.fill();
+    if (fr > 0) { ctx.fillStyle = I > RATING ? '#d7263d' : '#7b3fe4'; rr(ctx, 802, 50, 176 * fr, 18, 6); ctx.fill(); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; line(ctx, 802 + 176 * 0.5, 46, 802 + 176 * 0.5, 72);
+    txt(ctx, 'trips here', 890, 86, { al: 'center', w: 700, size: 11, col: C.ink });
+    if (mode === 'open') tag(ctx, 'TRIPPED', 440, 64, { al: 'left', size: 18, col: '#fff', bg: '#d7263d', border: '#d7263d' });
+    ctx.restore();
+  } };
+})());
+
+/* ---------- 3 Test yourself ---------- */
+stages.push((() => {
+  const STEPS = ['A fault makes the current suddenly get too big.', 'The bigger current makes the electromagnet stronger.', 'The electromagnet attracts the iron catch.', 'The catch moves and releases the contact arm.', 'The spring pulls the contacts apart.', 'The circuit is broken and the current stops.'];
+  function order() {
+    const root = $('#order3'); let next = 0; const sh = STEPS.map((s, i) => i).sort(() => Math.random() - 0.5);
+    root.innerHTML = `<h3>What happens when a circuit breaker trips?</h3><p class="muted" style="margin:.2rem 0 .7rem">Click the steps in the right order.</p><ol class="done3" id="done3"></ol><div class="opts" id="left3">${sh.map(i => `<button class="btn" data-i="${i}">${STEPS[i]}</button>`).join('')}</div><p class="fb" id="ofb3" role="status"></p>`;
+    $$('#left3 .btn').forEach(b => b.onclick = () => {
+      const fb = $('#ofb3');
+      if (+b.dataset.i === next) { next++; b.remove(); $('#done3').insertAdjacentHTML('beforeend', `<li>${STEPS[+b.dataset.i]}</li>`); fb.className = 'fb ok'; fb.textContent = next === STEPS.length ? 'All in the right order!' : 'Correct. What happens next?'; if (next === STEPS.length) { star('test'); fb.insertAdjacentHTML('afterend', '<button class="btn small" id="again3">Try again</button>'); $('#again3').onclick = order; } }
+      else { fb.className = 'fb bad'; fb.textContent = next === 0 ? 'Not the first step. What starts it all off?' : `Not yet. What happens straight after “${STEPS[next - 1].replace(/\.$/, '').toLowerCase()}”?`; b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 600); }
+    });
+  }
+  order();
+  MCQ($('#mcq3'), [
+    { q: 'Why must the catch be made of <b>iron</b>?', opts: ['Iron is a magnetic material, so the electromagnet can attract it', 'Iron is a good electrical insulator', 'Iron melts easily if the current is too big'], a: 0, why: 'The electromagnet can only pull the catch if the catch is made of a magnetic material such as iron.' },
+    { q: 'What happens to the electromagnet when the current through it increases?', opts: ['It gets stronger', 'It gets weaker', 'Nothing: its strength does not depend on the current'], a: 0, why: 'The bigger the current in the coil, the stronger the electromagnet.' },
+    { q: 'Someone presses reset, but the fault has not been fixed. What happens?', opts: ['The breaker trips again straight away', 'The appliance works normally', 'The breaker melts like a fuse'], a: 0, why: 'The current is still too big, so the electromagnet pulls the catch again and the contacts spring apart.' },
+    { q: 'Give one advantage of a circuit breaker over a fuse.', opts: ['It can be reset instead of being replaced, and it acts faster', 'It does not need to be in the live wire', 'It lets a bigger current flow safely'], a: 0, why: 'A fuse has to be replaced after it melts. A circuit breaker can simply be reset, and it switches off more quickly.' },
+    { q: 'Why is a circuit breaker fitted in the <b>live</b> wire?', opts: ['So that when it trips, the appliance is no longer connected to the high voltage', 'Because the live wire carries no current', 'So that it can be reset more easily'], a: 0, why: 'If it were in the neutral wire, the appliance would still be connected to the live voltage after tripping, which would be dangerous.' }
+  ]);
+  return { id: 'test', name: 'Test yourself' };
+})());
+
+/* ---------- navigation and main loop ---------- */
+const nav = $('#nav');
+let active = -1;
+function paintNav() {
+  const GRP = { 0: 'Learn', 2: 'Check' };
+  nav.innerHTML = stages.map((s, i) => `${GRP[i] ? `<span class="grp">${GRP[i]}</span>` : ''}<button data-i="${i}" aria-current="${i === active}"><i>${i + 1}</i>${s.name}${prog[s.id] ? '<span class="st" aria-label="star earned">★</span>' : ''}</button>`).join('');
+  $$('button', nav).forEach(b => b.onclick = () => show(+b.dataset.i));
+  $('#starCount').textContent = `★ ${stages.filter(s => prog[s.id]).length} / ${stages.length}`;
+}
+function show(i) {
+  active = i;
+  document.body.dataset.stage = stages[i].id;
+  $$('.stage').forEach((el, k) => { el.hidden = k !== i; });
+  paintNav();
+  if (stages[i].enter) stages[i].enter();
+  try { history.replaceState(null, '', '#' + stages[i].id); } catch (e) {}
+  const cur = $('button[aria-current="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+$('#resetAll').onclick = () => { prog = {}; save(); paintNav(); };
+let lastT = 0, SPEED = 1;
+try { SPEED = +localStorage.getItem('simboo-speed') || 1; } catch (e) {}
+$$('#speed button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === SPEED)));
+seg($('#speed'), v => { SPEED = +v; try { localStorage.setItem('simboo-speed', v); } catch (e) {} });
+function loop(ts) {
+  const dt = SPEED * Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const s = stages[active], cvs = $$('.stage')[active] && $('canvas', $$('.stage')[active]);
+  if (s && s.tick && cvs && cvs.clientWidth > 120 && cvs.clientHeight > 80) s.tick(dt);
+  requestAnimationFrame(loop);
+}
+const start = Math.max(0, stages.findIndex(s => '#' + s.id === location.hash));
+show(start);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
