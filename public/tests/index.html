@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff resources</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1526);--ink:light-dark(#10192b,#eef2fa);--soft:light-dark(#55607a,#a9b5cc);--rule:light-dark(#d5dbe7,#2b3a57);--navy:#13284f;--yel:#ffd21f;--chip:light-dark(#eaf0fb,#1d2c49);--desk:light-dark(#8b94a6,#060b15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3","Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px var(--navy)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:26px max(20px,calc((100vw - 1180px)/2)) 0}
+.top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800}
+.top p{margin:6px 0 18px;color:#cfd9ee;max-width:62ch}
+#find{width:100%;max-width:520px;height:48px;border:0;border-radius:4px;padding:0 14px;background:#fff;color:#10192b}
+#find::placeholder{color:#5b6680}
+.specs{display:flex;flex-wrap:wrap;gap:4px;margin-top:22px}
+.specs button{padding:9px 14px;color:#fff;font-weight:600;border-radius:4px 4px 0 0;background:#24407a;text-align:left}
+.specs button[aria-selected=true]{background:var(--yel);color:#10192b}
+main{padding:20px max(20px,calc((100vw - 1180px)/2)) 60px}
+.note{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;color:var(--soft);margin:0 0 4px}
+.note button{color:var(--ink);text-decoration:underline;padding:0;min-height:32px}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;padding:18px 0;border-top:1px solid var(--rule);align-items:center}
+.topic h2{margin:0;font-size:21px;line-height:1.2;font-weight:700}
+.when{margin:2px 0 0;color:var(--soft)}
+.map{padding:0;min-height:32px;text-decoration:underline;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:0 18px}
+.dl{grid-column:1/-1;background:var(--chip);border-radius:6px;padding:14px 16px 16px;margin-top:4px}
+.dl table{border-collapse:collapse;width:100%;max-width:760px}
+.dl th{text-align:left;font-weight:700;padding:4px 12px 4px 0;white-space:nowrap}
+.dl td{padding:3px 8px 3px 0}
+.dl p{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.get{display:inline-flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:0 12px;min-height:38px;font-weight:600;text-align:left}
+.get::before{content:"";width:12px;height:14px;flex:none;background:currentColor;clip-path:polygon(38% 0,62% 0,62% 42%,88% 42%,50% 78%,12% 42%,38% 42%,38% 0,0 0,0 0,0 88%,100% 88%,100% 100%,0 100%,0 88%,0 0)}
+.get:hover{background:var(--yel);color:#10192b}
+.get[disabled]{opacity:.6;cursor:progress}
+.lock{min-height:100vh;display:grid;place-items:center;background:var(--navy);padding:20px}
+.lock form{background:var(--bg);color:var(--ink);border-radius:8px;padding:28px;width:100%;max-width:430px}
+.lock h1{margin:0 0 6px;font-size:28px;line-height:1.1}
+.lock p{margin:0 0 16px;color:var(--soft)}
+.lock input[type=password]{width:100%;height:48px;border:2px solid var(--ink);border-radius:4px;padding:0 12px;background:#fff;color:#10192b}
+.lock label.keep{display:flex;gap:9px;align-items:center;margin:14px 0;min-height:32px}
+.lock label.keep input{width:20px;height:20px;accent-color:#13284f}
+.lock .open{background:var(--yel);color:#10192b;font-weight:700;border-radius:4px;padding:0 22px;height:46px}
+.lock .err{color:light-dark(#b3261e,#ffb4ab);font-weight:600;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:auto auto auto;gap:6px 20px;align-items:center}
+.grid b{font-weight:600;font-size:15px}
+.set{display:flex;gap:4px}
+.set button{width:46px;height:40px;border-radius:4px;background:var(--chip);font-weight:700;position:relative}
+.set button:hover{background:var(--yel);color:#10192b}
+.set button.seen{background:var(--navy);color:#fff}
+.set button.seen::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--yel)}
+.hit{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--rule)}
+.hit:hover strong{text-decoration:underline}
+.hit span{display:block;color:var(--soft)}
+mark{background:var(--yel);color:#10192b}
+@media(max-width:600px){.topic{grid-template-columns:minmax(0,1fr)}.grid{gap:6px 12px;justify-content:start}}
+@media(max-width:420px){.set button{width:38px}.grid{gap:6px 8px}.grid b{font-size:14px}}
+</style>
+<div class="lock" id="lock" hidden>
+<form id="lf" autocomplete="on">
+<h1>Staff resources</h1>
+<p>Enter the staff password to open this page.</p>
+<input type="text" name="username" value="staff-resources" autocomplete="username" hidden>
+<input type="password" id="pw" aria-label="Staff password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+<label class="keep"><input type="checkbox" id="keep"> Stay signed in on this computer</label>
+<button class="open" id="lb">Open</button>
+<p class="err" id="le" role="alert" hidden></p>
+</form>
+</div>
+<div id="home" hidden>
+<header class="top">
+<h1>School physics topic tests</h1>
+<p>Click a length to open that test beside its mark scheme, or use Download PDFs to save any paper. A yellow dot shows the ones you have opened.</p>
+<input id="find" type="search" autocomplete="off" aria-label="Search the questions" placeholder="Search the questions, e.g. efficiency">
+<div class="specs" id="specs" role="tablist" aria-label="Specification"></div>
+</header>
+<main id="list"></main>
+</div>
+<style>
+#view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--desk)}
+.bar{background:var(--navy);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.bar h2{margin:0;font-size:19px;line-height:1.2;flex:1 1 260px}
+.bar h2 small{display:block;font-size:14px;font-weight:400;color:#cfd9ee}
+.back{background:var(--yel);color:#10192b;font-weight:700;border-radius:4px;padding:0 14px}
+.seg{display:flex;border-radius:4px;overflow:hidden;background:#24407a}
+.seg button{padding:0 12px;min-height:38px;font-weight:600;color:#fff}
+.seg button[aria-pressed=true]{background:#fff;color:#10192b}
+.qs{display:flex;gap:4px;align-items:center;overflow-x:auto}
+.qs button{min-width:38px;min-height:36px;border-radius:4px;background:#24407a;font-weight:700;color:#fff}
+.qs button:hover{background:var(--yel);color:#10192b}
+.panes{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0}
+.pane{overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.page{display:block;margin:0 auto 12px;background:#fff;max-width:900px;width:100%;aspect-ratio:595/842;box-shadow:0 1px 6px #0006}
+.page canvas{display:block;width:100%;height:100%}
+.wait{color:#fff;background:var(--navy);padding:14px 18px;border-radius:4px;max-width:420px;margin:24px auto}
+@media(min-width:1000px){.narrow{display:none!important}}
+.bar .get{background:#24407a;border-color:#24407a;color:#fff;min-height:38px}.bar .get:hover{background:var(--yel);color:#10192b}
+.save{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:999px){.wide{display:none!important}.panes{grid-template-columns:minmax(0,1fr)}.pane.off{display:none}.bar{padding:8px 12px;gap:6px 10px}.bar h2{flex-basis:200px;font-size:17px}.save .get{padding:0 9px;font-size:14px;gap:5px}}
+</style>
+<div id="view" hidden>
+<div class="bar">
+<button class="back" id="back">All tests</button>
+<h2 id="vt"></h2>
+<div class="seg" id="sSet" role="group" aria-label="Set"></div>
+<div class="seg" id="sTier" role="group" aria-label="Tier"></div>
+<div class="seg" id="sLen" role="group" aria-label="Length"></div>
+<div class="seg narrow" id="sTab" role="group" aria-label="Show"></div>
+<div class="seg wide" id="sSide" role="group" aria-label="Right-hand side"></div>
+<div class="save" id="save" role="group" aria-label="Download as PDF"></div>
+<div class="qs" id="qs" role="group" aria-label="Go to question"></div>
+</div>
+<div class="panes"><div class="pane" id="left" tabindex="0" aria-label="Test paper"></div><div class="pane" id="right" tabindex="0" aria-label="Mark scheme or specification map"></div></div>
+</div>
+<script type="module">
+let DATA=[],SHORT=[],KEY=null;const $=i=>document.getElementById(i),TIER={F:'Foundation',H:'Higher',X:''},LEN=[50,40,30];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seen=new Set(),spec=0,opened=new Set(),questions=null,cur=null,tab='paper',side='ms';
+try{seen=new Set(JSON.parse(localStorage.getItem('spt-seen')||'[]'));spec=+localStorage.getItem('spt-spec')||0}catch(e){}
+const save=()=>{try{localStorage.setItem('spt-seen',JSON.stringify([...seen]));localStorage.setItem('spt-spec',spec)}catch(e){}};
+const id=(s,t,k,q)=>`${DATA[s].id}--${DATA[s].topics[t].id}--${k.toLowerCase()}${q?'-q'+q:''}`;
+const setName=k=>`Test ${k[0]}${TIER[k[1]]?' '+TIER[k[1]]:''}`;
+
+function specs(){
+  $('specs').innerHTML=DATA.map((s,i)=>`<button role="tab" id="spec-${s.id}" aria-selected="${i===spec&&!$('find').value.trim()}" data-s="${i}">${SHORT[i]}</button>`).join('');
+}
+function list(){
+  const s=DATA[spec],tiers=s.topics[0].tests.AX50?['X']:['H'],all=s.topics.reduce((n,t)=>n+Object.keys(t.tests).length,0);
+  const done=s.topics.reduce((n,t,ti)=>n+Object.keys(t.tests).filter(k=>seen.has(id(spec,ti,k))).length,0);
+  $('list').innerHTML=`<p class="note"><span>${esc(s.name)}${s.code?' ('+esc(s.code)+')':''}: ${all} tests, ${done} opened. Lengths in minutes.</span>${done?'<button id="clear">Clear the dots</button>':''}<button id="out">Lock this page</button></p>`+s.topics.map((t,ti)=>
+    `<section class="topic"><div><h2>${esc(t.name)}</h2><p class="when">In the scheme of work: ${esc(t.when)}</p><div class="links"><button class="map" data-t="${ti}" data-k="A${tiers[0]}50" data-map="1">Specification map</button><button class="map" data-dl="${ti}" aria-expanded="${opened.has(spec+'-'+ti)}">Download PDFs</button></div></div>
+    <div class="grid"><span></span><b>Test A</b><b>Test B</b>${tiers.map(r=>`<b>${TIER[r]||'Minutes'}</b>${['A','B'].map(x=>`<div class="set">${LEN.map(m=>{const k=x+r+m;return `<button data-t="${ti}" data-k="${k}" class="${seen.has(id(spec,ti,k))?'seen':''}" aria-label="${esc(t.name)}, ${setName(k)}, ${m} minutes${seen.has(id(spec,ti,k))?', opened':''}">${m}</button>`}).join('')}</div>`).join('')}`).join('')}</div>${opened.has(spec+'-'+ti)?downloads(s,t,ti,tiers[0]):''}</section>`).join('');
+}
+const get=(f,label,aria)=>`<button class="get" data-f="${f[0]}" data-n="${esc(f[1])}" aria-label="Download ${esc(aria)}">${esc(label)}</button>`;
+function downloads(s,t,ti,r){
+  return `<div class="dl"><table><thead><tr><th scope="col">Test</th><th scope="col">Paper</th><th scope="col">Mark scheme</th></tr></thead><tbody>${['A','B'].map(x=>LEN.map(m=>{const e=t.tests[x+r+m],n=`Test ${x}, ${m} minutes`;return `<tr><th scope="row">${n}</th><td>${get(e.p,'Paper',n+', paper')}</td><td>${get(e.m,'Mark scheme',n+', mark scheme')}</td></tr>`}).join('')).join('')}</tbody></table><p>${get(t.maps.A,'Specification map A','specification map, test A')}${get(t.maps.B,'Specification map B','specification map, test B')}${t.eq?get(t.eq,'Equation sheet','equation sheet'):''}</p></div>`;
+}
+async function search(){
+  const w=$('find').value.trim().toLowerCase();specs();
+  if(w.length<2)return list();
+  const words=w.split(/\s+/),hits=questions.filter(q=>{const t=(q[6]+' '+q[5].join(' ')+' '+DATA[q[0]].topics[q[1]].name).toLowerCase();return words.every(x=>t.includes(x))});
+  const hl=t=>{let h=esc(t);for(const x of words){const r=new RegExp('('+esc(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.split(/(<[^>]*>)/).map(p=>p[0]==='<'?p:p.replace(r,'<mark>$1</mark>')).join('')}return h};
+  $('list').innerHTML=`<p class="note">${hits.length?`${hits.length} question${hits.length>1?'s':''} found${hits.length>80?', first 80 shown':''}. Each opens in the 50-minute test.`:'No question found with those words.'}</p>`+hits.slice(0,80).map(q=>
+    `<button class="hit" data-s="${q[0]}" data-t="${q[1]}" data-k="${q[2]}50" data-q="${q[3]}"><strong>${esc(DATA[q[0]].name)}, ${esc(DATA[q[0]].topics[q[1]].name)}, ${setName(q[2])}: question ${q[3]}</strong> (${q[4]} marks)<br>${hl(q[6])}<span>Tests: ${q[5].map(hl).join('; ')}</span></button>`).join('');
+}
+
+/* viewer */
+const docs=new Map();let run=0,lib=null;
+const pdf=()=>lib??=import('/TT/pdf.min.mjs').then(l=>{l.GlobalWorkerOptions.workerSrc='/TT/pdf.worker.min.mjs';return l}).catch(e=>{lib=null;throw e});
+/* every file on the site is encrypted: first 12 bytes = IV, then AES-GCM */
+async function unseal(b,k=KEY){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))}
+async function bytes(f){const r=await fetch('/tests/f/'+f);if(!r.ok)throw Error(r.status);return unseal(new Uint8Array(await r.arrayBuffer()))}
+function load(f){
+  if(!docs.has(f)){
+    const p=Promise.all([pdf(),bytes(f)]).then(([l,data])=>l.getDocument({data}).promise);
+    docs.set(f,p);p.catch(()=>docs.delete(f));
+    while(docs.size>8){const k=docs.keys().next().value;docs.get(k).then(d=>d.destroy()).catch(()=>{});docs.delete(k)}
+  }
+  return docs.get(f);
+}
+async function download(b){
+  if(b.disabled)return;b.disabled=true;
+  try{const u=URL.createObjectURL(new Blob([await bytes(b.dataset.f)],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=b.dataset.n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  catch(e){alertBar('That file did not download. Check your connection and try again.')}
+  b.disabled=false;
+}
+function alertBar(t){const d=document.createElement('div');d.className='wait';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;margin:0;border:2px solid var(--yel)';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),5000)}
+async function paint(doc,box){
+  if(box.busy||box.dataset.on)return;box.busy=1;
+  try{const pg=await doc.getPage(+box.dataset.p),v1=pg.getViewport({scale:1}),w=box.clientWidth||600,dpr=Math.min(2,Math.max(1.5,devicePixelRatio||1)),v=pg.getViewport({scale:w*dpr/v1.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(box.want){box.replaceChildren(c);box.dataset.on='1'}}catch(e){}
+  box.busy=0;
+}
+function fill(pane,doc,from,n,name){
+  pane.io?.disconnect();pane.replaceChildren();
+  pane.io=new IntersectionObserver(es=>{for(const e of es){const b=e.target;b.want=e.isIntersecting;if(e.isIntersecting)paint(doc,b);else if(b.dataset.on){b.replaceChildren();delete b.dataset.on}}},{root:pane,rootMargin:'1400px 0px'});
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='page';d.dataset.p=from+i;d.setAttribute('role','img');d.setAttribute('aria-label',`${name}, page ${i+1} of ${n}`);pane.append(d);pane.io.observe(d)}
+  pane.scrollTop=0;
+}
+const go=(pane,p)=>{const b=pane.children[p-1];if(b)pane.scrollTop=b.offsetTop-pane.offsetTop-6};
+const seg=(el,items,on)=>{el.hidden=items.length<2;el.innerHTML=items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v==on}">${t}</button>`).join('')};
+function controls(){
+  const{s,t,k}=cur,T=DATA[s].topics[t],e=T.tests[k];
+  $('vt').innerHTML=`${esc(T.name)}: ${setName(k)}<small>${esc(DATA[s].name)}${DATA[s].code?' '+esc(DATA[s].code):''}, ${k.slice(2)} minutes, ${e.marks} marks, ${e.pp} pages</small>`;
+  seg($('sSet'),[['A','Test A'],['B','Test B']],k[0]);seg($('sTier'),[],k[1]);seg($('sLen'),LEN.map(m=>[m,m+' min']),k.slice(2));
+  seg($('sTab'),[['paper','Test'],['ms','Mark scheme'],['map','Map']],tab);seg($('sSide'),[['ms','Mark scheme'],['map','Specification map']],side);
+  $('save').innerHTML=get(e.p,'Test',setName(k)+', '+k.slice(2)+' minutes, paper')+get(e.m,'Mark scheme',setName(k)+', '+k.slice(2)+' minutes, mark scheme')+get(T.maps[k[0]],'Map','specification map')+(T.eq?get(T.eq,'Equation sheet','equation sheet'):'');
+  $('qs').innerHTML=e.pq.map((p,i)=>`<button data-q="${i+1}" aria-label="Go to question ${i+1}">Q${i+1}</button>`).join('');
+  $('left').classList.toggle('off',tab!=='paper');$('right').classList.toggle('off',tab==='paper');
+}
+async function open(s,t,k,q){
+  const me=++run,T=DATA[s].topics[t],e=T.tests[k];cur={s,t,k};$('home').hidden=true;$('view').hidden=false;controls();
+  seen.add(id(s,t,k));spec=s;save();
+  for(const p of[$('left'),$('right')]){p.io?.disconnect();p.innerHTML='<div class="wait">Opening the test</div>'}
+  try{
+    const other=right(),doc=await load(e.p[0]);if(me!==run)return;
+    cur.doc=doc;fill($('left'),doc,1,e.pp,'Test paper');await other;if(me===run&&q)jump(q);
+  }catch(x){if(me===run)for(const p of[$('left'),$('right')])p.innerHTML='<div class="wait">This test did not open. Check your connection, then go back to All tests and click it again.</div>'}
+}
+async function right(){
+  const me=run,c=cur,sd=side,T=DATA[c.s].topics[c.t],e=T.tests[c.k],map=sd==='map',f=map?T.maps[c.k[0]]:e.m;
+  try{const d=await load(f[0]);if(me===run&&side===sd)fill($('right'),d,1,map?e.maps:e.mp,map?'Specification map':'Mark scheme')}
+  catch(x){if(me===run)$('right').innerHTML='<div class="wait">This did not open. Check your connection and try again.</div>'}
+}
+function jump(q){const e=DATA[cur.s].topics[cur.t].tests[cur.k];go($('left'),e.pq[q-1]);if(side==='ms')go($('right'),e.mq[q-1])}
+const nav=(s,t,k,q)=>{const h='#'+id(s,t,k,q);if(location.hash===h)route();else location.hash=h};
+function route(){
+  const m=location.hash.slice(1).match(/^(.+?)--(.+)--([ab][fhx]\d0)(?:-q(\d+))?$/),s=m?DATA.findIndex(x=>x.id===m[1]):-1,t=s<0?-1:DATA[s].topics.findIndex(x=>x.id===m[2]),k=m&&m[3].toUpperCase();
+  if(t>=0&&DATA[s].topics[t].tests[k]){
+    if(cur&&cur.s===s&&cur.t===t&&cur.k===k&&cur.doc&&!$('view').hidden){controls();if(m[4])jump(+m[4])}else open(s,t,k,m[4]&&+m[4]);
+  }else{run++;cur=null;for(const p of[$('left'),$('right')]){p.io?.disconnect();p.replaceChildren()}$('view').hidden=true;$('home').hidden=false;search()}
+}
+$('specs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){spec=+b.dataset.s;$('find').value='';save();specs();list()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f)return download(b);
+  if(b.id==='out')return leave();
+  if(b.dataset.dl){const w=spec+'-'+b.dataset.dl;opened.has(w)?opened.delete(w):opened.add(w);list();document.querySelector(`[data-dl="${b.dataset.dl}"]`)?.focus();return}
+  if(b.id==='clear'){DATA[spec].topics.forEach((t,ti)=>Object.keys(t.tests).forEach(k=>seen.delete(id(spec,ti,k))));save();return list()}
+  if(b.dataset.map){side='map';tab='map'}else{side='ms';tab='paper'}
+  nav(b.dataset.s?+b.dataset.s:spec,+b.dataset.t,b.dataset.k,b.dataset.q)});
+$('find').addEventListener('input',search);
+$('back').addEventListener('click',()=>{location.hash='all'});
+$('view').addEventListener('click',e=>{const b=e.target.closest('button'),g=b&&b.parentElement.id;if(b&&b.dataset.f)return download(b);if(!b||!cur)return;const{s,t,k}=cur,v=b.dataset.v;
+  if(g==='sSet')nav(s,t,v+k.slice(1));else if(g==='sTier')nav(s,t,k[0]+v+k.slice(2));else if(g==='sLen')nav(s,t,k.slice(0,2)+v);
+  else if(g==='sSide'){side=v;tab=tab==='paper'?tab:v;controls();right()}
+  else if(g==='sTab'){tab=v;if(v!=='paper'&&v!==side){side=v;right()}controls()}
+  else if(g==='qs')jump(+b.dataset.q)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('view').hidden)location.hash='all'});
+addEventListener('hashchange',()=>{if(KEY)route()});
+let rw=innerWidth,rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==rw){rw=innerWidth;document.querySelectorAll('.page[data-on]').forEach(b=>{delete b.dataset.on;if(cur?.doc)paint(cur.doc,b)})}},250)});
+
+/* the staff password opens the key, the key opens the files; the password itself is never stored or sent */
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),SK='staff-key';
+const keyFrom=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const kept=s=>{try{return s().getItem(SK)}catch(e){return null}},drop=()=>{for(const s of[()=>localStorage,()=>sessionStorage])try{s().removeItem(SK)}catch(e){}};
+async function start(raw){
+  const k=await keyFrom(raw),r=await fetch('/tests/f/catalogue.dat',{cache:'no-cache'});if(!r.ok)throw Error('net');
+  const M=JSON.parse(new TextDecoder().decode(await unseal(new Uint8Array(await r.arrayBuffer()),k)));
+  KEY=k;DATA=M.forms;questions=M.questions;SHORT=DATA.map(s=>s.name);if(!DATA[spec])spec=0;
+  document.title='School physics topic tests';$('lock').hidden=true;$('home').hidden=false;specs();route();
+}
+function leave(){drop();location.hash='';location.reload()}
+function ask(){$('lock').hidden=false;$('pw').focus()}
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('lb'),err=$('le');b.disabled=true;b.textContent='Opening…';err.hidden=true;
+  try{
+    const r=await fetch('/tests/lock.json',{cache:'no-cache'});if(!r.ok)throw Error('net');const L=await r.json();
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim()),'PBKDF2',false,['deriveKey']);
+    const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(L.salt),iterations:L.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    let raw;try{raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(L.iv)},kek,b64(L.key)))}catch(x){throw Error('pw')}
+    await start(raw);$('pw').value='';
+    try{($('keep').checked?localStorage:sessionStorage).setItem(SK,btoa(String.fromCharCode(...raw)))}catch(x){}
+  }catch(x){err.textContent=x.message==='pw'?'That password is not right. Check it and try again.':'The page did not load. Check your connection and try again.';err.hidden=false;$('pw').select()}
+  b.disabled=false;b.textContent='Open';
+});
+{const s=kept(()=>localStorage)||kept(()=>sessionStorage);if(s)start(b64(s)).catch(e=>{if(e.message!=='net')drop();ask()});else ask()}
+</script>
+</body>
+</html>
